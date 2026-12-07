@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "activeCourse": "d465",
+  "courses": [
+    {
+      "id": "d465",
+      "code": "D465",
+      "title": "Data Applications",
+      "institution": "WGU",
+      "status": "active",
+      "kind": "engine",
+      "manifest": "courses/d465/course.js",
+      "contentVersion": "0.1.0-provisional",
+      "addedIn": "2.0.0",
+      "notes": "Active course. Competencies provisional pending official WGU competency list and owner's pre-assessment report."
+    },
+    {
+      "id": "d361",
+      "code": "D361",
+      "title": "Business Simulation",
+      "institution": "WGU",
+      "status": "archived",
+      "kind": "legacy",
+      "entry": "courses/d361/legacy/index.html",
+      "contentVersion": "legacy-1.0",
+      "storageKeys": ["studybuddy.d361.v1"],
+      "sourceCommit": "d7b420ddc56747825b57805c88e593bc543f5ebf",
+      "rollbackRef": "claude/rollback-d361-v1.0.0-baseline",
+      "addedIn": "1.0.0",
+      "notes": "Original single-page guide preserved byte-for-byte. Simulation completed per owner; assessment pass status not verified."
+    },
+    {
+      "id": "d469",
+      "code": "D469",
+      "title": "Title to be confirmed",
+      "institution": "WGU",
+      "status": "planned",
+      "kind": "planned",
+      "notes": "Future candidate named in the course registry document. No content exists yet."
+    },
+    {
+      "id": "d471",
+      "code": "D471",
+      "title": "Title to be confirmed",
+      "institution": "WGU",
+      "status": "planned",
+      "kind": "planned",
+      "notes": "Future candidate named in the course registry document. No content exists yet."
+    }
+  ]
+}

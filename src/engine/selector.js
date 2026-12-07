@@ -113,13 +113,18 @@ export function buildBossForm(bank, attempts, size, seed) {
     if (!byConcept.has(it.concept)) byConcept.set(it.concept, []);
     byConcept.get(it.concept).push(it);
   }
-  for (const arr of byConcept.values()) arr.sort((a, b) => (seen.has(a.id) ? 1 : 0) - (seen.has(b.id) ? 1 : 0));
+  // Phase 1 draws only unseen items, round-robin across concepts (stratified coverage).
+  // Phase 2 tops up with previously seen items only if the unseen pool runs out; that reuse is
+  // reported so the UI can say the score is weaker independent evidence.
   const form = [];
-  const lists = shuffle([...byConcept.values()], rand);
-  let progress = true;
-  while (form.length < size && progress) {
-    progress = false;
-    for (const arr of lists) { if (form.length >= size) break; if (arr.length) { form.push(arr.shift()); progress = true; } }
+  const order = shuffle([...byConcept.keys()], rand);
+  for (const phaseSeen of [false, true]) {
+    const lists = order.map(k => byConcept.get(k).filter(it => seen.has(it.id) === phaseSeen));
+    let progress = true;
+    while (form.length < size && progress) {
+      progress = false;
+      for (const arr of lists) { if (form.length >= size) break; if (arr.length) { form.push(arr.shift()); progress = true; } }
+    }
   }
   const reused = form.filter(it => seen.has(it.id)).length;
   return { items: shuffle(form, rand), reused };

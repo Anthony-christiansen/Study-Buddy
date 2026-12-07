@@ -13,7 +13,7 @@ export function readiness({ concepts, competencies, states, bossSessions, config
 
   checks.push({ id: "coverage", ok: untested.length === 0, label: "Every concept has practice evidence", detail: untested.length ? `${untested.length} concept(s) untested` : "All concepts tested" });
   checks.push({ id: "competencies", ok: compsCovered.length === competencies.length, label: "Every competency covered", detail: `${compsCovered.length} of ${competencies.length}` });
-  checks.push({ id: "gaps", ok: weak.length === 0, label: "No unresolved weak or lapsed concepts", detail: weak.length ? weak.map(c => c.title).join(", ") : "None" });
+  checks.push({ id: "gaps", ok: weak.length === 0 && untested.length < concepts.length, label: "No unresolved weak or lapsed concepts", detail: weak.length ? weak.map(c => c.title).join(", ") : "None" });
   checks.push({ id: "mastery", ok: notMastered.length === 0, label: "Every concept meets the mastery gate", detail: `${concepts.length - notMastered.length} of ${concepts.length} mastered` });
 
   const passes = (bossSessions || []).filter(s => s.completedAt && s.score >= R.targetScore).sort((a, b) => a.completedAt - b.completedAt);

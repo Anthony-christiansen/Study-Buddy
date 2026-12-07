@@ -101,6 +101,16 @@ test("boss form is stratified and prefers unseen held-out items", () => {
   assert.equal(f2.items.filter(i => f1.items.some(j => j.id === i.id)).length, 0);
 });
 
+test("boss form uses every unseen item before reusing any, even when concepts are uneven", () => {
+  // concept x has 2 items, y has 6: after a form that used both x items, unseen y items must fill first.
+  const bank = [...poolFor(["x"], 2), ...poolFor(["y"], 6)].map(i => ({ ...i, id: `h.${i.concept}.${i.id}` }));
+  const seen = bank.filter(i => i.concept === "x").map(i => att({ itemId: i.id, mode: "boss", role: "assessment", concept: i.concept }));
+  const f = buildBossForm(bank, seen, 6, "s3");
+  assert.equal(f.reused, 0);
+  const g = buildBossForm(bank, seen, 8, "s4");
+  assert.equal(g.reused, 2);
+});
+
 test("scoring: mc, multi, numeric, text", () => {
   const mc = { type: "mc", options: [{ id: "a" }, { id: "b", correct: true }] };
   assert.equal(checkAnswer(mc, "b"), true); assert.equal(checkAnswer(mc, "a"), false); assert.equal(checkAnswer(mc, undefined), false);

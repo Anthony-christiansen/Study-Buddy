@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://webr.r-wasm.org 'wasm-unsafe-eval'; worker-src 'self' blob: https://webr.r-wasm.org; connect-src 'self' https://webr.r-wasm.org https://repo.r-wasm.org; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Study Buddy</title>
+<meta name="description" content="Study Buddy: a personal, multi-course study platform built on retrieval practice, spaced review and mastery evidence.">
+<link rel="stylesheet" href="assets/app.css">
+<script src="src/legacy-redirect.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">SB</span>Study Buddy</a>
+    <a class="course-chip" id="courseChip" href="#/library">Loading…</a>
+    <div class="player" id="player" aria-live="off"></div>
+  </div>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+</header>
+<main id="main" tabindex="-1"><p class="muted">Loading Study Buddy…</p></main>
+<footer class="site" id="footer"></footer>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<noscript><p>Study Buddy needs JavaScript. The original D361 guide is at <a href="courses/d361/legacy/index.html">courses/d361/legacy/</a>.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
