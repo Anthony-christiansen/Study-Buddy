@@ -3,7 +3,6 @@
 // Uses the globally installed Playwright (no npm dependency is added to the repo).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 const BASE = process.argv[2] || "http://localhost:8765/";
@@ -54,8 +53,8 @@ async function answerCurrent(page, { right = true } = {}) {
     check("legacy: saved checklist restored", await page.evaluate(() => document.getElementById("q1s0").checked));
     check("legacy: saved field restored", (await page.evaluate(() => document.getElementById("sm_goal").value)).includes("25%"));
     for (const f of ["index.html", "app.js", "styles.css"]) {
-      const body = await (await page.request.get(BASE + "courses/d361/legacy/" + f)).body();
-      const sha = createHash("sha256").update(body).digest("hex");
+      // Fetch inside the page so the browser's own network path (and any proxy) is used.
+      const sha = await page.evaluate(async url => { const buf = await (await fetch(url, { cache: "no-store" })).arrayBuffer(); return [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b => b.toString(16).padStart(2, "0")).join(""); }, BASE + "courses/d361/legacy/" + f);
       const want = { "index.html": "75b37be2161c4f9a8e02de97515f57865340028abca3963804a5786c1791cdd3", "app.js": "5069bcefce401b969804b58086cc0ac665249b7ff22ee6d720abc5ac26f7489f", "styles.css": "5d04dbd8904981ba5900aa00c12a8ff211bf8b1a1d0be0d93f1278a42aca0d5f" }[f];
       check(`legacy: ${f} byte-identical to v1 (sha256)`, sha === want);
     }
@@ -226,6 +225,18 @@ async function answerCurrent(page, { right = true } = {}) {
   check("a11y: first Tab reaches the skip link", (await page.evaluate(() => document.activeElement.className)) === "skip");
   check("no console errors during platform flows", errors.length === 0, errors.join(" | ").slice(0, 400));
   await ctx.close();
+
+  // 2b. Slow network: a hash change during startup must not render against an empty registry
+  {
+    const { ctx, page, errors } = await newPage(browser);
+    await page.route(/courses\/registry\.json/, async r => { await new Promise(res => setTimeout(res, 1500)); await r.continue(); });
+    await page.goto(BASE + "#/c/d465/lab/d465.lab.rb.01");
+    await page.waitForTimeout(100);
+    await page.evaluate(() => { location.hash = "#/c/d465/tree"; });
+    await page.waitForTimeout(2500);
+    check("slow start: hash change during startup renders the latest route without errors", (await h1(page)) === "Skill tree" && errors.length === 0, errors.join(" | ").slice(0, 300));
+    await ctx.close();
+  }
 
   // 3. Mobile viewport
   {

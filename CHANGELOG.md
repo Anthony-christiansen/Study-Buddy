@@ -2,9 +2,22 @@
 
 All notable changes to Study Buddy. Versions follow [Semantic Versioning](https://semver.org/). The in-app release history lives in `data/releases.json`.
 
+## [2.0.1] — 2026-12-07 — Startup race fix
+
+### Fixed
+- On a slow connection, opening a deep link, or changing pages while the app was still starting, could show "Something went wrong". The page rendered before `courses/registry.json` had loaded.
+- Routes now wait for startup to finish, and only the latest navigation renders.
+- Found by running the browser test suite against the live 2.0.0 site. A new E2E test delays the registry by 1.5 s and changes the hash during startup; it fails on 2.0.0 and passes on 2.0.1.
+
+### Rollback
+Revert the 2.0.1 merge commit to return to 2.0.0 (`58e5acf`). No stored data changes.
+
+### Deployment record
+- Status: _pending merge to `main`_
+
 ## [2.0.0] — 2026-12-07 — Multi-course platform, learning engine, D465 module
 
-**Deployment:** see "Deployment record" below. This entry was written before deployment and is updated once the deployment is verified.
+**Deployment:** see "Deployment record" below.
 
 ### Why
 The site was a single-course page. The goal was a permanent platform that:
@@ -85,8 +98,13 @@ The site was a single-course page. The goal was a permanent platform that:
 See `docs/ROLLBACK.md`. v1 is preserved at branch `claude/rollback-d361-v1.0.0-baseline` (`d7b420d`). Browser data is unaffected in either direction.
 
 ### Deployment record
-- Branch: `claude/multi-course-platform-v2`
-- Status: _pending merge to `main`_
+- Pull request: https://github.com/Anthony-christiansen/Study-Buddy/pull/1 (branch `claude/multi-course-platform-v2`)
+- Merge commit on `main`: `58e5acf66abad0bf4b6cc15d6689556e41c33378`
+- GitHub Actions "pages build and deployment": success, https://github.com/Anthony-christiansen/Study-Buddy/actions/runs/47894747870
+- Verification (2026-12-07):
+  - Live files hash-match `main`, including the three archived D361 files.
+  - The E2E suite passes 63/63 against the production URL.
+  - WebR labs pass 12/12 against production.
 
 ## [1.0.0] — 2026-12-01 — D361 Business Simulation study guide
 - Commit `d7b420d`, deployed by GitHub Pages from `main` (Actions "pages build and deployment", 2026-12-01).

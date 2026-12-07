@@ -2,10 +2,25 @@
   "schema": 1,
   "releases": [
     {
+      "version": "2.0.1",
+      "title": "Startup race fix",
+      "date": "2026-12-07",
+      "status": "pending deployment",
+      "courseVersions": {
+        "D465": "0.1.0-provisional",
+        "D361": "legacy-1.0"
+      },
+      "changes": [
+        "Fixed: on a slow connection, opening a deep link (or changing pages while the app was still starting) could show 'Something went wrong' because the page rendered before the course list had loaded. Pages now wait for startup. Found by running the browser tests against the live site; a regression test was added."
+      ],
+      "limitations": [],
+      "rollback": "Revert this release's merge commit; 2.0.0 (58e5acf) is restored. No data changes."
+    },
+    {
       "version": "2.0.0",
       "title": "Multi-course platform, learning engine and D465 module",
       "date": "2026-12-07",
-      "status": "pending deployment",
+      "status": "released",
       "courseVersions": {
         "D465": "0.1.0-provisional",
         "D361": "legacy-1.0"
@@ -24,7 +39,9 @@
         "Progress is stored per browser; use Export to move it between devices.",
         "The R Lab needs a one-time WebR download and a modern browser."
       ],
-      "rollback": "Restore the v1 site by deploying branch claude/rollback-d361-v1.0.0-baseline (commit d7b420d), or revert the v2.0.0 merge commit. Browser data is unaffected either way."
+      "rollback": "Restore the v1 site by deploying branch claude/rollback-d361-v1.0.0-baseline (commit d7b420d), or revert the v2.0.0 merge commit. Browser data is unaffected either way.",
+      "commit": "58e5acf",
+      "deployed": "2026-12-07 via GitHub Pages (pull request #1)"
     },
     {
       "version": "1.0.0",
