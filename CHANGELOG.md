@@ -13,7 +13,14 @@ All notable changes to Study Buddy. Versions follow [Semantic Versioning](https:
 Revert the 2.0.1 merge commit to return to 2.0.0 (`58e5acf`). No stored data changes.
 
 ### Deployment record
-- Status: _pending merge to `main`_
+- Pull request: https://github.com/Anthony-christiansen/Study-Buddy/pull/2
+- Merge commit on `main`: `f6de38f48de2f15b7427374c91d8ca6f4eeea663`
+- GitHub Actions "pages build and deployment": success, https://github.com/Anthony-christiansen/Study-Buddy/actions/runs/47895621450
+- Verification (2026-12-07):
+  - Live files hash-match `main`.
+  - The E2E suite passes 64/64 against the production URL.
+  - WebR labs pass 12/12 against production, with no console errors.
+- The later commit that records this deployment changes only `CHANGELOG.md` and `data/releases.json`.
 
 ## [2.0.0] — 2026-12-07 — Multi-course platform, learning engine, D465 module
 
