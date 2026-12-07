@@ -2,6 +2,27 @@
   "schema": 1,
   "releases": [
     {
+      "version": "2.1.0",
+      "title": "D465 aligned to the course's nine modules",
+      "date": "2026-12-07",
+      "status": "pending deployment",
+      "courseVersions": {
+        "D465": "0.2.0",
+        "D361": "legacy-1.0"
+      },
+      "changes": [
+        "D465 topics now follow the nine modules of the WGU course outline: Part 1 (Analyze Data to Answer Questions) modules 1–4 and Part 2 (Data Analysis with R Programming) modules 1–5.",
+        "Four new concepts: data validation and unit conversion; programming languages for data work; RStudio, packages and coding practices; R Markdown output formats.",
+        "46 new original practice questions and 10 new held-out boss questions on topics the bank lacked (now 137 practice, 52 held-out). All R answers verified in real R.",
+        "The banner now reads 'Unofficial practice content': topic weights and the passing score are still not published, so none are assumed."
+      ],
+      "limitations": [
+        "Baseline levels saved under the old competency codes (C1–C6) no longer apply; set your baseline again on the Baseline page.",
+        "Thin areas remain: several concepts have 5–6 practice items and no generator."
+      ],
+      "rollback": "Revert this release's merge commit to return to 2.0.1. Progress (attempts) is unaffected; only baseline levels use the competency codes."
+    },
+    {
       "version": "2.0.1",
       "title": "Startup race fix",
       "date": "2026-12-07",

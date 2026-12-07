@@ -6,7 +6,7 @@ A free, static, multi-course study platform built on retrieval practice, spaced 
 
 | Course | Status | Where |
 |---|---|---|
-| D465 Data Applications | Active (content provisional) | Root of the site |
+| D465 Data Applications | Active (unofficial practice content, aligned to the course modules) | Root of the site |
 | D361 Business Simulation | Archived, unchanged since v1 | [`courses/d361/legacy/`](https://anthony-christiansen.github.io/Study-Buddy/courses/d361/legacy/index.html). Old `/#task1`-style links redirect there, and saved notes carry over |
 | D469, D471 | Planned (titles to be confirmed) | No content yet |
 

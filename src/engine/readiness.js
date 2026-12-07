@@ -27,7 +27,7 @@ export function readiness({ concepts, competencies, states, bossSessions, config
 
   const ready = checks.every(c => c.ok);
   const limitations = [];
-  if (contentProvisional) limitations.push("Course competencies are provisional and not yet confirmed against the official WGU course. Readiness here cannot account for official topics that are missing from this bank.");
+  if (contentProvisional) limitations.push("The official topic weights and passing score are not published, so readiness here cannot account for how the real assessment weights each module.");
   limitations.push("Readiness is a study checkpoint, not a prediction of your objective assessment result.");
   return { ready, checks, limitations, passes: passDays.length };
 }
