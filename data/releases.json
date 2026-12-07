@@ -5,7 +5,7 @@
       "version": "2.0.1",
       "title": "Startup race fix",
       "date": "2026-12-07",
-      "status": "pending deployment",
+      "status": "released",
       "courseVersions": {
         "D465": "0.1.0-provisional",
         "D361": "legacy-1.0"
@@ -14,7 +14,9 @@
         "Fixed: on a slow connection, opening a deep link (or changing pages while the app was still starting) could show 'Something went wrong' because the page rendered before the course list had loaded. Pages now wait for startup. Found by running the browser tests against the live site; a regression test was added."
       ],
       "limitations": [],
-      "rollback": "Revert this release's merge commit; 2.0.0 (58e5acf) is restored. No data changes."
+      "rollback": "Revert this release's merge commit; 2.0.0 (58e5acf) is restored. No data changes.",
+      "commit": "f6de38f",
+      "deployed": "2026-12-07 via GitHub Pages (pull request #2)"
     },
     {
       "version": "2.0.0",
