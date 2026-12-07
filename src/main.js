@@ -57,9 +57,14 @@ async function renderChrome(route) {
 }
 
 let renderSeq = 0;
+let ready = null; // resolves once the registry and releases are loaded
 async function route() {
   const seq = ++renderSeq;
   if (location.hash.length > 1 && location.hash[1] !== "/") { location.replace(`courses/d361/legacy/index.html${location.hash}`); return; }
+  // A hash change can fire before startup finishes (slow network); wait for it instead of
+  // rendering against an empty registry.
+  try { await ready; } catch { return; }
+  if (seq !== renderSeq) return;
   const raw = location.hash.replace(/^#/, "") || "/";
   const path = raw.split("?")[0];
   const main = $("#main");
@@ -85,7 +90,8 @@ app.refresh = route;
 
 (async () => {
   try {
-    await app.init();
+    ready = app.init();
+    await ready;
     $("#footer").replaceChildren(h("span", {}, `Study Buddy v${app.version} · progress is stored only in this browser · `), h("a", { href: "#/releases" }, "Release history"), " · ", h("a", { href: "courses/d361/legacy/index.html" }, "Original D361 guide"));
     await route();
   } catch (e) {

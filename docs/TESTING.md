@@ -1,6 +1,6 @@
 # Testing
 
-All suites run without paid services. Results recorded for release 2.0.0 on 2026-12-07.
+All suites run without paid services. Results recorded for releases 2.0.0 and 2.0.1 on 2026-12-07.
 
 | Suite | Command | What it checks | Result |
 |---|---|---|---|
@@ -9,7 +9,7 @@ All suites run without paid services. Results recorded for release 2.0.0 on 2026
 | R answers | `node tools/verify-r.mjs` | Runs R-answer items and 15 seeds of each R generator in R 4.3.3 (dplyr 1.1.4, tidyr, tibble, ggplot2) | 14 items + 60 variants pass; 6 multiple-choice items without an executable expectation skipped |
 | SQL/Sheets | `python3 tools/verify_sql_sheets.py` | Executes SQL items in SQLite; re-implements spreadsheet formulas in Python | 22/22 pass |
 | Labs (R) | `node tools/verify-labs.mjs` | Each lab's model solution passes its check and the starter fails, in native R | 6/6 |
-| End-to-end | `npm run serve` then `node tests/e2e/run.mjs` | See below | 63/63 pass |
+| End-to-end | `npm run serve` then `node tests/e2e/run.mjs [url]` | See below | 64/64 pass locally and against production |
 | WebR in browser | `node tests/e2e/webr.mjs` | Each lab, solution and starter, run in WebR 0.6.1 in Chromium under the production CSP, including package installs | 12/12 pass, no console errors |
 
 ## End-to-end coverage (`tests/e2e/run.mjs`)
@@ -34,6 +34,7 @@ All suites run without paid services. Results recorded for release 2.0.0 on 2026
   - Export, then import in a fresh browser; re-import is idempotent; an automatic backup is made.
   - Recovery from corrupted storage.
   - Library and planned-course labelling.
+  - Slow start: a hash change during startup (registry delayed 1.5 s) renders the latest route without errors.
 - **Security**
   - Hostile stored text renders inertly.
   - The CSP forbids inline script and plugins.
