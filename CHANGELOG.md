@@ -42,7 +42,10 @@ The owner shared the WGU course outline (module titles for both parts) and their
 Revert the 2.1.0 merge commit.
 
 ### Deployment record
-- Status: _pending merge to `main`_
+- Pull request: https://github.com/Anthony-christiansen/Study-Buddy/pull/4
+- Merge commit: `99c41afe3f989da5a7e224f824da6edf4504d13a`
+- Pages run: success, https://github.com/Anthony-christiansen/Study-Buddy/actions/runs/47911658814
+- Verification (2026-12-07): live files hash-match `main`, and E2E passes 64/64 against production.
 
 ## [2.0.1] — 2026-12-07 — Startup race fix
 

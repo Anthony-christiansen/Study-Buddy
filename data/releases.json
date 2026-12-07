@@ -5,7 +5,7 @@
       "version": "2.1.0",
       "title": "D465 aligned to the course's nine modules",
       "date": "2026-12-07",
-      "status": "pending deployment",
+      "status": "released",
       "courseVersions": {
         "D465": "0.2.0",
         "D361": "legacy-1.0"
@@ -20,7 +20,9 @@
         "Baseline levels saved under the old competency codes (C1–C6) no longer apply; set your baseline again on the Baseline page.",
         "Thin areas remain: several concepts have 5–6 practice items and no generator."
       ],
-      "rollback": "Revert this release's merge commit to return to 2.0.1. Progress (attempts) is unaffected; only baseline levels use the competency codes."
+      "rollback": "Revert this release's merge commit to return to 2.0.1. Progress (attempts) is unaffected; only baseline levels use the competency codes.",
+      "commit": "99c41af",
+      "deployed": "2026-12-07 via GitHub Pages (pull request #4)"
     },
     {
       "version": "2.0.1",
