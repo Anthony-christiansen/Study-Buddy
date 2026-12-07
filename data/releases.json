@@ -5,8 +5,11 @@
       "version": "2.0.0",
       "title": "Multi-course platform, learning engine and D465 module",
       "date": "2026-12-07",
-      "status": "released",
-      "courseVersions": { "D465": "0.1.0-provisional", "D361": "legacy-1.0" },
+      "status": "pending deployment",
+      "courseVersions": {
+        "D465": "0.1.0-provisional",
+        "D361": "legacy-1.0"
+      },
       "changes": [
         "D361 guide archived byte-for-byte at courses/d361/legacy/; its stored progress key (studybuddy.d361.v1) is untouched and old #section links redirect to it.",
         "Course library and registry: active, completed, archived and planned courses with isolated per-course storage.",
@@ -29,12 +32,16 @@
       "date": "2026-12-01",
       "status": "archived",
       "commit": "d7b420d",
-      "courseVersions": { "D361": "legacy-1.0" },
+      "courseVersions": {
+        "D361": "legacy-1.0"
+      },
       "changes": [
         "Single-page D361 guide: course map, Q1–Q6 simulation playbook, Q7 exports, balanced scorecard, Task 1 and Task 2 worksheets, citations, submission checklists, flashcards, quiz and glossary.",
         "Notes, checklists and decision log saved in browser storage (studybuddy.d361.v1)."
       ],
-      "limitations": ["The version number 1.0.0 was assigned retroactively in v2.0.0; the original release had no version tag."]
+      "limitations": [
+        "The version number 1.0.0 was assigned retroactively in v2.0.0; the original release had no version tag."
+      ]
     }
   ]
 }

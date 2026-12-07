@@ -3,6 +3,7 @@
 export const WEBR_VERSION = "v0.6.1";
 export const WEBR_URL = `https://webr.r-wasm.org/${WEBR_VERSION}/webr.mjs`;
 
+const INIT_TIMEOUT_MS = 180000;
 let instance = null, starting = null;
 const installed = new Set();
 
@@ -15,7 +16,8 @@ export async function getWebR(onStatus = () => {}) {
     // GitHub Pages cannot send cross-origin-isolation headers, so use the PostMessage channel
     // (works everywhere; only interactive input functions such as readline() are unavailable).
     const webR = new WebR({ channelType: ChannelType.PostMessage });
-    await webR.init();
+    // A blocked worker or a CSP refusal makes init() hang rather than reject, so bound it.
+    await Promise.race([webR.init(), new Promise((_, reject) => setTimeout(() => reject(new Error("R did not start within 3 minutes. Check your connection, or try another browser.")), INIT_TIMEOUT_MS))]);
     onStatus("R is ready.");
     instance = webR;
     return webR;
