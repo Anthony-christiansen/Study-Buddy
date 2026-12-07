@@ -2,6 +2,48 @@
 
 All notable changes to Study Buddy. Versions follow [Semantic Versioning](https://semver.org/). The in-app release history lives in `data/releases.json`.
 
+## [2.1.0] — 2026-12-07 — D465 aligned to the course's nine modules
+
+### Why
+The owner shared the WGU course outline (module titles for both parts) and their pre-assessment coaching report. The outline replaces the six guessed competencies. The report showed which topics the assessment covers, several of which the bank lacked. The report itself is private and is **not** stored in this repository; no WGU question was copied or paraphrased.
+
+### Changed
+- Competencies C1–C6 are replaced by the course's modules:
+
+  | Part | Modules |
+  |---|---|
+  | Part 1: Analyze Data to Answer Questions | M1 Organize Data for More Effective Analysis · M2 Format and Adjust Data · M3 Aggregate Data for Analysis · M4 Perform Data Analysis |
+  | Part 2: Data Analysis with R Programming | R1 Programming and Data Analytics · R2 Programming using RStudio · R3 Working with Data in R · R4 More about Visualizations, Aesthetics, and Annotations · R5 Documentation and Reports |
+
+  The module titles are the course's own. Which concept belongs to which module is our mapping.
+- D465 content version: 0.1.0-provisional → 0.2.0. The banner now reads "Unofficial practice content". Topic weights and the passing score are still unknown and not assumed.
+
+### Added
+- Four concepts with study cards:
+  - data validation and unit conversion (M2);
+  - programming languages for data work (R1);
+  - RStudio, packages and coding practices (R2);
+  - R Markdown output formats and sharing (R5).
+- 46 practice and 10 held-out original questions, bringing the banks to 137 practice and 52 held-out.
+  - New topics include: data validation, CONVERT, CONCAT_WS, CAST to DATETIME, table aliases, LEFT JOIN table order, absolute references, COUNTUNIQUE, COUNTIFS, MIN; typeof, operators, nested functions, sd, model bias, readxl; RStudio panes, CRAN, the tidyverse packages, hard-coding and file naming; annotate, geom_bar vs geom_col; code chunks, chunk options, YAML, knitting, dashboards, notebooks and report templates.
+  - Practice gains a sort-vs-filter item and a pivot-table item.
+
+### Verified
+- `npm test`: 54/54. This includes the length-bias test, which caught 8 new questions whose correct answer stood out as the longest option; they were rewritten.
+- R: 18 items and 60 generated variants pass in R 4.3.3.
+- SQL/Sheets: 22/22. New numeric spreadsheet answers were checked by hand.
+- E2E: 64/64.
+
+### Data
+- Attempts and progress are unaffected.
+- Baseline levels saved under the old codes C1–C6 are ignored, so set your baseline again.
+
+### Rollback
+Revert the 2.1.0 merge commit.
+
+### Deployment record
+- Status: _pending merge to `main`_
+
 ## [2.0.1] — 2026-12-07 — Startup race fix
 
 ### Fixed

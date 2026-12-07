@@ -76,15 +76,15 @@ async function answerCurrent(page, { right = true } = {}) {
   await page.goto(BASE); await page.waitForTimeout(500);
   check("root loads active course dashboard", (await h1(page)) === "Data Applications");
   check("dashboard shows a single next action", (await page.locator("section.hero .btn.primary").count()) === 1);
-  check("provisional banner present", (await page.getByText("Provisional content.").count()) > 0);
+  check("unofficial-content banner present", (await page.getByText("Unofficial practice content.").count()) > 0);
 
   // baseline
   await page.goto(BASE + "#/c/d465/baseline"); await page.waitForTimeout(300);
-  await page.selectOption("#lvl-C1", "strong"); await page.selectOption("#lvl-C4", "weak");
+  await page.selectOption("#lvl-M1", "strong"); await page.selectOption("#lvl-R3", "weak");
   await page.fill("#bOverall", "Not passed"); await page.click("button[type=submit]"); await page.waitForTimeout(400);
   const bl = await page.evaluate(() => window.__studyBuddy.data("d465").baseline.levels);
-  check("baseline saves locally", bl.C1 === "strong" && bl.C4 === "weak");
-  check("baseline: weak competency (C4) tops the priority queue", await page.evaluate(async () => { const a = window.__studyBuddy; const m = await a.module("d465"); return a.derive("d465", m).ranked[0].concept.competency === "C4"; }));
+  check("baseline saves locally", bl.M1 === "strong" && bl.R3 === "weak");
+  check("baseline: weak competency (R3) tops the priority queue", await page.evaluate(async () => { const a = window.__studyBuddy; const m = await a.module("d465"); return a.derive("d465", m).ranked[0].concept.competency === "R3"; }));
 
   // quest: answer a few right and wrong, use hint, confidence, reload-resume
   await page.goto(BASE + "#/c/d465/session/quest"); await page.waitForTimeout(500);

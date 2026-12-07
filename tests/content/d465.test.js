@@ -15,7 +15,7 @@ const all = [...practice, ...heldout];
 const FORMATS = new Set(["concept-check", "scenario", "code-interpretation", "debugging", "output-prediction", "applied"]);
 
 test("manifest integrity", () => {
-  assert.equal(course.provisional, true, "D465 must stay flagged provisional until verified against official competencies");
+  assert.equal(course.provisional, true, "D465 must stay flagged provisional while official weights and passing score are unknown");
   for (const c of course.concepts) {
     assert.ok(compIds.has(c.competency), c.id);
     assert.ok(c.summary && c.keyPoints.length >= 3 && c.worked?.steps?.length && c.pitfalls?.length, `study card incomplete: ${c.id}`);

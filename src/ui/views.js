@@ -28,7 +28,7 @@ function legacyCard(app, entry) {
 
 function provisionalBanner(mod) {
   if (!mod.course.provisional) return null;
-  return h("div", { class: "banner", role: "note" }, h("strong", {}, "Provisional content. "), mod.course.provisionalNote, " ", h("a", { href: "#/method" }, "How this is handled"));
+  return h("div", { class: "banner", role: "note" }, h("strong", {}, "Unofficial practice content. "), mod.course.provisionalNote, " ", h("a", { href: "#/method" }, "How this is handled"));
 }
 
 function reasonFor(r, baseline) {
