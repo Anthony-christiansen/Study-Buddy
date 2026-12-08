@@ -151,6 +151,9 @@ Word count, chapter markers, retrieval prompts and durations are derived from th
   - screen readers.
 
   An HTML `<audio>` element with Media Session is the approach most likely to keep playing with the screen locked on iOS. Device-voice speech usually stops when the screen locks. Neither is claimed until tested on a device.
+- **Fallbacks seen in testing:**
+  - Firefox with no audio output device (a headless CI runner) reports `MediaError 3: OnMediaSinkAudioError`; the player switches to the device voice and shows a message.
+  - A browser that reports it cannot play `audio/mpeg` gets the device voice from the start.
 - Extra thinking pauses use a timer, which a locked phone may delay. The built-in 2.2-second gap is part of the recording and is not affected.
 
 ## 6. Progress, exposure and XP

@@ -59,7 +59,11 @@ The request for this work was titled "v2.2.0 Learning and Lecture Mode Upgrade".
 
 ### Tests
 - New suites: `tests/unit/lecture.test.js` (13), `tests/content/lectures.test.js` (10) and `tests/e2e/lectures.mjs` (Lecture Mode in the browser), which is added to CI.
-- Results are in [docs/TESTING.md](docs/TESTING.md).
+- CI: unit 113/113; Chromium, Firefox and WebKit each pass the platform suite (83/83) and the Lecture Mode suite (36/36). The full record is in [docs/TESTING.md](docs/TESTING.md).
+- **Fixed before release** (found by cross-browser CI):
+  - WebKit 390 px overflow on the lectures hub, caused by long `<select>` option text;
+  - Firefox headless runners have no audio device, so CI now adds a virtual one (the player's device-voice fallback worked);
+  - a test race that reloaded during a module import.
 
 ### Known limitations
 - **Not tested on a real iPhone, with the screen locked, over Bluetooth or in a car, or with a screen reader.** Background playback and lock-screen controls are implemented the standard way but **not claimed to work** until tested on a device. Device-voice speech usually stops when an iPhone locks.
