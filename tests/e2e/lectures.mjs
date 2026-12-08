@@ -30,11 +30,11 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
   await page.waitForSelector("main h1");
   check("hub: Lectures page renders", (await page.textContent("main h1")) === "Lectures");
   check("hub: Lectures is a primary nav item", await page.locator('nav a[href="#/c/d465/lectures"]').count() === 1);
-  const rows = await page.locator("#lecList > li").count();
+  const rows = await page.locator("#lecList .lec-row").count();
   check("hub: every lecture listed", rows >= 31, `${rows}`);
   check("hub: start-listening card and five playlists", await page.locator(".lec-continue").count() === 1 && await page.locator(".lec-pl").count() === 5);
   await page.fill("#lecSearch", "pivot");
-  const filtered = await page.locator("#lecList > li").count();
+  const filtered = await page.locator("#lecList .lec-row:visible").count();
   check("hub: transcript search filters the list", filtered >= 1 && filtered < rows, `${filtered}`);
   await page.fill("#lecSearch", "");
   const total1 = await page.textContent(".grid.cols-4 .card.stat .v");
@@ -99,7 +99,7 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
   const before = (await data(page)).listening.pos;
   await page.goto(BASE + "#/c/d465/lectures"); await page.waitForSelector("#lecList"); await page.reload(); await page.waitForSelector(".lec-continue");
   check("reload: Continue Listening card shows the saved lecture", (await page.textContent(".lec-continue")).includes("Exam review: visualizations"));
-  await page.click('.lec-continue button');
+  await page.click('#lecContinue');
   await waitFor(page, () => window.__studyBuddy.player.state.playing, null, 8000);
   s = await S(page);
   check("reload: resume restores lecture and chapter", s.lec === LEC && s.ch === before.ch, JSON.stringify({ s, before }));
@@ -124,7 +124,7 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
 
   // hub reflects completion; concept page shows exposure line
   await page.goto(BASE + "#/c/d465/lectures"); await page.waitForSelector("#lecList"); await page.reload(); await page.waitForSelector("#lecList");
-  check("hub: completed lecture marked ✓", (await page.textContent(`#lecList li:has(a[href$="${LEC}"]) .lec-mark`)).includes("✓"));
+  check("hub: completed lecture marked ✓", (await page.textContent(`.lec-row[data-lec="${LEC}"] .lec-rowplay .lec-mark`)).includes("✓"));
   check("hub: listening history lists the completed lecture", (await page.textContent("#lecHistory")).includes("Exam review: visualizations") && (await page.textContent("#lecHistory")).includes("completed"));
   await page.goto(BASE + "#/c/d465/concept/r-ggplot"); await page.waitForSelector("main h1");
   check("concept: lecture exposure line shown", (await page.textContent("main")).includes("Listen: Visualizing with ggplot2"));

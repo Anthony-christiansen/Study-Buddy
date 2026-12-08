@@ -38,7 +38,8 @@ jobs:
           pactl set-default-sink ci_null
       - name: Serve and test
         run: |
-          python3 -m http.server 8765 >/dev/null 2>&1 &
+          node tools/serve.mjs 8765 >/dev/null 2>&1 &
           sleep 2
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/run.mjs http://localhost:8765/
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/lectures.mjs http://localhost:8765/
+          NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/lectures-ux.mjs http://localhost:8765/
