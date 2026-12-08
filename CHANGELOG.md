@@ -71,8 +71,18 @@ The request for this work was titled "v2.2.0 Learning and Lecture Mode Upgrade".
 - No subject-matter expert has reviewed the lectures.
 - Practice bank still 203 of about 330. BigQuery behaviour still checked against documentation, not executed.
 
+### Deployment record
+- Pull request: https://github.com/Anthony-christiansen/Study-Buddy/pull/8
+- Merge commit: `2c764b498af6db539fa655a801a37991919a5785`
+- Pages run: success, https://github.com/Anthony-christiansen/Study-Buddy/actions/runs/47970163536
+- CI on the merge commit (run 47970165321): success in Chromium, Firefox and WebKit.
+- Verification against production (2026-12-08):
+  - all 185 deployed files (app, courses, 122 lecture MP3s and the manifest, docs, data) hash-match `main`, and the live `APP_VERSION` is 2.3.0;
+  - Lecture Mode E2E passes 36/36 (Chromium), including recorded audio measured at 149.9 WPM at 1×, 187.4 at 1.25× and 224.9 at 1.5×;
+  - the platform E2E passed 82/83 on the first run. "corrupted data: app still loads" failed because of the test's fixed 500 ms wait after a reload over the network; two reruns passed 83/83. The test now waits for the page heading (follow-up commit).
+
 ### Rollback
-Revert this release's merge commit. 2.2.0 ignores the `listening` field and lecture XP disappears from totals; attempts, mastery and readiness are unaffected.
+Revert this release's merge commit (`git revert -m 1 2c764b4`). 2.2.0 ignores the `listening` field and lecture XP disappears from totals; attempts, mastery and readiness are unaffected.
 
 ## [2.2.0] — 2026-12-08 — Trustworthy readiness, pre-assessment-first workflow, verified content
 
