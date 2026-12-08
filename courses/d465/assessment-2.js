@@ -206,5 +206,22 @@ I({ id: "d465.h.rmo.n1", concept: "rmd-outputs", family: "h-rmo-pdf", difficulty
 I({ id: "d465.h.rmo.n2", concept: "rmd-outputs", family: "h-rmo-html-share", difficulty: 2, format: "concept-check", type: "mc", source: "rmd-formats",
   stem: "You knit to html_document and email the .html file. What does the recipient need to view it?",
   options: [["Only a web browser", true, "By default the HTML embeds its images and styles in one file."], ["R and RStudio", false, "The output is already rendered."], ["The original .Rmd and data", false, "Those are needed to re-knit, not to read."], ["A PDF reader", false, "It is HTML, not PDF."]],
-  explanation: "Share the output with readers; share the .Rmd and data with people who need to reproduce it." })
+  explanation: "Share the output with readers; share the .Rmd and data with people who need to reproduce it." }),
+// ---------- v2.3.0 additions (held-out bank to 100) ----------
+I({ id: "d465.h.val.n3", concept: "sheets-validation", family: "h-val-rule-choice", difficulty: 1, format: "scenario", type: "mc", source: "gs-validation",
+  stem: "Survey takers type a satisfaction score into column D. Only whole numbers from 1 to 10 are acceptable, and anything else must be blocked as it is typed. What do you set up?",
+  options: [["Data validation: number between 1 and 10, reject input", true, "Validation checks each entry as it is typed and blocks invalid ones."], ["Conditional formatting that colours values outside 1–10", false, "It highlights bad values but still lets them in."], ["Format > Number with zero decimal places shown", false, "Formatting changes appearance only; 11 or 2.5 is still stored."], ["A filter that shows only rows from 1 to 10", false, "A filter hides rows; it never blocks an entry."]],
+  explanation: "Validation acts at entry time. Formatting and filters act after the data is already in the sheet." }),
+I({ id: "d465.h.rse.n3", concept: "rstudio-env", family: "h-rse-not-loaded", difficulty: 1, format: "debugging", type: "mc", source: "cour-r",
+  stem: "You installed ggplot2 last week. Today, in a fresh RStudio session, ggplot(...) fails with: could not find function \"ggplot\". What is the most likely fix?",
+  options: [["Run library(ggplot2) in this session", true, "Installed packages must be loaded again in every new session."], ["Run install.packages again before every plot", false, "Installing once is enough; the package is on disk but not loaded."], ["Rename the script so it ends in .Rmd", false, "File type has nothing to do with loading a package."], ["Restart the computer, then rerun the line", false, "A fresh start leaves the package unloaded, so the error repeats."]],
+  explanation: "install.packages() puts a package on your computer once; library() attaches it for the current session." }),
+I({ id: "d465.h.rgg.n3", concept: "r-ggplot", family: "h-rgg-histogram", difficulty: 2, format: "applied", type: "mc", source: "ggplot2",
+  stem: "Which code draws the distribution of price in the diamonds data, using 30 bins?",
+  options: [["ggplot(diamonds, aes(x = price)) + geom_histogram(bins = 30)", true, "One numeric variable on x; geom_histogram counts values into bins."], ["ggplot(diamonds, aes(x = price)) + geom_col(bins = 30)", false, "geom_col needs a y value for bar heights and has no bins."], ["ggplot(diamonds, aes(y = price)) + geom_line(bins = 30)", false, "geom_line connects points in order; it does not bin a distribution."], ["ggplot(diamonds) |> geom_histogram(aes(x = price), bins = 30)", false, "Layers are added with +, not the pipe."]],
+  explanation: "Histograms show the distribution of one numeric variable; bins sets how many intervals are used." }),
+I({ id: "d465.h.rmo.n3", concept: "rmd-outputs", family: "h-rmo-slides", difficulty: 1, format: "scenario", type: "mc", source: "rmd-formats",
+  stem: "Your manager asks you to present your R Markdown analysis to the team as HTML slides. Which output value goes in the YAML header?",
+  options: [["ioslides_presentation", true, "ioslides (and slidy) produce HTML slide decks."], ["html_notebook", false, "A notebook runs chunks interactively; it is not a slide deck."], ["flexdashboard::flex_dashboard", false, "That lays charts out as a dashboard, not slides."], ["word_document", false, "That produces an editable Word report."]],
+  explanation: "Choose the output by purpose: documents for reports, presentations for slides, flex_dashboard for dashboards." }),
 ];
