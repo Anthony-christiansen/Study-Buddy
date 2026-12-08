@@ -230,3 +230,7 @@ body.has-mini { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 #lecSettings fieldset { min-width: 0; }
 .lec-pl select, #lecSettings select { width: 100%; }
 .lec-filters select { flex: 1 1 120px; min-width: 0; }
+.lec-pls { grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+.lec-pl .field > *, .lec-pl select { min-width: 0; max-width: 100%; }
+.lec-pl details, .lec-checks { max-width: 100%; overflow-wrap: anywhere; }
+.lec-pl .btn { white-space: normal; max-width: 100%; }

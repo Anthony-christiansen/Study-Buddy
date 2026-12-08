@@ -165,14 +165,18 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
         if (b.width && b.right > vw + 1) out.push(`text in ${n.parentElement.tagName.toLowerCase()}.${String(n.parentElement.className).trim().split(/\s+/).join(".")} "${n.textContent.trim().slice(0, 40)}":${Math.round(b.right)}`);
       }
       const w0 = document.documentElement.scrollWidth;
-      // Elimination: hide each top-level block in turn and record which one removes the overflow.
+      // Elimination: hide blocks to find the deepest element whose removal ends the overflow.
       if (w0 > vw + 1) {
-        const blocks = [...document.body.children, ...document.querySelector("main").querySelectorAll(":scope > * > *")];
-        for (const b of blocks) {
-          const prev = b.style.display; b.style.display = "none";
-          const w = document.documentElement.scrollWidth; b.style.display = prev;
-          if (w <= vw + 1) out.push(`hiding ${b.tagName.toLowerCase()}${b.id ? "#" + b.id : ""}.${String(b.className).trim().split(/\s+/).join(".")}[${b.getAttribute("aria-labelledby") || ""}] fixes it`);
+        const name = b => `${b.tagName.toLowerCase()}${b.id ? "#" + b.id : ""}.${String(b.className).trim().split(/\s+/).join(".")}`;
+        const fixes = b => { const prev = b.style.display; b.style.display = "none"; const w = document.documentElement.scrollWidth; b.style.display = prev; return w <= vw + 1; };
+        let node = document.body, path = [];
+        for (let depth = 0; depth < 25; depth++) {
+          const hit = [...node.children].find(fixes);
+          if (!hit) break;
+          path.push(name(hit)); node = hit;
         }
+        out.push(`culprit path: ${path.join(" > ")}`);
+        if (node !== document.body) { const r = node.getBoundingClientRect(); out.push(`culprit box ${Math.round(r.left)}..${Math.round(r.right)}, scrollWidth ${node.scrollWidth}, display ${getComputedStyle(node).display}`); }
       }
       return { w: w0, out };
     });
