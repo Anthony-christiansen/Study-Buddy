@@ -1,6 +1,8 @@
 // Browser-local persistence with per-course namespaces, schema versions, safe merge import,
 // automatic backups and corruption recovery. Legacy keys (e.g. studybuddy.d361.v1) are never
 // modified by the platform except by an explicit "replace" restore the user confirms.
+import { sanitizeListening, mergeListening, emptyListening } from "../lecture/model.js";
+
 export const PREFIX = "studybuddy.";
 export const PLATFORM_KEY = "studybuddy.platform.v2";
 export const BACKUP_PREFIX = "studybuddy.backup.";
@@ -11,7 +13,7 @@ export const MAX_BACKUPS = 5;
 export const courseKey = id => `studybuddy.course.${id}.v2`;
 
 export function emptyCourse(id) {
-  return { schema: COURSE_SCHEMA, courseId: id, attempts: [], sessions: [], baseline: { levels: {}, overall: "", takenOn: "", notes: "", updatedAt: 0 }, labs: {}, completion: null };
+  return { schema: COURSE_SCHEMA, courseId: id, attempts: [], sessions: [], baseline: { levels: {}, overall: "", takenOn: "", notes: "", updatedAt: 0 }, labs: {}, completion: null, listening: emptyListening() };
 }
 export function emptyPlatform() {
   return { schema: 2, activeCourse: null, settings: {}, createdAt: Date.now() };
@@ -66,6 +68,8 @@ export function createStore(ls) {
     const pl = isObj(d.plan) ? d.plan : {};
     out.plan = { examDate: typeof pl.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pl.examDate) ? pl.examDate : null, accelerated: pl.accelerated === true };
     out.journalResolved = Array.isArray(d.journalResolved) ? d.journalResolved.filter(isStr).slice(0, 5000) : [];
+    // v2.3.0: Lecture Mode listening record (exposure only; validated, never trusted).
+    out.listening = sanitizeListening(d.listening);
     out.courseId = id; // isolation: data under a course key always belongs to that course
     return out;
   }
@@ -113,7 +117,7 @@ export function createStore(ls) {
         const good = incA.filter(validAttempt);
         report.invalidAttempts += incA.length - good.length;
         if (mode === "replace") {
-          saveCourse(m[1], { ...emptyCourse(m[1]), ...inc, attempts: good, sessions: (inc.sessions || []).filter(validSession) });
+          saveCourse(m[1], { ...emptyCourse(m[1]), ...inc, attempts: good, sessions: (inc.sessions || []).filter(validSession), listening: sanitizeListening(inc.listening) });
         } else {
           const ids = new Set(local.attempts.map(a => a.id));
           const sids = new Set(local.sessions.map(s => s.id));
@@ -122,6 +126,7 @@ export function createStore(ls) {
           if (inc.baseline && (inc.baseline.updatedAt || 0) > (local.baseline.updatedAt || 0)) local.baseline = { ...local.baseline, ...inc.baseline };
           local.labs = { ...(inc.labs || {}), ...(local.labs || {}) };
           if (!local.completion && inc.completion) local.completion = inc.completion;
+          local.listening = mergeListening(local.listening, inc.listening);
           saveCourse(m[1], local);
         }
         report.merged.push(k);
