@@ -295,10 +295,19 @@ async function answerCurrent(page, { right = true } = {}) {
     const ctx2 = await browser.newContext(BROWSER === "firefox" ? phone : { ...phone, isMobile });
     const p = await ctx2.newPage();
     await p.goto(BASE); await p.waitForTimeout(500);
-    const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    check("mobile: no horizontal overflow on dashboard", !overflow);
+    // On failure, name the elements that stick out past the viewport (helps debug other engines in CI).
+    const wide = () => p.evaluate(() => {
+      const w = window.innerWidth;
+      const out = [...document.querySelectorAll("body *")].filter(e => { const r = e.getBoundingClientRect(); return r.right > w + 1 && r.width > 0 && !e.closest(".nav, .tablewrap, pre"); })
+        .filter(e => ![...e.children].some(c => c.getBoundingClientRect().right > w + 1))
+        .slice(0, 6).map(e => `${e.tagName.toLowerCase()}${e.className ? "." + String(e.className).split(" ").join(".") : ""} right=${Math.round(e.getBoundingClientRect().right)} "${(e.textContent || "").trim().slice(0, 40)}"`);
+      return { overflow: document.documentElement.scrollWidth > w + 1, scrollWidth: document.documentElement.scrollWidth, w, out };
+    });
+    const ov = await wide();
+    check("mobile: no horizontal overflow on dashboard", !ov.overflow, ov.overflow ? JSON.stringify(ov) : "");
     await p.goto(BASE + "#/c/d465/session/quick"); await p.waitForTimeout(400);
-    check("mobile: session usable (no overflow)", !(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
+    const ov2 = await wide();
+    check("mobile: session usable (no overflow)", !ov2.overflow, ov2.overflow ? JSON.stringify(ov2) : "");
     if (SHOTS) { await p.screenshot({ path: `${SHOTS}/mobile-quick.png` }); }
     await ctx2.close();
   }
