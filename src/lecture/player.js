@@ -21,7 +21,9 @@ const SAVE_EVERY_MS = 5000;
 export const defaultListenSettings = () => ({ rate: 1, engine: "auto", voiceURI: null, thinkPause: 0, autoAdvance: true, speechCal: {} });
 
 export function createPlayer(app) {
-  const hasAudio = typeof Audio !== "undefined";
+  // Recorded lectures are MP3. A browser that reports it cannot play audio/mpeg gets the device voice instead.
+  const canMp3 = typeof Audio !== "undefined" && (() => { try { return new Audio().canPlayType("audio/mpeg") !== ""; } catch { return false; } })();
+  const hasAudio = canMp3;
   const synth = typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
   const audio = hasAudio ? new Audio() : null;
   if (audio) { audio.preload = "auto"; audio.preservesPitch = true; audio.webkitPreservesPitch = true; }
@@ -63,7 +65,7 @@ export function createPlayer(app) {
     const pos = Math.min(total, before + (st.t || 0));
     return {
       loaded: !!lec, courseId: st.courseId, lecture: lec, ch: st.ch, chapters: chs.map((c, i) => ({ title: c.title, seconds: durs[i] })),
-      para: st.para, playing: st.playing, thinking: st.thinking, ended: st.ended, error: st.error, engine: st.engine,
+      para: st.para, playing: st.playing, thinking: st.thinking, ended: st.ended, error: st.error, errorDetail: st.errorDetail || null, engine: st.engine,
       rate: r, speed: speedFor(r), targetWpm: BASE_WPM * r, measuredWpm: st.engine === "audio" ? measuredAudioWpm() : st.measuredWpm,
       chapterT: st.t, chapterDuration: durs[st.ch] || 0,
       elapsed: pos / r, remaining: Math.max(0, total - pos) / r, total: total / r, progress: total ? pos / total : 0,
@@ -145,7 +147,7 @@ export function createPlayer(app) {
     // System pauses (calls, Bluetooth disconnect, lock-screen controls) are reflected, not fought.
     audio.addEventListener("pause", () => { if (st.engine === "audio" && !audio.ended && !st.thinking) { st.playing = false; st.lastT = null; savePos(true); updateMediaSession(); emit(); } });
     audio.addEventListener("play", () => { if (st.engine === "audio") { st.playing = true; st.ended = false; st.lastT = audio.currentTime; updateMediaSession(); emit(); } });
-    audio.addEventListener("error", () => { if (st.engine === "audio" && audio.getAttribute("src")) { st.error = "The audio file could not be loaded. Switching to the device voice."; fallbackToSpeech(); } });
+    audio.addEventListener("error", () => { if (st.engine === "audio" && audio.getAttribute("src")) { st.error = "The audio file could not be loaded. Switching to the device voice."; st.errorDetail = audio.error ? `MediaError ${audio.error.code}${audio.error.message ? ": " + audio.error.message : ""}` : null; fallbackToSpeech(); } });
   }
   function thinkPause(sec) {
     st.thinking = true; audio.pause(); emit();

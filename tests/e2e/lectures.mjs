@@ -11,7 +11,7 @@ const BROWSER = process.env.BROWSER || "chromium";
 const BASE = process.argv[2] || "http://localhost:8765/";
 const results = [];
 const check = (name, ok, info = "") => { const v = ok === "skip" ? "skip" : !!ok; results.push({ name, ok: v, info }); console.log(`${v === "skip" ? "SKIP" : v ? "PASS" : "FAIL"}  ${name}${info ? "  — " + info : ""}`); };
-const S = page => page.evaluate(() => { const s = window.__studyBuddy.player.state; return { lec: s.lecture?.id, ch: s.ch, playing: s.playing, engine: s.engine, t: s.chapterT, rate: s.rate, ended: s.ended, err: s.error, measured: s.measuredWpm, qi: s.qi }; });
+const S = page => page.evaluate(() => { const s = window.__studyBuddy.player.state; return { errDetail: s.errorDetail, lec: s.lecture?.id, ch: s.ch, playing: s.playing, engine: s.engine, t: s.chapterT, rate: s.rate, ended: s.ended, err: s.error, measured: s.measuredWpm, qi: s.qi }; });
 const data = page => page.evaluate(() => window.__studyBuddy.data("d465"));
 const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
@@ -22,8 +22,8 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   const errors = [];
-  page.on("pageerror", e => errors.push(`${String(e)} @ ${page.url().split("#")[1] || "/"}${e.stack ? " " + e.stack.split("\n").slice(0, 2).join(" / ") : ""}`));
-  page.on("console", m => { if (m.type() === "error") errors.push(`${m.text()} @ ${page.url().split("#")[1] || "/"} ${m.location()?.url || ""}`); });
+  page.on("pageerror", e => errors.push(`[after check ${results.length}: ${results.at(-1)?.name || "start"}] ${String(e)} @ ${page.url().split("#")[1] || "/"}${e.stack ? " " + e.stack.split("\n").slice(0, 2).join(" / ") : ""}`));
+  page.on("console", m => { if (m.type() === "error") errors.push(`[after check ${results.length}: ${results.at(-1)?.name || "start"}] ${m.text()} @ ${page.url().split("#")[1] || "/"} ${m.location()?.url || ""}`); });
 
   // ---- hub ----
   await page.goto(BASE + "#/c/d465/lectures");
@@ -153,8 +153,8 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
     await mp.goto(BASE + r); await mp.waitForSelector("main h1"); await mp.waitForTimeout(300);
     const ov = await mp.evaluate(() => {
       const vw = document.documentElement.clientWidth;
-      const out = [...document.querySelectorAll("main *, #miniplayer *")].filter(e => e.getBoundingClientRect().right > vw + 1)
-        .slice(0, 5).map(e => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).join(".") : ""}:${Math.round(e.getBoundingClientRect().right)}`);
+      const out = [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > vw + 1)
+        .filter(e => ![...e.children].some(k => k.getBoundingClientRect().right > vw + 1)).slice(0, 6).map(e => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).join(".") : ""}:${Math.round(e.getBoundingClientRect().right)}`);
       return { w: document.documentElement.scrollWidth, out };
     });
     check(`mobile 390px: no horizontal overflow on ${r}`, ov.w <= 392, `${ov.w}px${ov.out.length ? " " + ov.out.join(", ") : ""}`);
