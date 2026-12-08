@@ -160,5 +160,5 @@ export default {
       worked: { title: "Monthly sales report", steps: ["YAML: title: \"Monthly Sales\", output: html_document, params: month: \"2026-03\".", "A chunk reads the data and filters to params$month.", "Each month: change the month parameter (or the data file) and click Knit."], result: "The same template produces a fresh, consistent report every month." },
       pitfalls: ["Emailing the .Rmd file to stakeholders who need a readable report; knit it to HTML, PDF or Word first.", "Editing the YAML with tabs or broken indentation; YAML is whitespace-sensitive and the document will not knit."] }
   ],
-  banks: { practice: "./practice.js", assessment: "./assessment.js", generators: "./generators.js", labs: "./labs.js" }
+  banks: { practice: "./practice.js", assessment: "./assessment.js", generators: "./generators.js", labs: "./labs.js", lectures: "./lectures/index.js" }
 };
