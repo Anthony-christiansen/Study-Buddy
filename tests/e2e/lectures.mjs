@@ -154,9 +154,16 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
     const ov = await mp.evaluate(() => {
       const vw = document.documentElement.clientWidth;
       const over = e => e.getBoundingClientRect().right > vw + 1;
-      const inScroller = e => { for (let a = e.parentElement; a; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll" || o === "hidden") return true; } return false; };
+      const inScroller = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll" || o === "hidden") return true; } return false; };
       // Top-most offenders: overflowing elements whose parent does not overflow, outside scroll containers.
       const out = [...document.querySelectorAll("body *")].filter(e => over(e) && !inScroller(e) && !(e.parentElement && over(e.parentElement))).slice(0, 6).map(e => `${e.parentElement?.tagName.toLowerCase()}${e.parentElement?.className ? "." + String(e.parentElement.className).trim().split(/\s+/).join(".") : ""} > ${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).join(".") : ""}:${Math.round(e.getBoundingClientRect().right)}`);
+      // Overflowing text (inline content wider than its box) is not an element box, so check text nodes too.
+      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n; (n = tw.nextNode()) && out.length < 10;) {
+        if (!n.textContent.trim() || inScroller(n) ) continue;
+        const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
+        if (b.width && b.right > vw + 1) out.push(`text in ${n.parentElement.tagName.toLowerCase()}.${String(n.parentElement.className).trim().split(/\s+/).join(".")} "${n.textContent.trim().slice(0, 40)}":${Math.round(b.right)}`);
+      }
       return { w: document.documentElement.scrollWidth, out };
     });
     check(`mobile 390px: no horizontal overflow on ${r}`, ov.w <= 392, `${ov.w}px${ov.out.length ? " " + ov.out.join(", ") : ""}`);
