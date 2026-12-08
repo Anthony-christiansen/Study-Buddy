@@ -18,7 +18,7 @@ The request for this work was titled "v2.2.0 Learning and Lecture Mode Upgrade".
   - The player shows the target rate next to the rate actually measured.
   - The chosen speed is a platform setting, so it persists across sessions and courses.
 - **Recorded audio:** synthetic speech from Kokoro-82M (Apache-2.0), generated offline and stored as static MP3s, with no paid service and no credentials.
-  - Each chapter is time-stretched to 150 WPM; measured rates are 149.6–150.0 WPM.
+  - Each chapter is time-stretched to 150 WPM; measured rates are 149.4–150.0 WPM.
   - A text hash per chapter means edited text is never played with stale audio: the player falls back to the device voice instead.
 - **Two engines.**
   - Recorded audio plays through an HTML audio element with Media Session metadata and controls (play, pause, skip 15 s back and 30 s forward, previous and next chapter, seek). This is the route most likely to work with Bluetooth, car audio and the lock screen.
