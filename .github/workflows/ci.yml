@@ -30,6 +30,12 @@ jobs:
         run: |
           npm install -g playwright@1.63.0
           npx -y playwright@1.63.0 install --with-deps ${{ matrix.browser }}
+      - name: Virtual audio output (Firefox needs an audio sink to play media; runners have no sound device)
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=ci_null
+          pactl set-default-sink ci_null
       - name: Serve and test
         run: |
           python3 -m http.server 8765 >/dev/null 2>&1 &
