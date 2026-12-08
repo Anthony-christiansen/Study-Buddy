@@ -2,7 +2,7 @@
 import { h, pct, meter, statusChip, fmtDate, download, toast, announce } from "./dom.js";
 import { STATUS, STATUS_LABEL } from "../engine/model.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
-import { DEFAULT_CONFIG } from "../engine/config.js";
+import { DEFAULT_CONFIG, ruleFor, configProblems, RULES_VERSION, RULES_HISTORY } from "../engine/config.js";
 import { dayNumber } from "../engine/dates.js";
 import { levelFor } from "../engine/xp.js";
 
@@ -29,6 +29,19 @@ function legacyCard(app, entry) {
 function provisionalBanner(mod) {
   if (!mod.course.provisional) return null;
   return h("div", { class: "banner", role: "note" }, h("strong", {}, "Unofficial practice content. "), mod.course.provisionalNote, " ", h("a", { href: "#/method" }, "How this is handled"));
+}
+
+// Shown once after the engine rules change, when the change affects this learner's evidence.
+function rulesNotice(app, d) {
+  const seen = app.platform.lastSeenRulesVersion || 1;
+  if (seen >= RULES_VERSION) return null;
+  const hadBoss = d.data.sessions.some(s => s.kind === "boss" && s.completedAt);
+  if (!hadBoss) { app.platform.lastSeenRulesVersion = RULES_VERSION; app.savePlatform(); return null; }
+  const latest = RULES_HISTORY.find(r => r.version === RULES_VERSION);
+  const note = h("div", { class: "banner", role: "note" }, h("strong", {}, `Readiness rules updated (v${RULES_VERSION}). `), latest.summary, ` You now have ${d.ready.passes} counted pass(es). Your attempts are unchanged. `,
+    h("a", { href: "#/method" }, "Details"), " ",
+    h("button", { class: "btn small", type: "button", onclick: () => { app.platform.lastSeenRulesVersion = RULES_VERSION; app.savePlatform(); note.remove(); } }, "Got it"));
+  return note;
 }
 
 function reasonFor(r, baseline) {
@@ -90,6 +103,7 @@ export async function dashboard(app, id) {
     h("div", { class: "spread" }, h("div", {}, h("div", { class: "eyebrow" }, `${entry.institution} ${entry.code} · active course`), h("h1", {}, course.title)),
       h("span", { class: "tag" }, `Content ${course.contentVersion}`)),
     provisionalBanner(mod),
+    rulesNotice(app, d),
     h("section", { class: "card hero", "aria-labelledby": "next-h" },
       h("div", { class: "eyebrow" }, "Next up"), h("h2", { id: "next-h" }, headline), h("p", {}, detail),
       h("div", { class: "actions" }, primary, ...secondary)),
@@ -304,10 +318,16 @@ export async function settings(app) {
   const cfg = app.config;
   const num = (path, label, value, attrs = {}) => {
     const id = `cfg-${path.replace(/\./g, "-")}`;
-    return h("div", { class: "field" }, h("label", { for: id }, label), h("input", { type: "number", id, value: String(value), ...attrs, onchange: e => {
+    const rule = ruleFor(path) || {};
+    const lim = { min: rule.min, max: rule.max, step: attrs.step || (rule.int ? 1 : 0.05) };
+    return h("div", { class: "field" }, h("label", { for: id }, label), h("input", { type: "number", id, value: String(value), ...lim, onchange: e => {
       const v = Number(e.target.value);
-      const min = attrs.min != null ? Number(attrs.min) : -Infinity, max = attrs.max != null ? Number(attrs.max) : Infinity;
-      if (!Number.isFinite(v) || v < min || v > max) { e.target.setAttribute("aria-invalid", "true"); toast(`Enter a value between ${attrs.min} and ${attrs.max}.`); return; }
+      const candidate = structuredClone(app.platform.settings?.config || {});
+      let o = candidate; const keys = path.split(".");
+      for (const k of keys.slice(0, -1)) o = (o[k] ||= {});
+      o[keys.at(-1)] = v;
+      const probs = Number.isFinite(v) ? configProblems(candidate) : [{ path, reason: "must be a number" }];
+      if (probs.length) { e.target.setAttribute("aria-invalid", "true"); toast(`Not saved: ${probs.map(p => `${p.path} ${p.reason}`).join("; ")}.`, 6000); return; }
       e.target.removeAttribute("aria-invalid"); app.setConfig(path, v); toast("Saved.");
     } }));
   };
@@ -335,19 +355,22 @@ export async function settings(app) {
         h("button", { class: "btn small", type: "button", onclick: () => { if (confirm("Restore this backup? Your current data is backed up first.")) { const r = app.store.restoreBackup(b.key); app.platform = app.store.loadPlatform(); toast(r.ok ? "Restored." : r.error); app.refresh(); } } }, "Restore"))))) : null),
     h("section", { class: "card stack" }, h("h2", {}, "Study session"),
       h("div", { class: "grid cols-3" },
-        num("quest.minutes", "Daily quest length (minutes, about 1 item per minute)", cfg.quest.minutes, { min: 5, max: 40 }),
-        num("quest.mix.due", "Share for due reviews (0–1)", cfg.quest.mix.due, { min: 0, max: 1, step: 0.05 }),
-        num("quest.mix.weak", "Share for weak-area focus (0–1)", cfg.quest.mix.weak, { min: 0, max: 1, step: 0.05 })),
+        num("quest.minutes", "Daily quest length (minutes, about 1 item per minute)", cfg.quest.minutes),
+        num("quest.mix.due", "Share for due reviews (0–1)", cfg.quest.mix.due, { step: 0.05 }),
+        num("quest.mix.weak", "Share for weak-area focus (0–1)", cfg.quest.mix.weak, { step: 0.05 })),
       h("p", { class: "small muted" }, "The remainder goes to mixed transfer practice. The defaults (40/40/20) are an adjustable starting point, not a proven optimum.")),
     h("section", { class: "card stack" }, h("h2", {}, "Mastery and readiness thresholds"),
       h("p", { class: "small muted" }, "Engineering defaults from the specification, not WGU criteria. Raising them is safer than lowering them."),
       h("div", { class: "grid cols-3" },
-        num("mastery.minDistinctVariants", "Distinct variants required", cfg.mastery.minDistinctVariants, { min: 3, max: 15 }),
-        num("mastery.minDistinctDays", "Different study days required", cfg.mastery.minDistinctDays, { min: 1, max: 7 }),
-        num("mastery.minAccuracy", "First-attempt accuracy required (0–1)", cfg.mastery.minAccuracy, { min: 0.5, max: 1, step: 0.05 }),
-        num("readiness.targetScore", "Boss battle target (0–1)", cfg.readiness.targetScore, { min: 0.6, max: 1, step: 0.01 }),
-        num("readiness.requiredPasses", "Boss passes required", cfg.readiness.requiredPasses, { min: 1, max: 4 }),
-        num("boss.items", "Boss battle length (items)", cfg.boss.items, { min: 10, max: 40 }))),
+        num("mastery.minDistinctVariants", "Distinct variants required", cfg.mastery.minDistinctVariants),
+        num("mastery.minDistinctDays", "Different study days required", cfg.mastery.minDistinctDays),
+        num("mastery.minAccuracy", "First-attempt accuracy required (0–1)", cfg.mastery.minAccuracy, { step: 0.05 }),
+        num("readiness.targetScore", "Boss battle target (0–1)", cfg.readiness.targetScore, { step: 0.01 }),
+        num("readiness.requiredPasses", "Boss passes required", cfg.readiness.requiredPasses),
+        num("boss.items", "Boss battle length (items)", cfg.boss.items),
+        num("readiness.maxReusedShare", "Max share of a battle already seen (0–0.5)", cfg.readiness.maxReusedShare, { step: 0.05 }),
+        num("readiness.maxOverlapShare", "Max problem-family overlap with a counted pass (0–0.5)", cfg.readiness.maxOverlapShare, { step: 0.05 }),
+        num("readiness.minFormItems", "Minimum items for a battle to count", cfg.readiness.minFormItems))),
     h("section", { class: "card stack" }, h("h2", {}, "Game layer"),
       toggle("streaks.enabled", "Show study streaks (with grace days, never punitive)", cfg.streaks.enabled),
       toggle("effects.enabled", "Small visual effects (always off when your system asks for reduced motion)", cfg.effects.enabled),
@@ -387,7 +410,10 @@ export async function method(app) {
       h("ul", {}, li(`At least ${c.mastery.minDistinctVariants} distinct variants answered unassisted on the first attempt`), li(`Across at least ${c.mastery.minDistinctDays} different days`), li(`First-attempt accuracy ≥ ${pct(c.mastery.minAccuracy)} over the last ${c.mastery.windowSize}`), li("A successful delayed (scheduled) review"), li("A correct transfer item"), li("A failed review after mastery marks it as a lapse until recovered.")),
       h("p", { class: "small muted" }, "Hints, repeated items, reading and time spent never count as evidence. Repeating one memorized question cannot raise mastery: only first exposures to new variants count.")),
     h("section", { class: "card" }, h("h2", {}, "Spacing"), h("p", {}, `Review intervals after successful scheduled reviews: ${c.reviewIntervalsDays.join(", ")} days. A miss resets the concept to review tomorrow; a hint-assisted answer steps back one interval.`)),
-    h("section", { class: "card" }, h("h2", {}, "Readiness"), h("p", {}, `All concepts tested and mastered, no weak or lapsed concepts, and ${c.readiness.requiredPasses} held-out boss battles at ${pct(c.readiness.targetScore)}+ on separate days. Readiness is never shown as a probability of passing.`)),
+    h("section", { class: "card" }, h("h2", {}, "Readiness"), h("p", {}, `All concepts tested and mastered, no weak or lapsed concepts, and ${c.readiness.requiredPasses} independent held-out boss battles at ${pct(c.readiness.targetScore)}+ on separate days. Readiness is never shown as a probability of passing.`),
+      h("p", {}, `A passing battle counts as independent evidence only if it has at least ${c.readiness.minFormItems} items, at most ${pct(c.readiness.maxReusedShare)} of its items appeared in any earlier battle (passed or failed), and at most ${pct(c.readiness.maxOverlapShare)} of its problem families overlap a pass that already counted. Re-taking the same questions measures memory of those questions, not the skill.`),
+      h("p", { class: "small muted" }, "Each boss battle records the rules version and course content version it was taken under, so old results stay interpretable.")),
+    h("section", { class: "card" }, h("h2", {}, `Rule versions (current: v${RULES_VERSION})`), h("ul", {}, ...RULES_HISTORY.map(r => li(h("strong", {}, `v${r.version}`), ` (since ${r.since}): ${r.summary}`)))),
     h("section", { class: "card" }, h("h2", {}, "XP and levels"), h("p", {}, `XP: ${c.xp.newVariantCorrect} for a new variant answered correctly, ${c.xp.dueReviewCorrect} for a due review recalled, ${c.xp.transferCorrect} for a transfer challenge, ${c.xp.misconceptionRecovery} for correcting a missed problem type, ${c.xp.questComplete} per daily quest, ${c.xp.bossComplete}+${c.xp.bossAtTarget} per boss battle. At most one award per problem family per session, capped at ${c.xp.maxPerSession} per session. XP never changes mastery.`)),
     h("section", { class: "card" }, h("h2", {}, "Content integrity"), h("ul", {}, li("All questions are original practice items, not official WGU assessment items."), li("Answer order is shuffled per session; tests check that answer length doesn't give the key away."), li("R and SQL answers are verified by running them in real R and SQLite."), li("Generated variants create new numbers each time, so answers can't be memorized."))),
     h("section", { class: "card" }, h("h2", {}, "Research basis"), h("ul", { class: "small" },

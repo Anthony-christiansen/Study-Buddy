@@ -4,6 +4,7 @@ import { renderItem, correctAnswerText } from "./item.js";
 import { normalizeItem } from "../core/content.js";
 import { buildBossForm } from "../engine/selector.js";
 import { scoreAssessment } from "../engine/scoring.js";
+import { RULES_VERSION } from "../engine/config.js";
 
 export async function bossView(app, id) {
   const entry = app.course(id);
@@ -19,13 +20,14 @@ function intro(app, id, mod) {
   const past = d.data.sessions.filter(s => s.kind === "boss" && s.completedAt).sort((a, b) => b.completedAt - a.completedAt);
   const seen = new Set(d.data.attempts.filter(a => a.mode === "boss").map(a => a.itemId));
   const fresh = mod.assessment.filter(i => !seen.has(i.id)).length;
+  const evals = new Map((d.ready.bossEvaluations || []).map(e => [e.id, e]));
   const start = () => {
     const data = app.data(id);
     const sid = uid();
     const bank = mod.assessment.map(r => normalizeItem(r, mod.course, null));
     const form = buildBossForm(bank, data.attempts, Math.min(cfg.boss.items, bank.length), sid);
     data.activeBoss = { id: sid, items: form.items.map(i => i.id), responses: {}, flags: {}, index: 0, startedAt: app.now(), reused: form.reused };
-    data.sessions.push({ id: sid, courseId: id, kind: "boss", startedAt: app.now(), day: app.today(), planned: form.items.length, answered: 0, correct: 0 });
+    data.sessions.push({ id: sid, courseId: id, kind: "boss", startedAt: app.now(), day: app.today(), planned: form.items.length, answered: 0, correct: 0, rulesVersion: RULES_VERSION, contentVersion: mod.course.contentVersion || null });
     app.save(id, data);
     app.refresh();
   };
@@ -34,14 +36,20 @@ function intro(app, id, mod) {
     h("section", { class: "card hero stack" },
       h("div", { class: "eyebrow" }, "Comprehensive practice assessment"),
       h("p", {}, `${Math.min(cfg.boss.items, mod.assessment.length)} items drawn from a held-out bank that never appears in practice, spread across every concept. No hints and no feedback until you submit. Untimed; elapsed time is shown only for your own pacing.`),
-      h("p", { class: "small muted" }, `Target: ${pct(cfg.readiness.targetScore)}. Readiness needs ${cfg.readiness.requiredPasses} passes on separate days. This is original practice material, not the official objective assessment, and scores here do not predict your official result.`),
+      h("p", { class: "small muted" }, `Target: ${pct(cfg.readiness.targetScore)}. Readiness needs ${cfg.readiness.requiredPasses} independent passes on separate days: a pass counts only if at most ${pct(cfg.readiness.maxReusedShare)} of its items were seen in earlier battles and at most ${pct(cfg.readiness.maxOverlapShare)} of its problem families overlap a counted pass. This is original practice material, not the official objective assessment, and scores here do not predict your official result.`),
       fresh < Math.min(cfg.boss.items, mod.assessment.length) ? h("div", { class: "banner", role: "note" }, `Only ${fresh} of ${mod.assessment.length} held-out items are still unseen. A new form will reuse some items you've already met, which makes the score less trustworthy as independent evidence.`) : null,
       h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: start }, "Begin boss battle"), h("a", { class: "btn ghost", href: `#/c/${id}` }, "Not yet"))),
     h("section", { class: "card" }, h("h2", {}, "Readiness checks"), h("ul", { class: "checklist" }, ...d.ready.checks.map(c => h("li", {}, h("span", { class: c.ok ? "ok" : "no", "aria-label": c.ok ? "met" : "not met" }), h("span", {}, h("strong", {}, c.label), ` · ${c.detail}`)))),
       h("ul", { class: "small muted", style: { marginTop: "10px" } }, ...d.ready.limitations.map(l => h("li", {}, l)))),
     h("section", { class: "card" }, h("h2", {}, "Previous battles"), past.length ? h("div", { class: "tablewrap" }, h("table", {},
-      h("thead", {}, h("tr", {}, ...["Date", "Score", "Result", "Reused items"].map(t => h("th", { scope: "col" }, t)))),
-      h("tbody", {}, ...past.map(s => h("tr", {}, h("td", {}, fmtDate(s.completedAt)), h("td", {}, `${pct(s.score)} (${s.correct}/${s.planned})`), h("td", {}, s.score >= cfg.readiness.targetScore ? "At target" : "Below target"), h("td", {}, String(s.reused ?? 0))))))) : h("p", { class: "muted" }, "None yet.")));
+      h("thead", {}, h("tr", {}, ...["Date", "Score", "Result", "Reused items", "Counts toward readiness"].map(t => h("th", { scope: "col" }, t)))),
+      h("tbody", {}, ...past.map(s => { const ev = evals.get(s.id); return h("tr", {}, h("td", {}, fmtDate(s.completedAt)), h("td", {}, `${pct(s.score)} (${s.correct}/${s.planned})`), h("td", {}, s.score >= cfg.readiness.targetScore ? "At target" : "Below target"), h("td", {}, String(ev ? ev.reused : (s.reused ?? 0))), h("td", {}, countsText(ev))); })))) : h("p", { class: "muted" }, "None yet.")));
+}
+
+export function countsText(ev) {
+  if (!ev) return "No";
+  if (ev.counts) return "Yes";
+  return `No: ${ev.reasons.join("; ")}`;
 }
 
 function runBoss(app, id, mod) {
@@ -89,11 +97,12 @@ function runBoss(app, id, mod) {
   }
   function results(res, responses) {
     const cfg = app.config; const atTarget = res.score >= cfg.readiness.targetScore;
+    const ev = (app.derive(id, mod).ready.bossEvaluations || []).find(e => e.id === ab.id);
     const weakConcepts = Object.entries(res.byConcept).filter(([, b]) => b.correct < b.total);
     wrap.replaceChildren(
       h("h1", {}, atTarget ? "Boss defeated" : "Battle complete"),
       h("section", { class: "card hero" }, h("div", { class: "eyebrow" }, "Held-out score"), h("h2", {}, `${pct(res.score)} · ${res.correct} of ${res.total}`),
-        h("p", {}, atTarget ? `At or above your ${pct(cfg.readiness.targetScore)} target. One pass toward readiness (passes must be on separate days).` : `Below your ${pct(cfg.readiness.targetScore)} target. The concepts you missed are now prioritized; held-out results don't change practice mastery.`),
+        h("p", {}, atTarget ? `At or above your ${pct(cfg.readiness.targetScore)} target. ${ev && ev.counts ? "This battle counts as one independent pass toward readiness." : `This battle does not count toward readiness: ${ev ? ev.reasons.join("; ") : "not evaluated"}.`}` : `Below your ${pct(cfg.readiness.targetScore)} target. The concepts you missed are now prioritized; held-out results don't change practice mastery.`),
         h("div", { class: "actions" }, h("a", { class: "btn primary", href: `#/c/${id}/session/quest` }, "Targeted quest"), h("a", { class: "btn", href: `#/c/${id}/boss` }, "Boss overview"))),
       h("section", { class: "card" }, h("h2", {}, "By concept"), h("div", { class: "tablewrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Concept"), h("th", {}, "Correct"))),
         h("tbody", {}, ...Object.entries(res.byConcept).map(([cid, b]) => h("tr", {}, h("td", {}, h("a", { href: `#/c/${id}/concept/${cid}` }, (mod.course.concepts.find(c => c.id === cid) || {}).title || cid)), h("td", {}, `${b.correct}/${b.total}${b.correct < b.total ? " · review" : ""}`))))))),

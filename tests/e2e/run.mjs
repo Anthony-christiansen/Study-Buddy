@@ -165,6 +165,12 @@ async function answerCurrent(page, { right = true } = {}) {
   check("boss scoring: all-correct form scores 100%", (await h1(page)) === "Boss defeated" && (await page.getByText("100% · 20 of 20").count()) === 1);
   const r1 = await page.evaluate(async () => { const a = window.__studyBuddy; const m = await a.module("d465"); return a.derive("d465", m).ready.checks.find(c => c.id === "boss").detail; });
   check("readiness counts one pass (needs 2 on separate days)", r1 === "1 of 2");
+  check("boss results say whether the battle counts toward readiness", (await page.getByText("counts as one independent pass").count()) === 1);
+  const stamp = await page.evaluate(() => window.__studyBuddy.data("d465").sessions.filter(s => s.kind === "boss").at(-1));
+  check("boss session stamped with rules and content versions", stamp.rulesVersion === 2 && typeof stamp.contentVersion === "string", JSON.stringify({ r: stamp.rulesVersion, c: stamp.contentVersion }));
+  await page.goto(BASE + "#/library"); await page.waitForTimeout(200);
+  await page.goto(BASE + "#/c/d465/boss"); await page.waitForTimeout(300);
+  check("boss history has a 'Counts toward readiness' column", (await page.locator("th:has-text('Counts toward readiness')").count()) === 1 && (await page.locator("td:text-is('Yes')").count()) === 1, await page.locator("table").last().innerText().catch(e => String(e)));
   // second boss prefers unseen items (42 held-out, 20 seen → a fresh form needs no reuse)
   await page.goto(BASE + "#/"); await page.waitForTimeout(200);
   await page.goto(BASE + "#/c/d465/boss"); await page.waitForTimeout(300);
@@ -175,6 +181,12 @@ async function answerCurrent(page, { right = true } = {}) {
 
   // export → import into fresh context
   await page.goto(BASE + "#/settings"); await page.waitForTimeout(300);
+  await page.fill("#cfg-quest-mix-due", "0.9"); await page.locator("#cfg-quest-mix-due").dispatchEvent("change"); await page.waitForTimeout(100);
+  check("settings rejects due + weak shares above 1", (await page.evaluate(() => window.__studyBuddy.platform.settings?.config?.quest?.mix?.due)) === undefined && (await page.locator("#cfg-quest-mix-due[aria-invalid=true]").count()) === 1);
+  await page.evaluate(() => { const a = window.__studyBuddy; a.platform.lastSeenRulesVersion = 1; a.savePlatform(); });
+  await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("dashboard explains the readiness-rules change once", (await page.getByText("Readiness rules updated").count()) === 1);
+  await page.click("button:has-text('Got it')"); await page.goto(BASE + "#/settings"); await page.waitForTimeout(300);
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click("button:has-text('Export all data')")]);
   const exportPath = await dl.path();
   const exported = JSON.parse(readFileSync(exportPath, "utf8"));
