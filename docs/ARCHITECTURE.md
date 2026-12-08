@@ -32,16 +32,23 @@ src/
     item.js                Item renderer and keyboard handling
     lab.js                 In-browser R labs
     webr.js                postMessage client for the R runner frame (2.2.0; before that it loaded WebR itself)
+    lectures.js            Lecture hub, lecture page with transcript, mini-player, dashboard/concept cards (2.3.0)
+  lecture/                 Lecture Mode (2.3.0); see docs/LECTURE_MODE.md
+    text.js                Spoken segments, word counts, durations, speaking rates (150/187.5/225 WPM), text hashes
+    model.js               Catalog, course order, playlists, progress, completion, exposure, capped XP, storage merge
+    player.js              One app-wide player: recorded MP3 engine + device-voice engine, Media Session, resume
   lab-runner.js            Runs inside lab-runner.html: loads WebR 0.6.1 from webr.r-wasm.org and answers
                            init / install / run requests from the parent page only
 courses/
   registry.json            Course registry (see below)
   d361/legacy/             Archived v1 guide, byte-identical
   d465/                    course.js (competencies, concepts, study cards), practice.js (+ practice-2.js),
-                           assessment.js (+ assessment-2.js, held out), generators.js, labs.js
+                           assessment.js (+ assessment-2.js, held out), generators.js, labs.js,
+                           lectures/ (index.js + module files; audio/ with MP3 per chapter and manifest.json, 2.3.0)
 data/releases.json         In-app release history
 tests/                     unit/, content/, e2e/
-tools/                     Content verification in real R, SQLite and Python
+tools/                     Content verification in real R, SQLite and Python; lecture segment export and
+                           offline audio builder (lectures-export.mjs, lectures_build_audio.py, 2.3.0)
 ```
 
 ## Course registry
@@ -74,3 +81,13 @@ User settings are validated on every read (`mergeConfig` with `CONFIG_RULES`): u
 - All text is inserted with `textContent`; the repository contains no `innerHTML`.
 - Imported files are size-limited, schema-checked, and merged with a backup taken first.
 - No credentials, analytics or tracking. Data never leaves the browser except through a user-initiated export.
+
+## Lecture Mode (2.3.0)
+
+Lecture Mode is a platform feature: a course opts in with `banks.lectures` in its manifest, and the
+collection is loaded on demand (`app.lectures(id)`). Content, playback, progress and UI are separate
+layers (`courses/<id>/lectures/`, `src/lecture/player.js`, `src/lecture/model.js`, `src/ui/lectures.js`).
+One player instance (`app.player`) lives for the whole session, so playback continues across route
+changes and is shown in the persistent mini-player (`#miniplayer`, outside `<main>`). Recorded audio is
+served from the same origin (`default-src 'self'` covers media); the CSP is unchanged. Full contract:
+`docs/LECTURE_MODE.md`.

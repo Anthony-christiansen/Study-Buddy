@@ -5,7 +5,7 @@ All data is stored in the browser's `localStorage` for this site's origin. Nothi
 | Key | Owner | Contents |
 |---|---|---|
 | `studybuddy.d361.v1` | Archived D361 guide | v1 format (`checks`, `fields`, `log`, `route`); never written by the platform except by a "replace" import or a backup restore the user confirms |
-| `studybuddy.platform.v2` | Platform | active course, settings overrides, recorded course completions (trophies); since 2.2.0 also `lastExportAt` (backup reminder) and `lastSeenRulesVersion` (one-time rules-change notice) |
+| `studybuddy.platform.v2` | Platform | active course, settings overrides, recorded course completions (trophies); since 2.2.0 also `lastExportAt` (backup reminder) and `lastSeenRulesVersion` (one-time rules-change notice); since 2.3.0 `settings.listen` (`rate` 1/1.25/1.5, `engine` auto/speech, `voiceURI`, `thinkPause` 0/5/10, `autoAdvance`, `speechCal` measured device-voice WPM per voice) and `lastListen` |
 | `studybuddy.course.<id>.v2` | One per course | that course's attempts, sessions, baseline, notes, activeSession, activeBoss |
 | `studybuddy.backup.<timestamp>` | Platform | automatic full snapshots before import or restore (newest 5 kept) |
 | `studybuddy.corrupt.<key>.<timestamp>` | Platform | raw value of a key that failed to parse, kept aside instead of deleted |
@@ -27,7 +27,13 @@ All data is stored in the browser's `localStorage` for this site's origin. Nothi
   labs: {},                  // reserved for lab state
   completion: null,          // reserved; completions are recorded in platform data (completions[courseId])
   plan: { examDate: "YYYY-MM-DD" | null, accelerated: boolean },  // 2.2.0, validated on load
-  journalResolved: [attemptId]  // 2.2.0: journal entries the learner marked resolved by hand
+  journalResolved: [attemptId], // 2.2.0: journal entries the learner marked resolved by hand
+  listening: {                // 2.3.0 Lecture Mode: EXPOSURE only, never read by mastery or readiness
+    events: [{ id, kind: "chapter" | "complete", lecId, ch?, ts, day, courseId, sec?, rate?, engine? }],
+                              // append-only, capped at 20,000; a chapter event means >= 60% of it was played
+    pos: { lecId, ch, t, seg, ts, playlist: { mode, key, ids: [lecId] } | null } | null,  // resume point
+    perLecture: { [lecId]: { ch, t, seg, ts } }   // per-lecture resume points
+  }
 }
 ```
 
@@ -85,3 +91,11 @@ Formats: concept-check, scenario, code-interpretation, debugging, output-predict
   - **replace**: restores exactly.
 
 Both take an automatic backup first. Re-importing the same file changes nothing.
+
+## Listening data (2.3.0)
+
+`listening` is validated on every load (`sanitizeListening`): malformed events, positions and
+playlists are dropped, never trusted. A merge import unions events by id and keeps the newer position
+(`mergeListening`), so listening history moves between devices with the normal export file. Lecture XP
+is derived from `complete` events at read time (`lectureXp`), like all other XP. Data written by 2.3.0
+is ignored by 2.2.0 (unknown fields are kept but unused), so rollback needs no migration.

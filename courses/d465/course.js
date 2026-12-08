@@ -8,7 +8,7 @@ export default {
   id: "d465",
   code: "D465",
   title: "Data Applications",
-  contentVersion: "0.3.0",
+  contentVersion: "0.4.0",
   provisional: true,
   provisionalNote: "Topics follow the nine modules of the WGU course outline and its two Coursera references. Topic weights and the passing score are not published, so none are assumed; all questions are original practice items, not WGU assessment items.",
   sources: {

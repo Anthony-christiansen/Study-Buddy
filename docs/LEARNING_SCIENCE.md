@@ -22,9 +22,16 @@ This file maps each feature to the evidence behind it, and says which parts are 
 | Adaptive difficulty (2.2.0) | Item choice leans toward easier items for weak concepts and harder ones for solid concepts; unseen items still come first | Keeping practice challenging but achievable ("desirable difficulties", Bjork & Bjork, 2011) | **Heuristic**; soft preference only |
 | Misconception journal (2.2.0) | Every missed first attempt is listed, confident errors first; an entry resolves only after an unassisted correct answer on the same problem family or concept on a later day | Hypercorrection of confident errors (Butterfield & Metcalfe, 2001); delayed retrieval as the test of correction | Supported mechanism; the resolution rule is a design choice |
 | Exam-date plan and accelerated mode (2.2.0) | Computes the earliest day every readiness check could be met, from the rules and a realistic daily pace; accelerated mode raises the daily quest size only | Spacing cannot be compressed without losing its benefit (Cepeda et al., 2006), so the plan never shortens intervals | Design choice; the plan states it is not a prediction |
+| Lecture Mode (2.3.0) | Audio lectures split into short chapters, each with an explanation, a worked business example, common mistakes and the same task in the other tools; quick-check questions with a thinking gap before the answer; a spoken summary; an after-listening quiz | Segmenting and other ways of managing cognitive load in multimedia learning (Mayer, 2009); elaboration (Dunlosky et al., 2013, "moderate utility"); retrieval practice (Roediger & Karpicke, 2006); worked examples (Sweller & Cooper, 1985) | Principles are supported; **listening alone is weaker than practice testing**, so it counts as exposure only |
+| Spaced and interleaved listening (2.3.0) | Exam-review lectures mix concepts from the same module; the personalized and misconception playlists follow the practice evidence; re-listen XP only after a 3-day gap | Spacing (Cepeda et al., 2006); interleaving (Rohrer & Taylor, 2007) | Design choice; the gap is a heuristic |
 | Gamification | XP, levels, quests, badges, optional streaks, trophies | Sailer & Homner (2020): small positive effects on cognitive, motivational and behavioural outcomes, which vary with design | Kept separate from mastery so that it cannot inflate evidence |
 
 ## Guard rails against "gaming"
+
+- **Listening (2.3.0).** Lecture events never change mastery, scheduling or readiness (tested).
+  - A chapter counts as heard only when at least 60% of it was actually played; skipping and seeking do not count.
+  - A completion earns 10 XP once. A re-listen earns 3 XP, only after a 3-day gap and at most twice per lecture.
+  - Lecture XP is capped at 30 per day.
 
 - **XP never feeds mastery or readiness.** Both are derived only from attempts that are counting, first-ever and unassisted.
 - **Memorization does not count.** Repeating an item, using a hint, reading cards or spending time adds no mastery evidence. The E2E suite answers one item correctly 40 times and checks that it does not produce mastery.
@@ -44,6 +51,7 @@ This file maps each feature to the evidence behind it, and says which parts are 
 - Hattie, J., & Timperley, H. (2007). The power of feedback. *Review of Educational Research, 77*(1), 81–112. https://doi.org/10.3102/003465430298487
 - Karpicke, J. D., & Blunt, J. R. (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. *Science, 331*(6018), 772–775. https://doi.org/10.1126/science.1199327
 - Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning. *Psychological Science, 17*(3), 249–255. https://doi.org/10.1111/j.1467-9280.2006.01693.x
+- Mayer, R. E. (2009). *Multimedia learning* (2nd ed.). Cambridge University Press. (Segmenting, signalling and modality principles behind Lecture Mode's chapters and summaries.)
 - Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. *Instructional Science, 35*, 481–498. https://doi.org/10.1007/s11251-007-9015-8
 - Sailer, M., & Homner, L. (2020). The gamification of learning: A meta-analysis. *Educational Psychology Review, 32*, 77–112. https://doi.org/10.1007/s10648-019-09498-w
 - Sweller, J., & Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving. *Cognition and Instruction, 2*(1), 59–89. https://doi.org/10.1207/s1532690xci0201_3

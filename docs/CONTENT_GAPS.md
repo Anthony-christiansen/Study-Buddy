@@ -18,7 +18,7 @@ Status: D465 content version **0.3.0** (2026-12-08). Earlier status: 0.2.0 (2026
 
 ## 3. Item bank depth
 
-Content version **0.3.0** (release 2.2.0, 2026-12-08). The 0.2.0 table is kept below for history.
+Content version **0.4.0** (release 2.3.0, 2026-12-08). 0.4.0 adds 4 held-out items (one each for data validation, RStudio, ggplot2 and R Markdown outputs) and the lecture collection (section 3a); practice items are unchanged from 0.3.0. The 0.2.0 figures are kept below for history.
 
 | Module | Concept | Practice | Held-out | Generators | Labs |
 |---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Content version **0.3.0** (release 2.2.0, 2026-12-08). The 0.2.0 table is kept b
 | M1 | SQL filtering and sorting | 8 | 5 | 1 | 0 |
 | M2 | Spreadsheet formatting and text functions | 8 | 4 | 1 | 0 |
 | M2 | SQL cleaning and type conversion | 10 | 5 | 1 | 0 |
-| M2 | Data validation and unit conversion | 9 | 4 | 1 | 0 |
+| M2 | Data validation and unit conversion | 9 | 5 | 1 | 0 |
 | M3 | Spreadsheet lookups | 9 | 4 | 1 | 0 |
 | M3 | Combining tables with JOINs | 10 | 5 | 1 | 0 |
 | M4 | Conditional aggregation | 11 | 4 | 1 | 0 |
@@ -35,22 +35,28 @@ Content version **0.3.0** (release 2.2.0, 2026-12-08). The 0.2.0 table is kept b
 | M4 | SQL calculations, subqueries, temp tables | 8 | 4 | 1 | 0 |
 | M4 | Interpreting analytical results | 8 | 4 | 1 | 0 |
 | R1 | Programming languages for data work | 9 | 4 | 0 | 0 |
-| R2 | RStudio, packages and coding practices | 9 | 4 | 0 | 0 |
+| R2 | RStudio, packages and coding practices | 9 | 5 | 0 | 0 |
 | R2 | R basics | 11 | 6 | 1 | 1 |
 | R3 | Data frames and tibbles | 9 | 4 | 1 | 1 |
 | R3 | dplyr verbs and the pipe | 9 | 4 | 1 | 1 |
 | R3 | Grouped summaries | 10 | 4 | 1 | 1 |
 | R3 | Cleaning and reshaping | 9 | 4 | 1 | 1 |
-| R4 | ggplot2 visualization | 10 | 5 | 0 | 1 |
+| R4 | ggplot2 visualization | 10 | 6 | 0 | 1 |
 | R5 | R Markdown documents | 11 | 5 | 0 | 0 |
-| R5 | R Markdown output formats and sharing | 9 | 4 | 0 | 0 |
-| | **Total** | **203** | **96** | **16** | **6** |
+| R5 | R Markdown output formats and sharing | 9 | 5 | 0 | 0 |
+| | **Total** | **203** | **100** | **16** | **6** |
 
 Practice formats (authored): concept-check 53, output-prediction 48, applied 25, debugging 21, scenario 19, free-recall 16, code-writing 9, code-interpretation 12. Held-out includes 2 free-recall items.
 
+## 3a. Lectures (Lecture Mode, content 0.4.0)
+
+31 lectures, 18,909 words, about 2 h 6 min at 1× (150 WPM): one orientation, one per concept (22) and one review per module (8; R1 and R2 share one). Every concept and module is covered; `tests/content/lectures.test.js` enforces this. The lectures are original explanations based on the public sources each one cites; none quotes or paraphrases WGU assessment items. Each was reviewed for accuracy against those sources before recording; two corrections were made (which package provides `diamonds`; how many rows a tibble prints). Recorded audio is synthetic speech (Kokoro-82M) calibrated to 150 WPM; see [LECTURE_MODE.md](LECTURE_MODE.md).
+
+Gaps: no subject-matter expert has reviewed the lectures; the audio was not checked by a person listening or by speech recognition (see LECTURE_MODE.md); D361 has no lectures because it is archived.
+
 ### Against the 2.2.0 review targets
-- **Target: 15–20 questions per concept (≈330 practice, ≈100 held-out).** Not reached for authored items: 8–11 authored practice items per concept (203 total) and 96 held-out. 16 of 22 concepts also have a generator, which produces unlimited fresh variants, so for those concepts the learner will not run out of new questions. The six concepts **without** a generator are the priority for the next content release: spreadsheet sorting and filtering, programming languages, RStudio environment, ggplot2, R Markdown documents and R Markdown outputs. Several of these are conceptual, where a generator adds less; more authored scenario and free-recall items fit them better.
-- **Held-out bank.** 96 items support about six non-overlapping 20-item boss battles under the independence rule (each battle may reuse at most 20% of items), up from two. Readiness needs two independent passes, which leaves room for a few failed attempts before forms start to overlap.
+- **Target: 15–20 questions per concept (≈330 practice, ≈100 held-out).** Held-out reached 100 in 2.3.0. Practice is **not** reached: 8–11 authored items per concept (203 total, unchanged in 2.3.0, which went to Lecture Mode). 16 of 22 concepts also have a generator, which produces unlimited fresh variants, so for those concepts the learner will not run out of new questions. The six concepts **without** a generator are the priority for the next content release: spreadsheet sorting and filtering, programming languages, RStudio environment, ggplot2, R Markdown documents and R Markdown outputs. Several of these are conceptual, where a generator adds less; more authored scenario and free-recall items fit them better.
+- **Held-out bank.** 100 items (96 in 2.2.0) support about six non-overlapping 20-item boss battles under the independence rule (each battle may reuse at most 20% of items), up from two. Readiness needs two independent passes, which leaves room for a few failed attempts before forms start to overlap.
 - Quality was prioritized over count: every new numeric, text and code-output key was verified by execution (below) and every option has a rationale.
 
 ### Verification limits (still true)

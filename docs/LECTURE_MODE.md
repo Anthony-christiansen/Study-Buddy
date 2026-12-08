@@ -1,0 +1,207 @@
+# Lecture Mode specification (v2.3.0)
+
+Lecture Mode is a platform feature, not a D465 feature. Any engine course gets it as soon as its
+manifest names a lecture collection. This document is the contract for content authors and for
+future changes to the player.
+
+## 1. Purpose and limits
+
+- Lets the learner cover a whole course by listening (driving, walking, exercising), with a full
+  readable transcript for every lecture.
+- **Listening is exposure, not evidence.** Lecture events never feed mastery, scheduling or
+  readiness. They earn small, capped engagement XP only (section 6). Only practice attempts count
+  as evidence.
+- Lectures are original explanatory scripts. They must not copy or paraphrase official WGU
+  assessment items, and they must not state cut scores, weights or pass probabilities.
+
+## 2. Architecture
+
+| Layer | File | Responsibility |
+|---|---|---|
+| Content | `courses/<id>/lectures/index.js` (+ module files) | Lecture collection: metadata, transcripts, pronunciation lexicon |
+| Audio (optional) | `courses/<id>/lectures/audio/` | Pregenerated MP3 per chapter plus `manifest.json` |
+| Text model | `src/lecture/text.js` | What is spoken: segments, word counts, durations, speaking rates, text hashes, spoken forms |
+| Engine | `src/lecture/model.js` | Catalog, course order, playlists, progress, completion, exposure, XP, storage validation and merge |
+| Playback | `src/lecture/player.js` | One app-wide player: recorded-audio engine and device-voice engine, Media Session, position saving |
+| UI | `src/ui/lectures.js` | Lecture hub, lecture page with transcript, mini-player, dashboard card, concept-page line |
+| Tools | `tools/lectures-export.mjs`, `tools/lectures_build_audio.py` | Export spoken segments; build calibrated audio offline |
+
+The course manifest opts in with `banks.lectures: "./lectures/index.js"`. The collection is
+loaded on demand (`app.lectures(courseId)`), so other pages do not pay for it. Archived engine
+courses keep their lectures and listening history; legacy (archived HTML) and planned courses
+show an explanatory message instead.
+
+## 3. Content standard
+
+### 3.1 Collection
+
+```js
+export default {
+  schema: 1,
+  courseId: "d465",
+  contentVersion: "1.0.0",          // bump on any transcript change
+  audio: "./audio/manifest.json",   // optional
+  pronounce: { "SQL": "sequel" },   // spoken forms; whole word, case-sensitive
+  lectures: [ /* lecture objects */ ]
+};
+```
+
+### 3.2 Lecture
+
+| Field | Meaning |
+|---|---|
+| `id` | `<course>.lec.<slug>`, unique and stable (progress is keyed by it) |
+| `kind` | `concept` (full lecture), `review` (condensed exam review) or `orientation` |
+| `module` | Course module (competency) id |
+| `concepts` | Concept ids covered (empty for orientation) |
+| `title`, `objectives[]` | Learning objectives, stated as outcomes |
+| `difficulty` | 1–3 |
+| `prerequisites[]` | Concept ids this lecture builds on |
+| `sources[]` | Keys into `course.sources` |
+| `version` | Per-lecture integer version |
+| `chapters[]` | `{ title, blocks[] }` |
+| `summary[]` | Key points, read aloud as a generated final "Summary" chapter |
+
+A block is one of:
+
+- a string: one spoken paragraph, which is also one transcript paragraph;
+- `{ prompt, answer }`: a retrieval prompt. The player says "Quick check." and the question, leaves a 2.2-second thinking gap (plus the optional extra pause), then says "Here's the answer." and the answer;
+- `{ code }`: shown in the transcript only and never read aloud. The paragraph before it must already explain the code in words.
+
+Word count, chapter markers, retrieval prompts and durations are derived from this structure; they are never typed by hand.
+
+### 3.3 Writing for the ear
+
+- Conversational, second person, short sentences. One idea per paragraph. Paragraphs under about 1,200 characters (tested).
+- Explain code in words, as you would read it to a colleague over the phone. Raw symbols (backticks, braces, `<-`, `|>`, `==`) are not allowed in spoken text (tested).
+- Concept lectures need:
+  - at least three chapters;
+  - at least 500 words;
+  - at least two retrieval prompts and at least two objectives;
+  - a worked business example;
+  - the common mistakes;
+  - links to the same task in the other tools (spreadsheet, SQL and R);
+  - a summary.
+- Exam reviews are condensed: the key distinctions, plus at least one prompt.
+- Every concept must have a concept lecture and appear in at least one exam review. Every module must have a concept lecture (tested).
+- No paragraph may be repeated verbatim across lectures (tested). Reviews restate ideas in new, shorter words.
+- No held-out assessment stem may appear in a lecture (tested).
+
+## 4. Speaking rates and durations
+
+| Speed | Multiplier | Target pace |
+|---|---|---|
+| Normal | 1× | 150 WPM |
+| Fast | 1.25× | 187.5 WPM |
+| Accelerated | 1.5× | 225 WPM |
+
+- **Estimates:** `seconds = transcript words / (150 × multiplier) × 60`. Every listed duration (lecture, playlist, course, remaining) uses this formula and the speed you selected.
+- **Recorded audio:** each chapter is synthesised, then time-stretched with ffmpeg `atempo` so that words ÷ duration = 150 WPM. The measured WPM is stored per chapter. Playback uses `playbackRate` 1, 1.25 or 1.5 with pitch preserved, so the measured pace is exactly 150, 187.5 or 225 WPM.
+- **Device voice:** browsers do not guarantee a WPM for a given `rate`.
+  - The starting calibration is 165 WPM at rate 1.0, taken from the owner's OHS study-guide table (145 WPM ≈ rate 0.88, 175 ≈ 1.10).
+  - Each spoken sentence is timed, and a running calibration is stored per voice.
+  - The player shows the target WPM and the measured WPM separately.
+- The selected speed is a platform setting (`platform.settings.listen.rate`), so it applies to every course and survives reloads.
+
+## 5. Playback
+
+- **One player for the whole app** (`app.player`). Route changes do not stop it, and the mini-player shows it on every page.
+- **Engine choice per chapter.**
+  - Recorded audio is used when the manifest has the chapter and its stored text hash (FNV-1a of the spoken text) matches the current transcript.
+  - Otherwise the device voice is used: if no recording exists, if the recording is stale, if the recording fails to load, or if you chose the device voice in settings.
+- **Device voice** reuses the OHS pattern:
+  - one utterance per sentence, which avoids Chrome's long-utterance cutoff;
+  - a 250 ms watchdog that moves on when speech stalls;
+  - voice selection from the device's English voices.
+- **Controls:**
+  - play and pause;
+  - back 15 seconds and forward 30 seconds;
+  - previous and next chapter;
+  - restart;
+  - choose a chapter;
+  - speed;
+  - voice source and voice;
+  - optional extra thinking pause (0, 5 or 10 seconds);
+  - automatic advance to the next lecture.
+- **Resume.** The position (lecture, chapter, time or segment, and playlist) is saved:
+  - every 5 seconds;
+  - on pause;
+  - when the chapter changes;
+  - when the page is hidden (`pagehide` or `visibilitychange`).
+
+  The hub's Continue Listening card resumes it, as does reopening a lecture.
+- **Media Session.**
+  - The lock screen, headset, steering-wheel and car controls get the title, chapter and artwork.
+  - Supported actions: play, pause, stop, seek backward, seek forward, seek to, and previous and next track (mapped to chapters).
+  - Pauses caused by the system (a call, a Bluetooth disconnect) are mirrored, not overridden.
+- **iOS.** The first `play()` runs synchronously inside the tap handler. Lecture data is loaded before the button is shown, so no async work sits between the tap and `play()`.
+
+### 5.1 What is and is not verified
+
+- **Verified automatically:**
+  - Chromium locally and in CI;
+  - Firefox and WebKit (Playwright builds) in CI.
+
+  Audio playback, rate changes during playback, pause and resume, persistence across reload, chapter progression, completion, auto-advance, the mini-player across navigation, Media Session metadata and the narrow-screen layout are covered.
+- **Not verified:**
+  - real iPhone Safari;
+  - background playback with the screen locked;
+  - lock-screen controls on a real device;
+  - Bluetooth and car audio;
+  - screen readers.
+
+  An HTML `<audio>` element with Media Session is the approach most likely to keep playing with the screen locked on iOS. Device-voice speech usually stops when the screen locks. Neither is claimed until tested on a device.
+- Extra thinking pauses use a timer, which a locked phone may delay. The built-in 2.2-second gap is part of the recording and is not affected.
+
+## 6. Progress, exposure and XP
+
+- **Storage.** Listening data is stored in the course record as `listening`:
+  - `events`: append-only, capped at 20,000;
+  - `pos`;
+  - `perLecture`.
+
+  It is validated on load, merged on import (union of events; the newer position wins) and included in exports.
+- **When a chapter counts as heard.** Only when at least `lecture.minHeardShare` (default 0.6) of it was actually played. Played time counts only small forward steps at the current rate; seeks and skips do not count. Skipping to the next chapter never marks a chapter heard.
+- **When a lecture is complete.** When every chapter, including the summary, has been heard since the lecture's last completion. A re-listen must cover all chapters again.
+- **XP** (`config.lecture`, range-checked):
+  - 10 for the first completion;
+  - 3 for a re-listen at least 3 days after the last award, at most 2 times per lecture;
+  - at most 30 lecture XP per day.
+- **Exposure.** Shown as Heard or Completed on the hub, the dashboard card and concept pages. It is always labelled as exposure, never as mastery.
+
+## 7. Playlists
+
+| Playlist | Rule |
+|---|---|
+| Complete course | Orientation, then each module in course order: concept lectures in concept order, then that module's exam review |
+| Personalized study | Concepts in `rankConcepts` priority (baseline plus practice evidence), mastered concepts skipped, unheard lectures first, top 8 |
+| Module selection | One module, or concepts you pick |
+| Exam review | Every review lecture, in course order |
+| Misconception review | Concepts with open misconception-journal entries; confident errors count 3, others 1 |
+| Resume listening | The saved position, with its playlist |
+
+Each playlist shows its lecture count and estimated duration at the selected speed.
+
+## 8. Building audio for a course
+
+```bash
+node tools/lectures-export.mjs courses/<id>/lectures/index.js > /tmp/segs.json
+python tools/lectures_build_audio.py /tmp/segs.json courses/<id>/lectures/audio \
+  --model kokoro-v1.0.onnx --voices voices-v1.0.bin --voice af_heart
+```
+
+- **Requirements:**
+  - `pip install kokoro-onnx soundfile numpy`;
+  - ffmpeg;
+  - the Kokoro-82M v1.0 ONNX model files from the kokoro-onnx GitHub release. The model is Apache-2.0 licensed and runs offline, with no paid service and no API key.
+- **Incremental builds.** Only chapters whose text hash changed are rebuilt. Files of removed chapters are deleted.
+- **Stale audio.** A content test fails if any shipped chapter's hash no longer matches its transcript, so stale audio cannot be released by accident.
+- **Output format.** Mono MP3 at 24 kHz and 40 kbit/s: about 0.3 MB per minute of audio. This format plays in every current browser, including iOS Safari.
+
+## 9. Adding Lecture Mode to a new course
+
+1. Write `courses/<id>/lectures/index.js` following section 3. Start with an orientation lecture, then one concept lecture per concept, then one exam review per module.
+2. Add `lectures: "./lectures/index.js"` to the course manifest's `banks`.
+3. Copy `tests/content/lectures.test.js`, adapting the imports.
+4. Optionally build audio (section 8).
+5. Bump the course `contentVersion`, then update the CHANGELOG and the content-gap analysis.
