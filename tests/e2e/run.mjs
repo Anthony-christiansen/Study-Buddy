@@ -1,10 +1,14 @@
-// End-to-end, regression, accessibility-smoke and security-smoke tests in Chromium.
+// End-to-end, regression, accessibility-smoke and security-smoke tests.
+// Browser: BROWSER=chromium (default) | firefox | webkit. CI runs all three (.github/workflows/ci.yml).
 // Usage: start a static server at the repo root (npm run serve), then: node tests/e2e/run.mjs [baseUrl]
 // Uses the globally installed Playwright (no npm dependency is added to the repo).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
-const { chromium, devices } = require("playwright");
+const playwright = require("playwright");
+const { devices } = playwright;
+const BROWSER = process.env.BROWSER || "chromium";
+if (!["chromium", "firefox", "webkit"].includes(BROWSER)) throw new Error(`Unknown BROWSER ${BROWSER}`);
 const BASE = process.argv[2] || "http://localhost:8765/";
 const SHOTS = process.env.SHOTS || null;
 const results = [];
@@ -41,7 +45,8 @@ async function answerCurrent(page, { right = true } = {}) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await playwright[BROWSER].launch();
+  console.log(`Browser: ${BROWSER} ${browser.version()}`);
 
   // 1. Legacy D361 preservation
   {
@@ -247,6 +252,7 @@ async function answerCurrent(page, { right = true } = {}) {
   check("security: stored text rendered inertly (no script execution)", !(await page.evaluate(() => window.__pwned)));
   const csp = await page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content);
   check("security: CSP blocks inline script and objects", csp.includes("script-src 'self'") && !csp.includes("'unsafe-inline'") && csp.includes("object-src 'none'"));
+  check("security: main app CSP forbids eval (WebR is isolated in lab-runner.html)", !csp.includes("unsafe-eval") && !csp.includes("wasm-unsafe-eval") && !csp.includes("r-wasm.org"));
 
   // library & course switching
   await page.goto(BASE + "#/library"); await page.waitForTimeout(300);
@@ -285,7 +291,8 @@ async function answerCurrent(page, { right = true } = {}) {
 
   // 3. Mobile viewport
   {
-    const ctx2 = await browser.newContext({ ...devices["iPhone 13"] });
+    const { isMobile, ...phone } = devices["iPhone 13"];
+    const ctx2 = await browser.newContext(BROWSER === "firefox" ? phone : { ...phone, isMobile });
     const p = await ctx2.newPage();
     await p.goto(BASE); await p.waitForTimeout(500);
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -298,6 +305,6 @@ async function answerCurrent(page, { right = true } = {}) {
 
   await browser.close();
   const failed = results.filter(r => !r.ok);
-  console.log(`\nE2E: ${results.length - failed.length} passed, ${failed.length} failed`);
+  console.log(`\nE2E (${BROWSER}): ${results.length - failed.length} passed, ${failed.length} failed`);
   process.exit(failed.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
