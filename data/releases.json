@@ -2,6 +2,26 @@
   "schema": 1,
   "releases": [
     {
+      "version": "2.4.0",
+      "title": "Lecture Mode usability",
+      "date": "2026-12-08",
+      "status": "released",
+      "courseVersions": {
+        "D465": "0.4.0",
+        "D361": "legacy-1.0"
+      },
+      "changes": [
+        "Continue Listening is now the first thing on the Lectures page. It shows the module, lecture, chapter, the exact time and how much is left, and one tap resumes.",
+        "When you open the app or refresh, your last lecture is loaded at the exact place you stopped, paused and ready. Browsers need one tap to start sound.",
+        "A collapsible course playlist (module, then lecture, then chapter) opens at where you are. One tap plays any lecture or jumps to any chapter.",
+        "Clear marks for completed, in progress, now playing and not started. Opening a lecture for a moment no longer marks it in progress.",
+        "A draggable progress bar with elapsed and remaining time, and previous chapter, back 15 s, play/pause, forward 30 s and next chapter on every page, including on phones.",
+        "Skip a whole lecture without marking it completed. Each lecture keeps its own place when you switch, and changing speed never moves your place.",
+        "Separate progress for the current lecture and for the whole course.",
+        "Fixed: next and previous lecture and auto-advance started lectures from the beginning, and finished lectures resumed at their last second."
+      ]
+    },
+    {
       "version": "2.3.0",
       "title": "Lecture Mode",
       "date": "2026-12-08",

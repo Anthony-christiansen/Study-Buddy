@@ -38,7 +38,10 @@ node tests/e2e/webr.mjs
 ```bash
 node tests/e2e/lectures.mjs
 ```
-The `tests/e2e` `tests/e2e` scripts need `npm run serve` running and Chromium with Playwright. See [docs/TESTING.md](docs/TESTING.md).
+```bash
+node tests/e2e/lectures-ux.mjs
+```
+The `tests/e2e` scripts need `npm run serve` running and Chromium with Playwright. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Add a course
 1. Create `courses/<id>/course.js` (competencies, concepts, study cards), `practice.js`, `assessment.js` (held out, never shown in practice), and optionally `generators.js`, `labs.js` and `lectures/index.js` (see [docs/LECTURE_MODE.md](docs/LECTURE_MODE.md)).

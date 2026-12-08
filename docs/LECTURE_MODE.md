@@ -1,4 +1,4 @@
-# Lecture Mode specification (v2.3.0)
+# Lecture Mode specification (v2.4.0)
 
 Lecture Mode is a platform feature, not a D465 feature. Any engine course gets it as soon as its
 manifest names a lecture collection. This document is the contract for content authors and for
@@ -113,23 +113,31 @@ Word count, chapter markers, retrieval prompts and durations are derived from th
   - one utterance per sentence, which avoids Chrome's long-utterance cutoff;
   - a 250 ms watchdog that moves on when speech stalls;
   - voice selection from the device's English voices.
+- **Where you are (2.4.0).** The Lectures page opens with the **Continue Listening** card. It shows the module, lecture, chapter, the time in the chapter and the time left in the lecture at the selected speed, and has one large Resume, Pause or Play-next button. Below it is the **course playlist**:
+  - a collapsible list of modules, then lectures, then chapters;
+  - it opens and scrolls (inside the list only) to the active lecture and chapter;
+  - one tap plays or resumes a lecture, or jumps to a chapter.
+
+  Status marks are ✓ Completed, ◐ In progress, ▶ Now playing (highlighted) and ○ Not started, each with a text label for screen readers. A lecture is "in progress" once a chapter was heard or its saved place is past 5 seconds. The lecture page has the same list in a drawer.
 - **Controls:**
-  - play and pause;
-  - back 15 seconds and forward 30 seconds;
-  - previous and next chapter;
-  - restart;
-  - choose a chapter;
+  - persistent on the lecture page and in the mini-player on every other page, phones included, each at least 44 × 44 px: previous chapter, back 15 seconds, play and pause, forward 30 seconds, next chapter;
+  - a draggable progress bar (range input, 44 px touch area; drag, tap or arrow keys) with elapsed and remaining chapter time. It seeks on release; seeking never counts as listening. With the device voice it seeks to the nearest sentence;
+  - previous lecture, **skip lecture** (moves on without marking anything heard or completed, keeps the skipped lecture's place) and restart lecture;
   - speed;
   - voice source and voice;
   - optional extra thinking pause (0, 5 or 10 seconds);
   - automatic advance to the next lecture.
-- **Resume.** The position (lecture, chapter, time or segment, and playlist) is saved:
-  - every 5 seconds;
-  - on pause;
-  - when the chapter changes;
+
+  Times are shown in listening time at the selected speed, so the remaining time shrinks at 1.5×, as in audiobook apps.
+- **Positions.** Each lecture keeps its own place in `listening.perLecture[lectureId]` = `{ch, t, seg, ts}`; `listening.pos` is the most recent one plus its playlist. The place is saved:
+  - every 3 seconds while playing (5 seconds before 2.4.0);
+  - on pause and seek;
+  - when the chapter or lecture changes (the lecture being left is saved first);
   - when the page is hidden (`pagehide` or `visibilitychange`).
 
-  The hub's Continue Listening card resumes it, as does reopening a lecture.
+  Every route to another lecture (playlist, previous or next lecture, skip, automatic advance) resumes that lecture's own place. Finishing a lecture clears its place, so a replay starts at the beginning, and the Continue card moves on to the next lecture. Changing speed never moves the place. With recorded audio the time is unchanged; with the device voice the current sentence restarts at the new speed.
+- **Restore on open.** When the app starts, the last lecture (`platform.lastListen`, else the active course's `listening.pos`) is loaded at its exact place, **paused**. The mini-player and Continue card show it, and one tap resumes. Browsers, including iOS Safari, block audio that starts without a user gesture, so playback is not started automatically.
+- **Seeking needs HTTP range requests.** A browser can only seek in an MP3 when the server answers range requests with 206 Partial Content. GitHub Pages does. Python's `http.server` does not, so local testing uses `tools/serve.mjs`. Until the saved place is applied after a file loads, the player ignores the file's own 0:00 time updates.
 - **Media Session.**
   - The lock screen, headset, steering-wheel and car controls get the title, chapter and artwork.
   - Supported actions: play, pause, stop, seek backward, seek forward, seek to, and previous and next track (mapped to chapters).
@@ -142,7 +150,18 @@ Word count, chapter markers, retrieval prompts and durations are derived from th
   - Chromium locally and in CI;
   - Firefox and WebKit (Playwright builds) in CI.
 
-  Audio playback, rate changes during playback, pause and resume, persistence across reload, chapter progression, completion, auto-advance, the mini-player across navigation, Media Session metadata and the narrow-screen layout are covered.
+  Audio playback, rate changes during playback, pause and resume, persistence across reload, chapter progression, completion, auto-advance, the mini-player across navigation, Media Session metadata and the narrow-screen layout are covered. Since 2.4.0 the following are also covered:
+  - restore after a refresh and after closing and reopening the app;
+  - the playlist expanding and scrolling to where you are;
+  - one-tap lecture and chapter jumps;
+  - status marks;
+  - scrubber drag;
+  - back 15, forward 30, and previous and next chapter;
+  - speed changes keeping the place;
+  - switching lectures and back;
+  - skipping a lecture;
+  - finishing a lecture;
+  - iPhone 13 (emulated) touch-target sizes.
 - **Not verified:**
   - real iPhone Safari;
   - background playback with the screen locked;
