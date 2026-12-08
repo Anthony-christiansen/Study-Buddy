@@ -62,6 +62,15 @@ export function catalog(collection, course) {
 
 // ---------- progress ----------
 // Per lecture: chapters ever heard, completions, last activity, resume point.
+// A lecture's status for the playlist: "done" once completed; "part" once a chapter was heard or the
+// saved place is past the first few seconds (opening a lecture for a moment is not "in progress").
+export function lectureStatus(p) {
+  if (!p) return "none";
+  if (p.complete) return "done";
+  if (p.heard.size || (p.resume && (p.resume.ch > 0 || (p.resume.t || 0) > 5))) return "part";
+  return "none";
+}
+
 export function progress(cat, listening) {
   const L = listening || emptyListening();
   const out = new Map();

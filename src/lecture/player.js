@@ -16,7 +16,7 @@ import { dayKey } from "../engine/dates.js";
 
 const DEFAULT_SPEECH_WPM_AT_1 = 165; // OHS calibration table: 145 WPM at rate 0.88, 175 at 1.10
 const PROMPT_GAP = 2.2;               // built-in thinking gap after a quick-check question (s)
-const SAVE_EVERY_MS = 5000;
+const SAVE_EVERY_MS = 3000;            // position autosave while playing (also saved on pause, switch and page hide)
 
 export const defaultListenSettings = () => ({ rate: 1, engine: "auto", voiceURI: null, thinkPause: 0, autoAdvance: true, speechCal: {} });
 
@@ -79,7 +79,7 @@ export function createPlayer(app) {
 
   // ---------- persistence ----------
   function savePos(force = false) {
-    if (!st.lec || !st.courseId) return;
+    if (!st.lec || !st.courseId || st.ended) return;
     const now = Date.now();
     if (!force && now - st.lastSave < SAVE_EVERY_MS) return;
     st.lastSave = now;
@@ -90,6 +90,11 @@ export function createPlayer(app) {
     app.save(st.courseId, d);
     app.platform.lastListen = { courseId: st.courseId, lecId: st.lec.id, ts: now };
     app.savePlatform();
+  }
+  function clearLecturePos(lecId) {
+    const d = app.data(st.courseId);
+    delete d.listening.perLecture[lecId];
+    app.save(st.courseId, d);
   }
   function record(kind, extra = {}) {
     const d = app.data(st.courseId);
@@ -104,14 +109,20 @@ export function createPlayer(app) {
     const lec = st.lec, ch = st.ch;
     if (heardEnough(st.played, chapterSeconds(ch), app.config)) {
       const L = record("chapter", { ch, sec: Math.round(st.played), rate: rate(), engine: st.engine });
+      emit("chapter");
       if (completesNow(lec, L)) { record("complete"); st.completedNow = lec.id; emit("complete"); }
     }
     st.played = 0;
     if (ch + 1 < chapters().length) { openChapter(ch + 1, 0, true); return; }
-    // lecture finished
-    savePos(true);
-    if (settings().autoAdvance && st.qi + 1 < st.queue.length) { openLecture(st.qi + 1, null, true); return; }
-    st.playing = false; st.ended = true; updateMediaSession(); emit("ended");
+    // Lecture finished: forget its resume point (replaying starts from the top, as audiobook apps do)
+    // and point "Continue listening" at the next lecture in the queue.
+    clearLecturePos(lec.id);
+    st.ended = true; // stops savePos() from writing the cleared position back
+    if (settings().autoAdvance && st.qi + 1 < st.queue.length) { openLecture(st.qi + 1, "resume", true); return; }
+    st.playing = false; st.ended = true;
+    const nextId = st.queue[st.qi + 1];
+    if (nextId) { const d = app.data(st.courseId); const np = d.listening.perLecture[nextId]; d.listening.pos = { lecId: nextId, ch: np?.ch || 0, t: np?.t || 0, seg: np?.seg || 0, ts: Date.now(), playlist: st.playlist ? { ...st.playlist, ids: st.queue } : null }; app.save(st.courseId, d); }
+    updateMediaSession(); emit("ended");
   }
 
   // ---------- audio engine ----------
@@ -123,6 +134,9 @@ export function createPlayer(app) {
     });
     audio.addEventListener("timeupdate", () => {
       if (st.engine !== "audio") return;
+      // A new file reports 0:00 before the saved position is applied: never take that (or a seek
+      // still in flight) as the listening position, or a restored place would be lost.
+      if (pendingSeek != null || audio.seeking) return;
       const t = audio.currentTime;
       if (st.lastT != null && !audio.paused) { const d = t - st.lastT; if (d > 0 && d < Math.max(3, 1.5 * audio.playbackRate)) st.played += d; } // larger jumps are seeks, not listening
       st.lastT = t; st.t = t;
@@ -253,6 +267,7 @@ export function createPlayer(app) {
 
   // ---------- opening lectures and chapters ----------
   function openLecture(qi, from, autoplay) {
+    if (st.lec && !st.ended) savePos(true); // keep the lecture being left exactly where it was
     st.qi = qi;
     st.lec = st.cat.byId.get(st.queue[qi]);
     st.completedNow = null; st.error = null; st.ended = false;
@@ -334,6 +349,7 @@ export function createPlayer(app) {
     // Call from a click handler: on iOS the first play() must happen inside a user gesture.
     start({ courseId, cat, ids, index = 0, playlist = null, from = "resume", autoplay = true }) {
       if (st.courseId && st.lec) savePos(true);
+      st.lec = null; // already saved; openLecture must not save it again under the new queue or course
       if (st.courseId !== courseId) st.lexicon = null;
       Object.assign(st, { courseId, cat, queue: ids.slice(), playlist });
       openLecture(Math.max(0, Math.min(index, ids.length - 1)), from, autoplay);
@@ -341,7 +357,7 @@ export function createPlayer(app) {
     play() {
       if (!st.lec) return;
       st.error = null;
-      if (st.ended) { api.restart(); return; }
+      if (st.ended) { if (st.qi + 1 < st.queue.length) openLecture(st.qi + 1, "resume", true); else api.restart(); return; }
       if (st.engine === "audio") { st.playing = true; audio.playbackRate = rate(); audio.play().catch(() => { st.playing = false; emit(); }); }
       else if (st.engine === "speech") { if (!st.playing) startSpeech(st.speech ? st.speech.i : st.segIdx, true); }
       updateMediaSession(); emit();
@@ -367,7 +383,20 @@ export function createPlayer(app) {
         startSpeech(Math.max(0, i), st.playing);
       }
     },
-    seekTo(t) { if (st.engine === "audio") { st.lastT = null; audio.currentTime = Math.max(0, t); emit("time"); } },
+    // Seek within the current chapter; t is in recording seconds at 1×. Seeking never counts as listening.
+    seekTo(t) {
+      if (!st.lec) return;
+      const dur = chapterSeconds(st.ch);
+      t = Math.max(0, Math.min(Number(t) || 0, Math.max(0, dur - 0.25)));
+      if (st.engine === "audio") { st.lastT = null; st.t = t; try { audio.currentTime = t; } catch { pendingSeek = t; } st.segIdx = segIndexAtTime(t); st.para = audioFor(st.lec, st.ch)?.segments[st.segIdx]?.para ?? st.para; savePos(true); emit("time"); }
+      else if (st.engine === "speech") {
+        let acc = 0; const segs = chapterSegments(st.lec, st.ch);
+        let i = segs.findIndex(sg => (acc += secondsFor(wordsIn(sg.text), 1)) > t); if (i < 0) i = segs.length - 1;
+        startSpeech(Math.max(0, i), st.playing); savePos(true);
+      }
+    },
+    // Jump to a lecture in the current queue (or start a new queue elsewhere with start()).
+    gotoLecture(qi, from = "resume") { if (st.lec && qi >= 0 && qi < st.queue.length) openLecture(qi, from, true); },
     // Skipping does not mark a chapter as heard; only playing it does.
     nextChapter() {
       if (!st.lec) return;
@@ -382,8 +411,9 @@ export function createPlayer(app) {
       openChapter(restartCur ? st.ch : st.ch - 1, 0, st.playing);
     },
     gotoChapter(i) { if (st.lec && i >= 0 && i < chapters().length) openChapter(i, 0, true); },
-    nextLecture() { if (st.qi + 1 < st.queue.length) openLecture(st.qi + 1, null, st.playing); },
-    prevLecture() { if (st.qi > 0) openLecture(st.qi - 1, null, st.playing); },
+    // Skipping a lecture never marks it heard or complete; its position is kept for later.
+    nextLecture() { if (st.lec && st.qi + 1 < st.queue.length) openLecture(st.qi + 1, "resume", st.playing || st.ended); },
+    prevLecture() { if (st.lec && st.qi > 0) openLecture(st.qi - 1, "resume", st.playing || st.ended); },
     restart() { if (st.lec) { st.ended = false; openChapter(0, 0, true); } },
     setRate(r) {
       setSettings({ rate: speedFor(r).rate });
@@ -399,6 +429,9 @@ export function createPlayer(app) {
     setVoice(uri) { setSettings({ voiceURI: uri || null }); if (st.engine === "speech" && st.playing && st.speech) startSpeech(st.speech.i, true); emit(); },
     setThinkPause(sec) { setSettings({ thinkPause: [0, 5, 10].includes(Number(sec)) ? Number(sec) : 0 }); emit(); },
     setAutoAdvance(b) { setSettings({ autoAdvance: !!b }); emit(); },
+    // Saved resume point for any lecture ({ch, t, seg, ts} or null).
+    positionOf(courseId, lecId) { return app.data(courseId).listening.perLecture[lecId] || null; },
+    chapterSeconds: (lec, ch, cat = st.cat) => { const m = cat?.audio?.lectures?.[lec.id]?.chapters?.find(c => c.index === ch); return m && m.hash === chapterHash(lec, ch) ? m.duration : secondsFor(lec.chapterWords[ch], 1); },
     settings, SPEEDS,
     _audio: audio // exposed for tests
   };

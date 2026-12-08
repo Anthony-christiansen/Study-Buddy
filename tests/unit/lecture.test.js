@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import course from "../../courses/d465/course.js";
 import collection from "../../courses/d465/lectures/index.js";
 import { SPEEDS, secondsFor, wordsIn, lectureWords, chapterSegments, listenChapters, speakable, compileLexicon, hashText, fmtClock } from "../../src/lecture/text.js";
-import { catalog, progress, completesNow, lectureXp, playlist, playlistSeconds, courseStats, exposure, sanitizeListening, mergeListening, heardEnough, remainingSeconds } from "../../src/lecture/model.js";
+import { catalog, progress, completesNow, lectureXp, playlist, playlistSeconds, courseStats, exposure, sanitizeListening, mergeListening, heardEnough, remainingSeconds, lectureStatus } from "../../src/lecture/model.js";
 import { DEFAULT_CONFIG, mergeConfig, configProblems } from "../../src/engine/config.js";
 import { deriveXp, totalXp } from "../../src/engine/xp.js";
 import { allConceptStates } from "../../src/engine/model.js";
@@ -161,4 +161,15 @@ test("storage sanitizes listening data and merges it on import", () => {
   assert.equal(rep.ok, true);
   assert.equal(store.loadCourse("d465").listening.events.length, 2);
   assert.deepEqual(sanitizeListening("nonsense"), { events: [], pos: null, perLecture: {} });
+});
+
+test("lecture status: a brief open is not 'in progress'; a real saved place or a heard chapter is", () => {
+  const p = (o = {}) => ({ heard: new Set(), complete: false, resume: null, ...o });
+  assert.equal(lectureStatus(undefined), "none");
+  assert.equal(lectureStatus(p()), "none");
+  assert.equal(lectureStatus(p({ resume: { ch: 0, t: 3 } })), "none");
+  assert.equal(lectureStatus(p({ resume: { ch: 0, t: 12 } })), "part");
+  assert.equal(lectureStatus(p({ resume: { ch: 2, t: 0 } })), "part");
+  assert.equal(lectureStatus(p({ heard: new Set([0]) })), "part");
+  assert.equal(lectureStatus(p({ complete: true, resume: { ch: 1, t: 30 } })), "done");
 });
