@@ -12,7 +12,7 @@ import { checkAnswer } from "../../src/engine/scoring.js";
 const conceptIds = new Set(course.concepts.map(c => c.id));
 const compIds = new Set(course.competencies.map(c => c.id));
 const all = [...practice, ...heldout];
-const FORMATS = new Set(["concept-check", "scenario", "code-interpretation", "debugging", "output-prediction", "applied"]);
+const FORMATS = new Set(["concept-check", "scenario", "code-interpretation", "debugging", "output-prediction", "applied", "free-recall", "code-writing"]);
 
 test("manifest integrity", () => {
   assert.equal(course.provisional, true, "D465 must stay flagged provisional while official weights and passing score are unknown");
@@ -118,17 +118,28 @@ test("generators: deterministic, independent variants, valid keys", () => {
   }
 });
 
-test("SQL generators agree with a real SQL engine (SQLite)", async () => {
-  let sqlite;
-  try { sqlite = await import("node:sqlite"); } catch { return; }
-  for (const g of gens) for (let s = 0; s < 25; s++) {
-    const it = instantiate(g, `sql${s}`);
+test("SQL generators and authored SQL items agree with a real SQL engine (SQLite)", async () => {
+  const sqlite = await import("node:sqlite");
+  const cases = [];
+  for (const g of gens) for (let s = 0; s < 25; s++) cases.push(instantiate(g, `sql${s}`));
+  cases.push(...all);
+  let n = 0;
+  for (const it of cases) {
     if (!it.sqlCheck) continue;
     const db = new sqlite.DatabaseSync(":memory:");
     db.exec(it.sqlCheck.create); db.exec(it.sqlCheck.insert);
     const v = Object.values(db.prepare(it.sqlCheck.query).get())[0];
-    assert.equal(v, it.answer, `${it.id}: sqlite=${v} key=${it.answer}`);
-    db.close();
+    const key = it.sqlCheck.expect ?? it.answer;
+    assert.equal(String(v), String(key), `${it.id}: sqlite=${v} key=${key}`);
+    db.close(); n++;
+  }
+  assert.ok(n >= 130, `only ${n} SQL checks ran`);
+});
+
+test("code-writing and free-recall items are text items with accepted answers", () => {
+  for (const it of all.filter(i => i.format === "code-writing" || i.format === "free-recall")) {
+    assert.equal(it.type, "text", it.id);
+    for (const a of it.accept || [it.answer]) assert.ok(checkAnswer(it, a), `${it.id} rejects its own accepted answer ${a}`);
   }
 });
 

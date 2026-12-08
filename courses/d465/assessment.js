@@ -1,8 +1,9 @@
 // D465 HELD-OUT bank for boss battles (comprehensive practice assessments). Original items.
 // These are NEVER served in practice, quests or study missions, so readiness is not
 // measured on memorized questions. They are NOT official WGU questions.
+import heldoutV22 from "./assessment-2.js";
 const I = (o) => ({ role: "assessment", ...o });
-export default [
+const base = [
 // sheets-sort-filter
 I({ id: "d465.h.ssf.01", concept: "sheets-sort-filter", family: "h-ssf-a", difficulty: 2, format: "scenario", type: "mc", source: "gs-funcs",
   stem: "A shipping log is filtered to show only Delayed shipments. A colleague deletes the visible rows to 'clean up', then removes the filter. What happened to the data?",
@@ -224,3 +225,5 @@ I({ id: "d465.h.rmd.x1", concept: "r-markdown", family: "h-rmd-x", difficulty: 2
   options: [["Markdown text and code chunks", true, "Prose in Markdown plus executable chunks, under a YAML header."], ["Cell references and formulas", false, "Those belong to spreadsheets."], ["Opening and closing tags", false, "Those belong to HTML."], ["Strings and arrays only", false, "Those are data types, not document content."]],
   explanation: "YAML header + Markdown text + code chunks = a reproducible report." })
 ];
+// v2.2.0 additions live in their own file for review.
+export default base.concat(heldoutV22);
