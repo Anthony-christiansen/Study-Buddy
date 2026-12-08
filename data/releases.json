@@ -24,7 +24,9 @@
         "SQL answers are verified in SQLite, not BigQuery; dialect-specific questions are checked against the BigQuery documentation.",
         "If your earlier passing boss battles reused questions, your readiness count may go down. This is intended."
       ],
-      "rollback": "Revert this release's merge commit to return to 2.1.0. New stored fields are ignored by 2.1.0; attempts and progress are unaffected."
+      "rollback": "Revert this release's merge commit to return to 2.1.0. New stored fields are ignored by 2.1.0; attempts and progress are unaffected.",
+      "commit": "d1104fb",
+      "deployed": "2026-12-08 via GitHub Pages (pull request #6)"
     },
     {
       "version": "2.1.0",
