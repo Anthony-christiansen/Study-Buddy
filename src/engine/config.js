@@ -49,6 +49,16 @@ export const DEFAULT_CONFIG = Object.freeze({
   // Baseline (pre-assessment) priority weights. Baseline sets priority only, never mastery.
   baselinePriority: { weak: 3, approaching: 2, unknown: 1.5, competent: 1, strong: 0.5 },
 
+  // Lecture Mode (v2.3.0). Listening is exposure, not evidence: it earns modest engagement XP only.
+  lecture: {
+    firstCompleteXp: 10,      // first completion of a lecture
+    repeatXp: 3,              // a later re-listen, spaced at least repeatMinGapDays after the last award
+    repeatMinGapDays: 3,
+    maxRepeatAwards: 2,       // per lecture, ever
+    dailyXpCap: 30,           // all lecture XP in one day
+    minHeardShare: 0.6        // a chapter counts as heard only if this share of it was actually played
+  },
+
   streaks: { enabled: false, graceDaysPerWeek: 1 },
   effects: { enabled: true }
 });
@@ -84,7 +94,13 @@ export const CONFIG_RULES = {
   "xp.*": { min: 0, max: 1000, int: true },
   "boss.items": { min: 5, max: 60, int: true },
   "baselinePriority.*": { min: 0, max: 10 },
-  "streaks.graceDaysPerWeek": { min: 0, max: 3, int: true }
+  "streaks.graceDaysPerWeek": { min: 0, max: 3, int: true },
+  "lecture.firstCompleteXp": { min: 0, max: 50, int: true },
+  "lecture.repeatXp": { min: 0, max: 50, int: true },
+  "lecture.repeatMinGapDays": { min: 1, max: 60, int: true },
+  "lecture.maxRepeatAwards": { min: 0, max: 10, int: true },
+  "lecture.dailyXpCap": { min: 0, max: 200, int: true },
+  "lecture.minHeardShare": { min: 0.3, max: 1 }
 };
 
 export function ruleFor(path) {

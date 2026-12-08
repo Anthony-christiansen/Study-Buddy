@@ -3,8 +3,10 @@
 // variant family per session, and a per-session cap.
 import { annotate } from "./model.js";
 import { dayNumber } from "./dates.js";
+import { lectureXp } from "../lecture/model.js";
 
-export function deriveXp(attempts, sessions, config) {
+// listeningEvents (v2.3.0): Lecture Mode events; they add modest, capped engagement XP only.
+export function deriveXp(attempts, sessions, config, listeningEvents = []) {
   const X = config.xp;
   const ann = annotate(attempts);
   const ledger = [];
@@ -70,6 +72,7 @@ export function deriveXp(attempts, sessions, config) {
       if (s.score >= config.readiness.targetScore) award(fake, X.bossAtTarget, "Boss defeated at target");
     }
   }
+  if (config.lecture) ledger.push(...lectureXp(listeningEvents, config));
   ledger.sort((a, b) => a.ts - b.ts);
   return ledger;
 }

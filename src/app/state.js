@@ -8,8 +8,9 @@ import { readiness } from "../engine/readiness.js";
 import { stats, unlocked, streak } from "../engine/achievements.js";
 import { rankConcepts } from "../engine/selector.js";
 import { dayKey } from "../engine/dates.js";
+import { catalog } from "../lecture/model.js";
 
-export const APP_VERSION = "2.2.0";
+export const APP_VERSION = "2.3.0";
 
 export function createApp({ storage, baseUrl, now = () => Date.now() }) {
   const store = createStore(storage);
@@ -46,6 +47,25 @@ export function createApp({ storage, baseUrl, now = () => Date.now() }) {
       app.modules.set(id, mod);
       return mod;
     },
+    // Lecture Mode: loaded on demand (not with the course module) so other pages stay light.
+    // Returns null for courses without lecture content. Audio manifest is optional.
+    async lectures(id) {
+      if (app.lectureCache.has(id)) return app.lectureCache.get(id);
+      const mod = await app.module(id);
+      if (!mod || !mod.course.banks.lectures) return null;
+      const url = new URL(mod.course.banks.lectures, new URL(app.course(id).manifest, baseUrl));
+      const col = (await import(url.href)).default;
+      const cat = catalog(col, mod.course);
+      cat.collection = col;
+      cat.audio = null;
+      if (col.audio) {
+        const aurl = new URL(col.audio, url);
+        try { cat.audio = await fetchJson(aurl); cat.audioBase = new URL(".", aurl).href; } catch { cat.audio = null; }
+      }
+      app.lectureCache.set(id, cat);
+      return cat;
+    },
+    lectureCache: new Map(),
     data(id) { return store.loadCourse(id); },
     save(id, data) { return store.saveCourse(id, data); },
     // ---- item lookup (authored or generated) ----
@@ -63,7 +83,7 @@ export function createApp({ storage, baseUrl, now = () => Date.now() }) {
       const data = app.data(id), cfg = app.config, today = app.today();
       const { concepts, competencies } = mod.course;
       const states = allConceptStates(concepts, data.attempts, cfg, today);
-      const ledger = deriveXp(data.attempts, data.sessions, cfg);
+      const ledger = deriveXp(data.attempts, data.sessions, cfg, data.listening.events);
       const bossSessions = data.sessions.filter(s => s.kind === "boss");
       const ready = readiness({ concepts, competencies, states, bossSessions, attempts: data.attempts, config: cfg, contentProvisional: !!mod.course.provisional });
       const baselineByComp = data.baseline?.levels || {};
@@ -75,8 +95,8 @@ export function createApp({ storage, baseUrl, now = () => Date.now() }) {
       let xp = 0; const per = {};
       for (const c of app.registry.courses.filter(c => c.kind === "engine")) {
         const data = app.data(c.id);
-        if (!data.attempts.length && !data.sessions.length) { per[c.id] = 0; continue; }
-        const v = totalXp(deriveXp(data.attempts, data.sessions, app.config));
+        if (!data.attempts.length && !data.sessions.length && !data.listening.events.length) { per[c.id] = 0; continue; }
+        const v = totalXp(deriveXp(data.attempts, data.sessions, app.config, data.listening.events));
         per[c.id] = v; xp += v;
       }
       return { xp, per, ...levelFor(xp), title: titleFor(levelFor(xp).level) };

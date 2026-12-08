@@ -2,6 +2,78 @@
 
 All notable changes to Study Buddy. Versions follow [Semantic Versioning](https://semver.org/). The in-app release history lives in `data/releases.json`.
 
+## [2.3.0] — 2026-12-08 — Lecture Mode
+
+### Version number
+The request for this work was titled "v2.2.0 Learning and Lecture Mode Upgrade". Version 2.2.0 had already been released earlier the same day (below), so this ships as **2.3.0** to keep the release history unambiguous.
+
+### Added: Lecture Mode
+- **Lectures** is a primary navigation item for each course. The listening design follows the study-guide audio in the OHS reference repository: one utterance per sentence, a stall watchdog, accent-aware voice choice and a words-per-minute calibration table.
+- **D465 lectures (content 0.4.0):** 31 lectures, 18,909 words, about 2 h 6 min at 1×.
+  - One orientation, one lecture per concept (22) and one exam review per module (R1 and R2 share one).
+  - They are written for listening: code is spoken in words ("the pipe", "the assignment arrow"), with analogies, common mistakes, verbal retrieval prompts with answers, chapters and a closing summary.
+  - Each cites its public sources. Tests check coverage, the schema, spoken-text hygiene and that no held-out question appears.
+- **Speaking rates:** Normal 1× = 150 WPM, Fast 1.25× = 187.5 WPM, Accelerated 1.5× = 225 WPM, shown as multiplier and WPM.
+  - Durations are computed from each lecture's word count.
+  - The player shows the target rate next to the rate actually measured.
+  - The chosen speed is a platform setting, so it persists across sessions and courses.
+- **Recorded audio:** synthetic speech from Kokoro-82M (Apache-2.0), generated offline and stored as static MP3s, with no paid service and no credentials.
+  - Each chapter is time-stretched to 150 WPM; measured rates are 149.6–150.0 WPM.
+  - A text hash per chapter means edited text is never played with stale audio: the player falls back to the device voice instead.
+- **Two engines.**
+  - Recorded audio plays through an HTML audio element with Media Session metadata and controls (play, pause, skip 15 s back and 30 s forward, previous and next chapter, seek). This is the route most likely to work with Bluetooth, car audio and the lock screen.
+  - Device speech synthesis is the fallback, or can be chosen, with voice selection and per-voice rate calibration.
+- **Player controls:**
+  - play and pause, resume, restart, skip back and forward, previous and next chapter, chapter list;
+  - optional automatic advance to the next lecture;
+  - progress bar with elapsed and remaining time;
+  - transcript that highlights the paragraph being spoken, with optional follow-along scrolling;
+  - optional extra thinking pause (5 or 10 s) after retrieval prompts;
+  - after-listening quiz links;
+  - position autosaves every 5 s, on pause and when the page is hidden;
+  - a mini-player that persists across pages, with large touch targets and safe-area padding.
+- **Hub:**
+  - Continue Listening card;
+  - total time, completion, remaining time and by-module progress, at the selected rate;
+  - recommendations;
+  - search and filters;
+  - listening history.
+- **Playlists:** Complete course, Personalized (unmastered concepts, unheard first), Module and concept selection, Exam review, Misconception review (from your missed answers) and Resume, each with its time at the selected rate.
+- **Dashboard** Continue Listening card, a listen line on each concept page, and a Lectures section on the Method page.
+
+### Learning-science guard rails
+- Listening is recorded as **exposure** only. It never changes mastery, review schedules or readiness, and it is not assessment evidence. A unit test checks that mastery is identical with and without listening events.
+- **Lecture XP is modest and capped:**
+  - 10 XP for the first completion;
+  - 3 XP for a spaced repeat at least 3 days later, at most twice per lecture;
+  - at most 30 lecture XP per day.
+- A chapter counts as heard only when at least 60% of it was actually played. Seeking ahead does not count, and completion needs every chapter heard.
+
+### Data
+- New per-course `listening` store (events, positions). Archived courses keep their lectures and listening history.
+- Export and import merge listening events by id, so cross-device transfer does not double-count. Older versions ignore the new field.
+
+### Content (0.4.0)
+- Held-out bank 96 → **100**: one new item each for data validation, RStudio, ggplot2 and R Markdown outputs.
+- Practice bank unchanged at 203 (target ≈330 not reached; see CONTENT_GAPS).
+
+### Tests
+- New suites: `tests/unit/lecture.test.js` (13), `tests/content/lectures.test.js` (10) and `tests/e2e/lectures.mjs` (Lecture Mode in the browser), which is added to CI.
+- CI: unit 113/113; Chromium, Firefox and WebKit each pass the platform suite (83/83) and the Lecture Mode suite (36/36). The full record is in [docs/TESTING.md](docs/TESTING.md).
+- **Fixed before release** (found by cross-browser CI):
+  - WebKit 390 px overflow on the lectures hub, caused by long `<select>` option text;
+  - Firefox headless runners have no audio device, so CI now adds a virtual one (the player's device-voice fallback worked);
+  - a test race that reloaded during a module import.
+
+### Known limitations
+- **Not tested on a real iPhone, with the screen locked, over Bluetooth or in a car, or with a screen reader.** Background playback and lock-screen controls are implemented the standard way but **not claimed to work** until tested on a device. Device-voice speech usually stops when an iPhone locks.
+- The synthetic audio was not checked by a person listening end to end, or by speech recognition (the model hosts were blocked here). Pronunciation of code terms relies on a spelling lexicon.
+- No subject-matter expert has reviewed the lectures.
+- Practice bank still 203 of about 330. BigQuery behaviour still checked against documentation, not executed.
+
+### Rollback
+Revert this release's merge commit. 2.2.0 ignores the `listening` field and lecture XP disappears from totals; attempts, mastery and readiness are unaffected.
+
 ## [2.2.0] — 2026-12-08 — Trustworthy readiness, pre-assessment-first workflow, verified content
 
 ### Why

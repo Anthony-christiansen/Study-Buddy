@@ -5,9 +5,12 @@ import * as views from "./ui/views.js";
 import { runSession } from "./ui/session.js";
 import { bossView } from "./ui/boss.js";
 import { labView } from "./ui/lab.js";
+import { lectureHub, lecturePage, mountMiniPlayer } from "./ui/lectures.js";
+import { createPlayer } from "./lecture/player.js";
 
 const app = createApp({ storage: window.localStorage, baseUrl: document.baseURI });
 window.__studyBuddy = app; // debugging aid for the owner (local only)
+app.player = createPlayer(app); // one player for the whole session: playback survives navigation
 
 const ROUTES = [
   [/^\/?$/, () => views.dashboard(app, app.activeCourseId())],
@@ -18,6 +21,8 @@ const ROUTES = [
   [/^\/c\/([a-z0-9-]+)\/session\/([a-z]+)(?:\/([a-z0-9-]+))?$/, (m) => runSession(app, m[1], m[2], m[3])],
   [/^\/c\/([a-z0-9-]+)\/boss$/, (m) => bossView(app, m[1])],
   [/^\/c\/([a-z0-9-]+)\/lab(?:\/([a-z0-9.-]+))?$/, (m) => labView(app, m[1], m[2])],
+  [/^\/c\/([a-z0-9-]+)\/lectures$/, (m) => lectureHub(app, m[1])],
+  [/^\/c\/([a-z0-9-]+)\/lecture\/([a-z0-9.-]+)$/, (m) => lecturePage(app, m[1], m[2])],
   [/^\/c\/([a-z0-9-]+)\/history$/, (m) => views.history(app, m[1])],
   [/^\/c\/([a-z0-9-]+)\/plan$/, (m) => views.planPage(app, m[1])],
   [/^\/c\/([a-z0-9-]+)\/journal$/, (m) => views.journal(app, m[1])],
@@ -31,7 +36,7 @@ const ROUTES = [
 function navLinks(cid) {
   const base = `#/c/${cid}`;
   return [
-    ["Dashboard", `${base}`], ["Plan", `${base}/plan`], ["Skill tree", `${base}/tree`], ["Daily quest", `${base}/session/quest`], ["Boss battle", `${base}/boss`],
+    ["Dashboard", `${base}`], ["Lectures", `${base}/lectures`], ["Plan", `${base}/plan`], ["Skill tree", `${base}/tree`], ["Daily quest", `${base}/session/quest`], ["Boss battle", `${base}/boss`],
     ["Journal", `${base}/journal`], ["R Lab", `${base}/lab`], ["History", `${base}/history`], ["Library", "#/library"], ["Profile", "#/profile"], ["Settings", "#/settings"], ["Method", "#/method"]
   ];
 }
@@ -95,6 +100,7 @@ app.refresh = route;
     ready = app.init();
     await ready;
     $("#footer").replaceChildren(h("span", {}, `Study Buddy v${app.version} · progress is stored only in this browser · `), h("a", { href: "#/releases" }, "Release history"), " · ", h("a", { href: "courses/d361/legacy/index.html" }, "Original D361 guide"));
+    mountMiniPlayer(app);
     await route();
   } catch (e) {
     console.error(e);

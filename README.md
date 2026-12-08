@@ -14,6 +14,7 @@ A free, static, multi-course study platform built on retrieval practice, spaced 
 - **Study loop:** baseline → daily quest (due reviews, weak areas, mixed transfer) → feedback on every option → spaced reviews → held-out boss battles.
 - **Mastery is evidence-based.** It needs several distinct first-attempt variants across days, a delayed review and a transfer item. XP, streaks and badges are kept separate and cannot raise mastery.
 - **Readiness is a checklist, not a probability.**
+- **Lecture Mode:** 31 spoken lectures for D465 (every module and concept), about 2 hours at 150 words per minute, playable at 1×, 1.25× or 1.5×. Recorded audio is used where available, otherwise your device's voice. Listening is tracked as exposure and earns a little capped XP; it never counts as mastery or readiness. See [docs/LECTURE_MODE.md](docs/LECTURE_MODE.md).
 - **Your data stays in your browser.** Use Settings → Export to back it up or move it to another device.
 
 The in-app **Method** page shows the exact rules in use. **Releases** shows the version history.
@@ -34,10 +35,13 @@ node tests/e2e/run.mjs
 ```bash
 node tests/e2e/webr.mjs
 ```
-The two `tests/e2e` scripts need `npm run serve` running and Chromium with Playwright. See [docs/TESTING.md](docs/TESTING.md).
+```bash
+node tests/e2e/lectures.mjs
+```
+The `tests/e2e` `tests/e2e` scripts need `npm run serve` running and Chromium with Playwright. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Add a course
-1. Create `courses/<id>/course.js` (competencies, concepts, study cards), `practice.js`, `assessment.js` (held out, never shown in practice), and optionally `generators.js` and `labs.js`.
+1. Create `courses/<id>/course.js` (competencies, concepts, study cards), `practice.js`, `assessment.js` (held out, never shown in practice), and optionally `generators.js`, `labs.js` and `lectures/index.js` (see [docs/LECTURE_MODE.md](docs/LECTURE_MODE.md)).
 2. Add an entry to `courses/registry.json`.
 3. Run `npm test`. The content tests check item schema, option rationales, answer-key bias and practice/held-out separation.
 
@@ -46,6 +50,7 @@ The two `tests/e2e` scripts need `npm run serve` running and Chromium with Playw
 - [docs/AUDIT.md](docs/AUDIT.md): audit of the v1 site and how it was preserved
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
 - [docs/LEARNING_SCIENCE.md](docs/LEARNING_SCIENCE.md): the evidence behind each feature
+- [docs/LECTURE_MODE.md](docs/LECTURE_MODE.md): Lecture Mode specification
 - [docs/CONTENT_GAPS.md](docs/CONTENT_GAPS.md): what D465 still needs
 - [docs/TESTING.md](docs/TESTING.md), [docs/ROLLBACK.md](docs/ROLLBACK.md)
 

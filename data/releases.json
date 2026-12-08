@@ -2,6 +2,34 @@
   "schema": 1,
   "releases": [
     {
+      "version": "2.3.0",
+      "title": "Lecture Mode",
+      "date": "2026-12-08",
+      "status": "released",
+      "courseVersions": {
+        "D465": "0.4.0",
+        "D361": "legacy-1.0"
+      },
+      "changes": [
+        "Released as 2.3.0 because 2.2.0 had already shipped; the request called this work the \"v2.2.0 Learning and Lecture Mode Upgrade\".",
+        "New Lectures section: 31 spoken D465 lectures covering all 9 modules and 22 concepts, about 2 hours at 1×, with chapters, verbal quick-check questions, common mistakes and summaries.",
+        "Three speeds: Normal 1× (150 WPM), Fast 1.25× (187.5 WPM), Accelerated 1.5× (225 WPM). Durations come from word counts, and the speed you pick is remembered for every course.",
+        "Recorded audio (an open-source synthetic voice, measured at 150 WPM) with lock-screen controls through Media Session, plus your device's voice as a fallback.",
+        "Player: resume, skip, chapters, auto-advance, transcript highlighting, optional thinking pauses, after-listening quiz links and a mini-player that stays on screen across pages.",
+        "Playlists: whole course, personalized, module or concept, exam review and misconception review, each showing its length at your speed. Plus listening history and search.",
+        "Listening is exposure only: it never changes mastery or readiness. XP is small and capped (10 for a first completion, 3 for a spaced repeat, 30 per day).",
+        "D465 content 0.4.0: the held-out bank grows from 96 to 100 questions."
+      ],
+      "limitations": [
+        "Not yet tested on a real iPhone, with the screen locked, over Bluetooth, in a car or with a screen reader. Background playback is not claimed to work until it has been tested on a device.",
+        "The synthetic audio has not been checked by a person listening or by speech recognition.",
+        "The practice bank is still 203 questions, short of the target of about 330. BigQuery behaviour is still checked against the documentation rather than run."
+      ],
+      "rollback": "Revert this release's merge commit to return to 2.2.0. 2.2.0 ignores the listening data and lecture XP drops out of the totals; attempts, mastery and readiness are unaffected.",
+      "commit": "PENDING",
+      "deployed": "PENDING"
+    },
+    {
       "version": "2.2.0",
       "title": "Trustworthy readiness, pre-assessment-first workflow, verified content",
       "date": "2026-12-08",
