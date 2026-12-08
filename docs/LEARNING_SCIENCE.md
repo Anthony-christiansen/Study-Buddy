@@ -17,6 +17,11 @@ This file maps each feature to the evidence behind it, and says which parts are 
 | Adaptive practice | Priority = baseline weight × evidence gap + boosts for lapses/confident errors | Engineering heuristic informed by the above | **Hypothesis**, tunable |
 | Mastery gate | 5 distinct first-attempt variants, 2 days, ≥80% over the last 12, a delayed review and a transfer item | Designed so that memorizing one item cannot pass | **Engineering default** |
 | Independent assessment | Boss battles draw only from a held-out bank never used in practice; no feedback until submit | Standard test-validity practice | Design choice |
+| Independent readiness evidence (2.2.0) | A passing battle counts only if ≤20% of its items appeared in any earlier battle, ≤20% of its problem families overlap a counted pass, it has ≥15 items, and it is on a later day | Re-testing on the same items measures memory of those items (testing effect on specific items), not the skill; independent forms are standard practice for repeated measurement | **Engineering default**; the 20% and 15-item thresholds are tunable heuristics |
+| Free recall and code writing (2.2.0) | Typed answers with no options to recognize | Recall tests are typically harder than recognition and can give larger retention benefits (Roediger & Karpicke, 2006; Karpicke & Blunt, 2011) | Supported; matching typed code is strict, so some correct variants may be rejected |
+| Adaptive difficulty (2.2.0) | Item choice leans toward easier items for weak concepts and harder ones for solid concepts; unseen items still come first | Keeping practice challenging but achievable ("desirable difficulties", Bjork & Bjork, 2011) | **Heuristic**; soft preference only |
+| Misconception journal (2.2.0) | Every missed first attempt is listed, confident errors first; an entry resolves only after an unassisted correct answer on the same problem family or concept on a later day | Hypercorrection of confident errors (Butterfield & Metcalfe, 2001); delayed retrieval as the test of correction | Supported mechanism; the resolution rule is a design choice |
+| Exam-date plan and accelerated mode (2.2.0) | Computes the earliest day every readiness check could be met, from the rules and a realistic daily pace; accelerated mode raises the daily quest size only | Spacing cannot be compressed without losing its benefit (Cepeda et al., 2006), so the plan never shortens intervals | Design choice; the plan states it is not a prediction |
 | Gamification | XP, levels, quests, badges, optional streaks, trophies | Sailer & Homner (2020): small positive effects on cognitive, motivational and behavioural outcomes, which vary with design | Kept separate from mastery so that it cannot inflate evidence |
 
 ## Guard rails against "gaming"
@@ -26,13 +31,18 @@ This file maps each feature to the evidence behind it, and says which parts are 
 - **XP is capped.** It is awarded once per problem family per session, with a ceiling per session.
 - **Streaks are off by default.** When enabled they have grace days, so a missed day is not punished.
 - **Readiness is never shown as a pass probability.**
+- **Readiness needs independent forms (2.2.0).** Retaking the same held-out questions cannot add readiness passes; each battle shows whether it counted and why not.
+- **Rules are versioned (2.2.0).** `RULES_VERSION` and `RULES_HISTORY` in `config.js` record what changed; boss battles store the rules and content versions they were taken under.
+- **Accelerated mode is honest.** It shows more questions per day; it never shortens review intervals, skips delayed retrieval or lowers the gate. When an exam date is earlier than the rules allow, the plan says so.
 
 ## References
 - Butterfield, B., & Metcalfe, J. (2001). Errors committed with high confidence are hypercorrected. *JEP: LMC, 27*(6), 1491–1494. https://doi.org/10.1037/0278-7393.27.6.1491
 - Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin, 132*(3), 354–380. https://doi.org/10.1037/0033-2909.132.3.354
 - Chi, M. T. H., et al. (1994). Eliciting self-explanations improves understanding. *Cognitive Science, 18*(3), 439–477. https://doi.org/10.1207/s15516709cog1803_3
 - Dunlosky, J., et al. (2013). Improving students' learning with effective learning techniques. *PSPI, 14*(1), 4–58. https://doi.org/10.1177/1529100612453266
+- Bjork, E. L., & Bjork, R. A. (2011). Making things hard on yourself, but in a good way: Creating desirable difficulties to enhance learning. In *Psychology and the real world* (pp. 56–64). Worth.
 - Hattie, J., & Timperley, H. (2007). The power of feedback. *Review of Educational Research, 77*(1), 81–112. https://doi.org/10.3102/003465430298487
+- Karpicke, J. D., & Blunt, J. R. (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. *Science, 331*(6018), 772–775. https://doi.org/10.1126/science.1199327
 - Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning. *Psychological Science, 17*(3), 249–255. https://doi.org/10.1111/j.1467-9280.2006.01693.x
 - Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. *Instructional Science, 35*, 481–498. https://doi.org/10.1007/s11251-007-9015-8
 - Sailer, M., & Homner, L. (2020). The gamification of learning: A meta-analysis. *Educational Psychology Review, 32*, 77–112. https://doi.org/10.1007/s10648-019-09498-w

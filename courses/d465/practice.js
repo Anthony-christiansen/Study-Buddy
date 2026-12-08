@@ -1,7 +1,8 @@
 // D465 PRACTICE bank (original items). Never used in boss battles; see assessment.js for the held-out bank.
 // Option tuples: [text, isCorrect, whyThisOptionIsRightOrWrong]. Display order is shuffled per session.
+import practiceV22 from "./practice-2.js";
 const I = (o) => o;
-export default [
+const base = [
 // ===================== sheets-sort-filter =====================
 I({ id: "d465.p.ssf.01", concept: "sheets-sort-filter", family: "ssf-whole-range", difficulty: 1, format: "scenario", type: "mc", source: "gs-funcs",
   stem: "An analyst selects only column C (Revenue) of a 300-row orders table and sorts it high to low. What is the result?",
@@ -733,3 +734,5 @@ I({ id: "d465.p.spv.x1", concept: "sheets-pivot", family: "spv-source-intact", d
   options: [["A pivot table on the data", true, "Pivot tables summarize in a separate table and leave the source untouched."], ["Calculated columns typed into the source", false, "That alters the original data."], ["Filters applied to the source sheet", false, "Filters hide rows; they don't total by department."], ["A full copy of the file", false, "A copy alone computes nothing."]],
   explanation: "Pivot tables are the standard way to summarize by group while preserving the source." })
 ];
+// v2.2.0 additions live in their own file for review.
+export default base.concat(practiceV22);

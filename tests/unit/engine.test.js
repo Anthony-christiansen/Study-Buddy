@@ -131,9 +131,11 @@ test("assessment scoring: unanswered counts wrong; per-concept breakdown", () =>
 test("readiness requires two passes on separate days and full coverage", () => {
   const comps = [{ id: "A" }, { id: "B" }];
   const states = allConceptStates(concepts, [], cfg, "2026-12-01");
-  const r = readiness({ concepts, competencies: comps, states, bossSessions: [{ completedAt: 1, score: 0.9, day: "2026-12-01" }, { completedAt: 2, score: 0.95, day: "2026-12-01" }], config: cfg, contentProvisional: true });
+  const form = (sid, day, prefix) => Array.from({ length: 20 }, (_, k) => att({ itemId: `${prefix}${k}`, family: `${prefix}${k}`, mode: "boss", role: "assessment", sessionId: sid, day }));
+  const attempts = [...form("b1", "2026-12-01", "x"), ...form("b2", "2026-12-01", "y")];
+  const r = readiness({ concepts, competencies: comps, states, bossSessions: [{ id: "b1", kind: "boss", completedAt: 1, score: 0.9, day: "2026-12-01" }, { id: "b2", kind: "boss", completedAt: 2, score: 0.95, day: "2026-12-01" }], attempts, config: cfg, contentProvisional: true });
   assert.equal(r.ready, false);
-  assert.equal(r.passes, 1);
+  assert.equal(r.passes, 1, "second pass on the same day does not count");
   assert.ok(r.limitations.length >= 2);
 });
 

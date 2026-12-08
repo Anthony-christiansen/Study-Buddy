@@ -1,6 +1,6 @@
 # D465 content gaps and what is needed to close them
 
-Status: D465 content version **0.2.0** (2026-12-07).
+Status: D465 content version **0.3.0** (2026-12-08). Earlier status: 0.2.0 (2026-12-07).
 
 ## 1. Course structure: confirmed from the course outline
 - The owner shared the WGU course outline. Its two parts follow the course's two listed references:
@@ -18,41 +18,50 @@ Status: D465 content version **0.2.0** (2026-12-07).
 
 ## 3. Item bank depth
 
+Content version **0.3.0** (release 2.2.0, 2026-12-08). The 0.2.0 table is kept below for history.
+
 | Module | Concept | Practice | Held-out | Generators | Labs |
 |---|---|---|---|---|---|
-| M1 | Spreadsheet sorting and filtering | 6 | 2 | 0 | 0 |
-| M1 | SQL filtering and sorting | 5 | 3 | 1 | 0 |
-| M2 | Spreadsheet formatting and text functions | 5 | 2 | 0 | 0 |
-| M2 | SQL cleaning and type conversion | 7 | 3 | 0 | 0 |
-| M2 | Data validation and unit conversion | 6 | 2 | 0 | 0 |
-| M3 | Spreadsheet lookups | 6 | 2 | 1 | 0 |
-| M3 | Combining tables with JOINs | 7 | 3 | 0 | 0 |
-| M4 | Conditional aggregation | 8 | 2 | 1 | 0 |
-| M4 | Pivot tables and calculated fields | 6 | 2 | 0 | 0 |
-| M4 | SQL aggregation (GROUP BY / HAVING) | 5 | 3 | 1 | 0 |
-| M4 | SQL calculations, subqueries, temp tables | 5 | 2 | 0 | 0 |
-| M4 | Interpreting analytical results | 5 | 2 | 1 | 0 |
-| R1 | Programming languages for data work | 6 | 2 | 0 | 0 |
-| R2 | RStudio, packages and coding practices | 6 | 2 | 0 | 0 |
-| R2 | R basics | 8 | 4 | 1 | 1 |
-| R3 | Data frames and tibbles | 6 | 2 | 1 | 1 |
-| R3 | dplyr verbs and the pipe | 6 | 2 | 1 | 1 |
-| R3 | Grouped summaries | 7 | 2 | 1 | 1 |
-| R3 | Cleaning and reshaping | 6 | 2 | 0 | 1 |
-| R4 | ggplot2 visualization | 7 | 3 | 0 | 1 |
-| R5 | R Markdown documents | 8 | 3 | 0 | 0 |
-| R5 | R Markdown output formats and sharing | 6 | 2 | 0 | 0 |
-| | **Total** | **137** | **52** | **9** | **6** |
+| M1 | Spreadsheet sorting and filtering | 9 | 4 | 0 | 0 |
+| M1 | SQL filtering and sorting | 8 | 5 | 1 | 0 |
+| M2 | Spreadsheet formatting and text functions | 8 | 4 | 1 | 0 |
+| M2 | SQL cleaning and type conversion | 10 | 5 | 1 | 0 |
+| M2 | Data validation and unit conversion | 9 | 4 | 1 | 0 |
+| M3 | Spreadsheet lookups | 9 | 4 | 1 | 0 |
+| M3 | Combining tables with JOINs | 10 | 5 | 1 | 0 |
+| M4 | Conditional aggregation | 11 | 4 | 1 | 0 |
+| M4 | Pivot tables and calculated fields | 9 | 4 | 1 | 0 |
+| M4 | SQL aggregation (GROUP BY / HAVING) | 8 | 5 | 1 | 0 |
+| M4 | SQL calculations, subqueries, temp tables | 8 | 4 | 1 | 0 |
+| M4 | Interpreting analytical results | 8 | 4 | 1 | 0 |
+| R1 | Programming languages for data work | 9 | 4 | 0 | 0 |
+| R2 | RStudio, packages and coding practices | 9 | 4 | 0 | 0 |
+| R2 | R basics | 11 | 6 | 1 | 1 |
+| R3 | Data frames and tibbles | 9 | 4 | 1 | 1 |
+| R3 | dplyr verbs and the pipe | 9 | 4 | 1 | 1 |
+| R3 | Grouped summaries | 10 | 4 | 1 | 1 |
+| R3 | Cleaning and reshaping | 9 | 4 | 1 | 1 |
+| R4 | ggplot2 visualization | 10 | 5 | 0 | 1 |
+| R5 | R Markdown documents | 11 | 5 | 0 | 0 |
+| R5 | R Markdown output formats and sharing | 9 | 4 | 0 | 0 |
+| | **Total** | **203** | **96** | **16** | **6** |
 
-### Known consequences
-- **Thin concepts.** Several concepts with no generator have only 5–6 authored practice items, close to the minimum the mastery gate needs. A learner who misses some of them may run out of new variants before reaching mastery.
-  - The app keeps working, and reviews reuse seen items, which are treated as retention evidence rather than new variants.
-  - **Needed:** 5–10 more items or a generator for each of these concepts. Priorities: sheets-text-format, sql-subqueries-calcs, sql-filter-sort, sql-aggregate, interpret-results and the four concepts added in 0.2.0.
-- **Held-out bank size.** 52 items allow two non-overlapping 20-item boss forms. A third form must reuse items; the app says so and reports the count of reused items. **Needed:** about 30 more held-out items to support four independent forms.
-- **Spreadsheet items** are checked by Python re-implementations (`tools/verify_sql_sheets.py`), not by Google Sheets itself.
-- **SQL items** target BigQuery GoogleSQL but are executed in SQLite. Dialect-specific items (`SAFE_CAST`, `CAST AS STRING`) are checked by reasoning against the BigQuery documentation, not by execution.
+Practice formats (authored): concept-check 53, output-prediction 48, applied 25, debugging 21, scenario 19, free-recall 16, code-writing 9, code-interpretation 12. Held-out includes 2 free-recall items.
+
+### Against the 2.2.0 review targets
+- **Target: 15–20 questions per concept (≈330 practice, ≈100 held-out).** Not reached for authored items: 8–11 authored practice items per concept (203 total) and 96 held-out. 16 of 22 concepts also have a generator, which produces unlimited fresh variants, so for those concepts the learner will not run out of new questions. The six concepts **without** a generator are the priority for the next content release: spreadsheet sorting and filtering, programming languages, RStudio environment, ggplot2, R Markdown documents and R Markdown outputs. Several of these are conceptual, where a generator adds less; more authored scenario and free-recall items fit them better.
+- **Held-out bank.** 96 items support about six non-overlapping 20-item boss battles under the independence rule (each battle may reuse at most 20% of items), up from two. Readiness needs two independent passes, which leaves room for a few failed attempts before forms start to overlap.
+- Quality was prioritized over count: every new numeric, text and code-output key was verified by execution (below) and every option has a rationale.
+
+### Verification limits (still true)
+- **SQL items** target BigQuery GoogleSQL but run in SQLite. No BigQuery access exists here (it would need Google Cloud credentials and a billing project), so dialect-specific items (`SAFE_CAST`, `CAST AS STRING/INT64`, `INT64`/`FLOAT64` division) are checked against the BigQuery documentation, not by execution. Items whose behaviour differs between dialects are avoided (e.g. `LIKE` items use names with a consistent capital first letter because SQLite's `LIKE` is case-insensitive and BigQuery's is not).
+- **Spreadsheet items** are recomputed by an independent Python implementation of the documented Google Sheets behaviour (`tools/verify_generators.py`, `tools/verify_sql_sheets.py`), not in Google Sheets itself. One example where this matters and was checked against the documentation: Sheets `TRIM` also collapses repeated inner spaces, unlike SQL `TRIM`.
 - **janitor** could not be installed in the verification R environment, so `clean_names()` items are checked against the package documentation.
+- **Typed code answers** accept a short list of equivalent forms. Correct but unusual code may be marked wrong; the explanation always shows the expected form.
 - **No external review.** No subject-matter expert has reviewed the bank yet.
+
+### History: 0.2.0 (release 2.1.0)
+137 practice, 52 held-out, 9 generators, 6 labs. Known consequences at the time: thin concepts with 5–6 items and no generator; a held-out bank that allowed only two non-overlapping boss forms.
 
 ## 4. Planned courses
 D469 and D471 are listed as planned with "Title to be confirmed". No content exists for them, and the app says so.

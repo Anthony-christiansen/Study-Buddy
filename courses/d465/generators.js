@@ -11,6 +11,103 @@ const rStr = v => `c(${v.map(x => `"${x}"`).join(", ")})`;
 const sqlRows = rows => rows.map(r => `(${r.map(x => typeof x === "string" ? `'${x}'` : x).join(", ")})`).join(",\n       ");
 
 export default [
+
+  // ---- v2.2.0: generators for thinner concepts. Spreadsheet answers carry a `sheetsCheck` spec
+  // that tools/verify_generators.py recomputes independently in Python; SQL carries `sqlCheck`
+  // (SQLite, in the content tests); R is run in real R by tools/verify-r.mjs.
+  { id: "gen.sql-join-rows", concept: "sql-joins", format: "output-prediction", difficulty: 3, source: "bq-syntax",
+    make(rand) {
+      const custs = [1, 2, 3, 4].map(id => [id, pick(rand, NAMES)]);
+      const orders = Array.from({ length: randInt(rand, 4, 7) }, (_, i) => [500 + i, randInt(rand, 1, 6)]);
+      const kind = pick(rand, ["INNER", "LEFT"]);
+      const matches = c => orders.filter(o => o[1] === c[0]).length;
+      const answer = kind === "INNER" ? custs.reduce((n, c) => n + matches(c), 0) : custs.reduce((n, c) => n + Math.max(1, matches(c)), 0);
+      const q = `SELECT c.id, o.order_id FROM customers c ${kind} JOIN orders o ON o.customer_id = c.id`;
+      return { type: "numeric", lang: "sql", stem: "How many rows does this query return?",
+        code: `-- customers(id, name): ${custs.map(c => `(${c[0]}, '${c[1]}')`).join(" ")}\n-- orders(order_id, customer_id): ${orders.map(o => `(${o[0]}, ${o[1]})`).join(" ")}\n${q.replace(" FROM", "\nFROM").replace(` ${kind}`, `\n${kind}`)};`,
+        answer, explanation: kind === "INNER"
+          ? `An INNER JOIN keeps one row per matching pair. Orders per customer: ${custs.map(c => `${c[0]}→${matches(c)}`).join(", ")}; orders for customer ids not in customers are dropped. Total ${answer}.`
+          : `A LEFT JOIN keeps every customer: one row per matching order, or one row with NULLs when there is none. ${custs.map(c => `${c[0]}→${Math.max(1, matches(c))}`).join(", ")}. Total ${answer}.`,
+        sqlCheck: { create: "CREATE TABLE customers(id INTEGER, name TEXT); CREATE TABLE orders(order_id INTEGER, customer_id INTEGER)", insert: `INSERT INTO customers VALUES ${sqlRows(custs)}; INSERT INTO orders VALUES ${sqlRows(orders)}`, query: `SELECT COUNT(*) FROM (${q})` } };
+    } },
+  { id: "gen.sql-clean-distinct", concept: "sql-clean-convert", format: "output-prediction", difficulty: 2, source: "bq-syntax",
+    make(rand) {
+      const base = shuffle(["Denver", "Boise", "Tempe", "Provo", "Ogden"], rand).slice(0, randInt(rand, 2, 4));
+      const messy = c => pick(rand, [c, c.toUpperCase(), ` ${c}`, `${c} `, c.toLowerCase()]);
+      const rows = Array.from({ length: 7 }, () => [messy(pick(rand, base))]);
+      const fn = pick(rand, ["raw", "trim", "both"]);
+      const expr = fn === "raw" ? "city" : fn === "trim" ? "TRIM(city)" : "UPPER(TRIM(city))";
+      const norm = v => fn === "raw" ? v : fn === "trim" ? v.trim() : v.trim().toUpperCase();
+      const answer = new Set(rows.map(r => norm(r[0]))).size;
+      const shown = rows.map(r => `'${r[0]}'`).join(", ");
+      return { type: "numeric", lang: "sql", stem: "How many distinct values does this query count?",
+        code: `-- stores(city) values: ${shown}\nSELECT COUNT(DISTINCT ${expr}) FROM stores;`, answer,
+        explanation: `${fn === "raw" ? "Without cleaning, case and stray spaces make values differ" : fn === "trim" ? "TRIM removes outer spaces, but case differences still count as different values" : "TRIM then UPPER removes both space and case differences"}: ${answer} distinct value(s).`,
+        sqlCheck: { create: "CREATE TABLE stores(city TEXT)", insert: `INSERT INTO stores VALUES ${sqlRows(rows)}`, query: `SELECT COUNT(DISTINCT ${expr}) FROM stores` } };
+    } },
+  { id: "gen.sql-subquery-avg", concept: "sql-subqueries-calcs", format: "output-prediction", difficulty: 3, source: "bq-syntax",
+    make(rand) {
+      const rows = Array.from({ length: 7 }, (_, i) => [i + 1, randInt(rand, 2, 30) * 10]);
+      const avg = rows.reduce((s, r) => s + r[1], 0) / rows.length;
+      const op = pick(rand, [">", "<"]);
+      const answer = rows.filter(r => (op === ">" ? r[1] > avg : r[1] < avg)).length;
+      const q = `SELECT id FROM sales WHERE amount ${op} (SELECT AVG(amount) FROM sales)`;
+      return { type: "numeric", lang: "sql", stem: "How many rows does this query return?",
+        code: `-- sales(id, amount): ${rows.map(r => `(${r[0]}, ${r[1]})`).join(" ")}\n${q.replace(" WHERE", "\nWHERE")};`, answer,
+        explanation: `The subquery runs first: the average amount is ${Math.round(avg * 100) / 100}. ${answer} row(s) are ${op === ">" ? "above" : "below"} it.`,
+        sqlCheck: { create: "CREATE TABLE sales(id INTEGER, amount INTEGER)", insert: `INSERT INTO sales VALUES ${sqlRows(rows)}`, query: `SELECT COUNT(*) FROM (${q})` } };
+    } },
+  { id: "gen.sheets-text", concept: "sheets-text-format", format: "output-prediction", difficulty: 2, source: "gs-funcs",
+    make(rand) {
+      const code = `${pick(rand, ["WH", "ST", "DC", "RX"])}-${randInt(rand, 1000, 9999)}-${pick(rand, ["A", "B", "C", "Q"])}${randInt(rand, 1, 9)}`;
+      const fn = pick(rand, ["LEFT", "RIGHT", "MID", "LEN"]);
+      let formula, answer, spec;
+      if (fn === "LEFT") { const n = randInt(rand, 2, 7); formula = `=LEFT(A2, ${n})`; answer = code.slice(0, n); spec = { fn, text: code, n }; }
+      else if (fn === "RIGHT") { const n = randInt(rand, 1, 4); formula = `=RIGHT(A2, ${n})`; answer = code.slice(-n); spec = { fn, text: code, n }; }
+      else if (fn === "MID") { const st = randInt(rand, 2, 6), n = randInt(rand, 2, 4); formula = `=MID(A2, ${st}, ${n})`; answer = code.slice(st - 1, st - 1 + n); spec = { fn, text: code, start: st, n }; }
+      else { formula = "=LEN(A2)"; answer = code.length; spec = { fn, text: code }; }
+      return { type: fn === "LEN" ? "numeric" : "text", stem: `A2 contains ${code}. What does ${formula} return? (Type the result exactly.)`, answer,
+        explanation: fn === "MID" ? `MID starts at character ${spec.start} (counting from 1) and takes ${spec.n}: ${answer}.` : fn === "LEN" ? `LEN counts every character, hyphens included: ${answer}.` : `${fn} takes ${spec.n} character(s) from the ${fn === "LEFT" ? "start" : "end"}: ${answer}.`,
+        sheetsCheck: spec };
+    } },
+  { id: "gen.sheets-pivot", concept: "sheets-pivot", format: "output-prediction", difficulty: 2, source: "gs-pivot",
+    make(rand) {
+      const rows = Array.from({ length: 8 }, () => [pick(rand, REGIONS.slice(0, 3)), pick(rand, ["Tea", "Coffee"]), randInt(rand, 1, 12) * 5]);
+      const [r, p] = pick(rand, rows);
+      const agg = pick(rand, ["SUM", "COUNTA", "SUM_REGION"]);
+      let answer, ask, spec;
+      if (agg === "SUM") { answer = rows.filter(x => x[0] === r && x[1] === p).reduce((s, x) => s + x[2], 0); ask = `Rows = Region, Columns = Product, Values = SUM of Amount. What value appears where ${r} meets ${p}?`; spec = { fn: "SUMIFS", rows, match: [r, p] }; }
+      else if (agg === "COUNTA") { answer = rows.filter(x => x[0] === r && x[1] === p).length; ask = `Rows = Region, Columns = Product, Values = COUNTA of Amount. What value appears where ${r} meets ${p}?`; spec = { fn: "COUNTIFS", rows, match: [r, p] }; }
+      else { answer = rows.filter(x => x[0] === r).reduce((s, x) => s + x[2], 0); ask = `Rows = Region, Values = SUM of Amount (no Columns). What is the ${r} row's value?`; spec = { fn: "SUMIFS", rows, match: [r, null] }; }
+      return { type: "numeric", stem: `Data (Region, Product, Amount): ${rows.map(x => x.join(" / ")).join("; ")}. A pivot table uses ${ask}`, answer,
+        explanation: `The pivot groups the matching rows and aggregates them: ${answer}. A pivot table summarizes; it never changes the source data.`, sheetsCheck: spec };
+    } },
+  { id: "gen.sheets-convert", concept: "sheets-validation", format: "output-prediction", difficulty: 2, source: "gs-convert",
+    make(rand) {
+      const pairs = [["kg", "g", 1000], ["m", "cm", 100], ["km", "m", 1000], ["hr", "mn", 60], ["day", "hr", 24], ["yd", "ft", 3], ["ft", "in", 12]];
+      const [from, to, f] = pick(rand, pairs);
+      const v = randInt(rand, 2, 40) / (rand() < 0.3 ? 2 : 1);
+      const reverse = rand() < 0.35;
+      const formula = reverse ? `=CONVERT(${v * f}, "${to}", "${from}")` : `=CONVERT(${v}, "${from}", "${to}")`;
+      const answer = reverse ? v : v * f;
+      return { type: "numeric", stem: `What does ${formula} return?`, answer,
+        explanation: `CONVERT(value, from_unit, to_unit) rescales between units of the same kind: 1 ${from} = ${f} ${to}, so the result is ${answer}.`,
+        sheetsCheck: { fn: "CONVERT", value: reverse ? v * f : v, from: reverse ? to : from, to: reverse ? from : to } };
+    } },
+  { id: "gen.r-na-handling", concept: "r-tidy-clean", format: "output-prediction", difficulty: 2, source: "r4ds",
+    make(rand) {
+      const n = randInt(rand, 5, 8);
+      const x = Array.from({ length: n }, () => (rand() < 0.3 ? "NA" : String(randInt(rand, 1, 20))));
+      if (!x.includes("NA")) x[randInt(rand, 0, n - 1)] = "NA";
+      const vals = x.filter(v => v !== "NA").map(Number);
+      const fn = pick(rand, ["sum_na", "mean_rm", "length_drop", "sum_rm"]);
+      let code, answer, why;
+      if (fn === "sum_na") { code = `x <- c(${x.join(", ")})\nsum(is.na(x))`; answer = n - vals.length; why = "is.na() gives TRUE for each missing value; sum() counts the TRUEs."; }
+      else if (fn === "mean_rm") { code = `x <- c(${x.join(", ")})\nmean(x, na.rm = TRUE)`; answer = Math.round(vals.reduce((s, v) => s + v, 0) / vals.length * 100) / 100; why = "na.rm = TRUE drops the NAs before averaging (rounded to 2 decimals here)."; }
+      else if (fn === "length_drop") { code = `df <- tibble(x = c(${x.join(", ")}))\nnrow(drop_na(df))`; answer = vals.length; why = "drop_na() removes rows with any NA."; }
+      else { code = `x <- c(${x.join(", ")})\nsum(x, na.rm = TRUE)`; answer = vals.reduce((s, v) => s + v, 0); why = "Without na.rm = TRUE the sum would be NA."; }
+      return { type: "numeric", lang: "r", code, stem: "What does the last line return? (Round to 2 decimals if needed.)", answer, tolerance: 0.01, explanation: `${why} Result: ${answer}.` };
+    } },
   { id: "gen.sql-where-count", concept: "sql-filter-sort", format: "output-prediction", difficulty: 2, source: "bq-syntax",
     make(rand) {
       const rows = Array.from({ length: 8 }, (_, i) => [100 + i, pick(rand, STATES), randInt(rand, 2, 40) * 5]);

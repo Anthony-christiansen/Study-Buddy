@@ -3,6 +3,14 @@ export function normalizeText(s) {
   return String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[;.]+$/, "");
 }
 
+// Code answers: spacing outside string literals and quote style don't matter; text inside quotes
+// does (so " " is not the same as ""). Case is ignored unless the language is case-sensitive (R).
+export function normalizeCode(s, keepCase = false) {
+  let t = String(s ?? "").trim().replace(/[;]+$/, "").replace(/'([^'"]*)'/g, '"$1"');
+  t = t.replace(/("[^"]*")|\s+/g, (m, q) => q || "");
+  return keepCase ? t : t.toLowerCase();
+}
+
 export function checkAnswer(item, response) {
   switch (item.type) {
     case "mc": {
@@ -23,8 +31,10 @@ export function checkAnswer(item, response) {
       return Math.abs(n - Number(item.answer)) <= tol + 1e-9;
     }
     case "text": {
-      const accepted = (item.accept || [item.answer]).map(normalizeText);
-      return accepted.includes(normalizeText(response));
+      // Code answers ignore spacing and quote style (x>5, x > 5, "a" and 'a' all match).
+      const norm = item.format === "code-writing" ? (x => normalizeCode(x, item.lang === "r")) : normalizeText;
+      const accepted = (item.accept || [item.answer]).map(norm);
+      return accepted.includes(norm(response));
     }
     default:
       return false;

@@ -2,7 +2,7 @@
 import { h } from "./dom.js";
 import { rng, shuffle } from "../engine/rng.js";
 
-const FORMAT_LABEL = { "concept-check": "Concept check", scenario: "Scenario", "code-interpretation": "Code interpretation", debugging: "Debugging", "output-prediction": "Output prediction", applied: "Applied analysis" };
+const FORMAT_LABEL = { "concept-check": "Concept check", scenario: "Scenario", "code-interpretation": "Code interpretation", debugging: "Debugging", "output-prediction": "Output prediction", applied: "Applied analysis", "free-recall": "Free recall", "code-writing": "Write the code" };
 
 export function renderItem(item, { seed, number, total, mode = "practice", onChange } = {}) {
   const name = `q-${item.id.replace(/[^a-z0-9]/gi, "_")}`;

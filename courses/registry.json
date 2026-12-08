@@ -10,7 +10,7 @@
       "status": "active",
       "kind": "engine",
       "manifest": "courses/d465/course.js",
-      "contentVersion": "0.2.0",
+      "contentVersion": "0.3.0",
       "addedIn": "2.0.0",
       "notes": "Active course. Competencies provisional pending official WGU competency list and owner's pre-assessment report."
     },

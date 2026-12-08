@@ -1,10 +1,13 @@
 // Page views. Each returns a DOM node. All text goes through h()/textContent.
 import { h, pct, meter, statusChip, fmtDate, download, toast, announce } from "./dom.js";
 import { STATUS, STATUS_LABEL } from "../engine/model.js";
+import { correctAnswerText } from "./item.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
-import { DEFAULT_CONFIG } from "../engine/config.js";
+import { DEFAULT_CONFIG, ruleFor, configProblems, RULES_VERSION, RULES_HISTORY } from "../engine/config.js";
 import { dayNumber } from "../engine/dates.js";
 import { levelFor } from "../engine/xp.js";
+import { studyPlan, dailySummary, misconceptionJournal } from "../engine/plan.js";
+import { allConceptStates } from "../engine/model.js";
 
 const BASE_LEVELS = [["unknown", "Not assessed"], ["weak", "Weak (well below)"], ["approaching", "Approaching"], ["competent", "Competent"], ["strong", "Strong (exceeds)"]];
 const levelLabel = v => (BASE_LEVELS.find(x => x[0] === v) || BASE_LEVELS[0])[1];
@@ -29,6 +32,59 @@ function legacyCard(app, entry) {
 function provisionalBanner(mod) {
   if (!mod.course.provisional) return null;
   return h("div", { class: "banner", role: "note" }, h("strong", {}, "Unofficial practice content. "), mod.course.provisionalNote, " ", h("a", { href: "#/method" }, "How this is handled"));
+}
+
+// Shown once after the engine rules change, when the change affects this learner's evidence.
+function rulesNotice(app, d) {
+  const seen = app.platform.lastSeenRulesVersion || 1;
+  if (seen >= RULES_VERSION) return null;
+  const hadBoss = d.data.sessions.some(s => s.kind === "boss" && s.completedAt);
+  if (!hadBoss) { app.platform.lastSeenRulesVersion = RULES_VERSION; app.savePlatform(); return null; }
+  const latest = RULES_HISTORY.find(r => r.version === RULES_VERSION);
+  const note = h("div", { class: "banner", role: "note" }, h("strong", {}, `Readiness rules updated (v${RULES_VERSION}). `), latest.summary, ` You now have ${d.ready.passes} counted pass(es). Your attempts are unchanged. `,
+    h("a", { href: "#/method" }, "Details"), " ",
+    h("button", { class: "btn small", type: "button", onclick: () => { app.platform.lastSeenRulesVersion = RULES_VERSION; app.savePlatform(); note.remove(); } }, "Got it"));
+  return note;
+}
+
+// How many more boss battles the unseen held-out items can support under the reuse rule.
+function freshBossForms(app, mod, data) {
+  const cfg = app.config;
+  const seen = new Set(data.attempts.filter(a => a.mode === "boss").map(a => a.itemId));
+  const unseen = mod.assessment.filter(i => !seen.has(i.id)).length;
+  const size = Math.min(cfg.boss.items, mod.assessment.length);
+  return Math.floor(unseen / Math.max(1, Math.ceil(size * (1 - cfg.readiness.maxReusedShare))));
+}
+
+function planFor(app, mod, d) {
+  const cfg = app.config;
+  // Pace: new questions per day ≈ the daily quest's weak + transfer share (due reviews use the rest).
+  const quest = Math.max(5, Math.round(cfg.quest.minutes * cfg.quest.itemsPerMinute));
+  let dailyItems = Math.max(1, Math.round(quest * (1 - cfg.quest.mix.due)));
+  if (d.data.plan?.accelerated) dailyItems = Math.max(dailyItems, Math.round(40 * (1 - cfg.quest.mix.due)));
+  return studyPlan({ concepts: mod.course.concepts, states: d.states, config: cfg, today: app.today(), examDate: d.data.plan?.examDate || null, bossPasses: d.ready.passes, freshBossForms: freshBossForms(app, mod, d.data), dailyItems });
+}
+
+// SB-07: remind to export when there is real progress and no recent export.
+function backupReminder(app, d) {
+  if (d.data.attempts.length < 20) return null;
+  const last = app.platform.lastExportAt || 0;
+  const days = (app.now() - last) / 86400000;
+  if (last && days < 7) return null;
+  return h("div", { class: "banner", role: "note" }, h("strong", {}, "Back up your progress. "),
+    last ? `Your last export was ${Math.floor(days)} days ago.` : "You haven't exported yet.", " Progress lives only in this browser; clearing site data would erase it. ",
+    h("a", { href: "#/settings" }, "Export from Settings"));
+}
+
+// SB-04: baselines saved under the pre-2.1.0 competency codes no longer match the course.
+function baselineMigration(mod, d, id) {
+  const levels = d.data.baseline?.levels || {};
+  const known = new Set(mod.course.competencies.map(k => k.id));
+  const stale = Object.keys(levels).filter(k => !known.has(k) && levels[k] && levels[k] !== "unknown");
+  if (!stale.length) return null;
+  return h("div", { class: "banner", role: "note" }, h("strong", {}, "Your baseline needs re-mapping. "),
+    `It was saved under earlier competency codes (${stale.join(", ")}) that this course version replaced with its 9 modules, so it no longer affects study priority. Nothing was deleted. `,
+    h("a", { href: `#/c/${id}/baseline` }, "Re-enter your baseline"));
 }
 
 function reasonFor(r, baseline) {
@@ -64,9 +120,14 @@ export async function dashboard(app, id) {
     primary = h("a", { class: "btn primary", href: `${base}/session/resume` }, "Resume session");
   } else if (!baselineSet && d.data.attempts.length === 0) {
     headline = "Start with your baseline";
-    detail = "Enter your official pre-assessment results so study time goes to your gaps. No results yet? Run a short diagnostic quest instead.";
+    detail = "Enter your official pre-assessment results so study time goes to your gaps. No results yet? Run the diagnostic instead.";
     primary = h("a", { class: "btn primary", href: `${base}/baseline` }, "Record pre-assessment baseline");
-    secondary.push(h("a", { class: "btn", href: `${base}/session/quest` }, "Diagnostic quest instead"));
+    secondary.push(h("a", { class: "btn", href: `${base}/session/diagnostic` }, "Diagnostic instead"));
+  } else if (d.summary.tested === 0 || (d.data.attempts.length === 0)) {
+    headline = "Run the diagnostic";
+    detail = "One fresh question per concept outside your Strong areas, no hints. It finds what you already know so your study time skips it.";
+    primary = h("a", { class: "btn primary", href: `${base}/session/diagnostic` }, "Start diagnostic");
+    secondary.push(h("a", { class: "btn", href: `${base}/session/quest` }, "Skip to the daily quest"));
   } else if (d.ready.ready) {
     headline = "Every readiness check is met";
     detail = "Keep reviews fresh until your objective assessment. Readiness here is a checkpoint, not a prediction of your result.";
@@ -83,6 +144,11 @@ export async function dashboard(app, id) {
     secondary.push(h("a", { class: "btn ghost", href: `${base}/concept/${top.concept.id}` }, `Study: ${top.concept.title}`));
   }
 
+  const today = app.today();
+  const statesBefore = allConceptStates(course.concepts, d.data.attempts.filter(a => a.day !== today), app.config, today);
+  const daily = dailySummary({ concepts: course.concepts, attempts: d.data.attempts, statesToday: d.states, statesBefore, today });
+  const plan = planFor(app, mod, d);
+  const cname = cid => (course.concepts.find(c => c.id === cid) || {}).title || cid;
   const statCard = (k, v, s, frac, cls) => h("div", { class: "card stat" }, h("div", { class: "k" }, k), h("div", { class: "v" }, v), frac != null ? meter(frac, cls) : null, h("div", { class: "s" }, s));
   const readyOk = d.ready.checks.filter(c => c.ok).length;
 
@@ -90,6 +156,9 @@ export async function dashboard(app, id) {
     h("div", { class: "spread" }, h("div", {}, h("div", { class: "eyebrow" }, `${entry.institution} ${entry.code} · active course`), h("h1", {}, course.title)),
       h("span", { class: "tag" }, `Content ${course.contentVersion}`)),
     provisionalBanner(mod),
+    rulesNotice(app, d),
+    baselineMigration(mod, d, id),
+    backupReminder(app, d),
     h("section", { class: "card hero", "aria-labelledby": "next-h" },
       h("div", { class: "eyebrow" }, "Next up"), h("h2", { id: "next-h" }, headline), h("p", {}, detail),
       h("div", { class: "actions" }, primary, ...secondary)),
@@ -109,7 +178,15 @@ export async function dashboard(app, id) {
           h("ol", { class: "list" }, ...d.ranked.filter(x => x.state.status !== STATUS.MASTERED).slice(0, 5).map(x => h("li", {},
             h("div", { class: "spread" }, h("a", { href: `${base}/concept/${x.concept.id}` }, x.concept.title), statusChip(x.state.status, STATUS_LABEL[x.state.status])),
             h("div", { class: "small muted" }, reasonFor(x, d.data.baseline?.levels)))))),
+        h("section", { class: "card", "aria-labelledby": "plan-h" }, h("div", { class: "spread" }, h("h2", { id: "plan-h" }, "Plan"), h("a", { href: `${base}/plan` }, d.data.plan?.examDate ? "Edit plan" : "Set an exam date")),
+          plan.daysLeft != null && plan.daysLeft >= 0 ? h("p", {}, `${plan.daysLeft} day(s) to your exam · earliest day every readiness check could be met: ${plan.earliestReady}.`) : h("p", {}, `Earliest day every readiness check could be met: ${plan.earliestReady} (at your current daily pace).`),
+          plan.warnings.length ? h("p", { class: "small" }, plan.warnings[0]) : null,
+          d.data.plan?.accelerated ? h("p", { class: "small muted" }, "Accelerated mode is on: longer daily quests, same mastery rules.") : null),
         h("section", { class: "card", "aria-labelledby": "today-h" }, h("h2", { id: "today-h" }, "Today"),
+          daily.answered ? h("p", {}, `${daily.answered} question(s) · ${daily.correct} correct unassisted (${pct(daily.accuracy)}) · ${daily.newVariants} new · ${daily.conceptsTouched} concept(s).`) : h("p", { class: "muted" }, "No questions answered yet today."),
+          daily.advanced.length ? h("p", { class: "small" }, `Moved up: ${daily.advanced.map(cname).join(", ")}.`) : null,
+          daily.slipped.length ? h("p", { class: "small" }, `Slipped: ${daily.slipped.map(cname).join(", ")}. `, h("a", { href: `${base}/journal` }, "See the misconception journal")) : null,
+          h("p", { class: "small muted" }, `${daily.dueTomorrow} concept(s) due for review by tomorrow.`),
           h("p", {}, h("span", { class: "xp-pop" }, `+${xpToday} XP`), " earned today · ", `${d.xp} XP in this course`),
           app.config.streaks.enabled ? h("p", {}, `Study streak: ${d.streak.current} day(s) (best ${d.streak.best}). Grace days apply; missing a day never removes progress.`) : h("p", { class: "small muted" }, "Streaks are off. Turn them on in Settings if you like them."),
           h("p", { class: "small muted" }, `Achievements: ${d.achievements.length} of ${ACHIEVEMENTS.length} · `, h("a", { href: "#/profile" }, "Profile"))))));
@@ -146,6 +223,67 @@ export async function baseline(app, id) {
     h("div", { class: "actions" }, h("button", { class: "btn primary", type: "submit" }, "Save baseline"), h("a", { class: "btn", href: `#/c/${id}/session/testout` }, "Test out of strong areas"), h("a", { class: "btn ghost", href: `#/c/${id}` }, "Cancel")),
     h("p", { class: "small muted" }, "Test-out runs a quick unassisted check on concepts in competencies you marked Strong or Competent. It adds evidence like any other first attempt but cannot grant mastery by itself."));
   return h("div", { class: "stack" }, h("h1", {}, "Pre-assessment baseline"), form);
+}
+
+// ------------------------------------------------------------------ plan
+export async function planPage(app, id) {
+  const r = await engineOrRedirect(app, id);
+  if (r.error) return r.error;
+  const { mod } = r; const d = app.derive(id, mod); const cfg = app.config;
+  const p = planFor(app, mod, d);
+  const cname = c => c.title;
+  const save = patch => { const fresh = app.data(id); fresh.plan = { ...(fresh.plan || {}), ...patch }; app.save(id, fresh); app.refresh(); };
+  const dateIn = h("input", { type: "date", id: "examDate", value: d.data.plan?.examDate || "", onchange: e => save({ examDate: e.target.value || null }) });
+  return h("div", { class: "stack" },
+    h("h1", {}, "Study plan"),
+    h("p", { class: "muted" }, "Pre-assessment first: baseline, diagnostic, then your weakest concepts, delayed reviews, and independent boss battles. The plan only reports what the rules need; it never lowers them."),
+    h("section", { class: "card stack" }, h("h2", {}, "Exam date"),
+      h("div", { class: "field" }, h("label", { for: "examDate" }, "Objective assessment date (optional, stays in this browser)"), dateIn),
+      h("label", { class: "row" }, h("input", { type: "checkbox", id: "accel", checked: !!d.data.plan?.accelerated, onchange: e => save({ accelerated: e.target.checked }) }), "Accelerated mode: raise the daily quest to the item count this plan needs (up to 40)"),
+      h("p", { class: "small muted" }, "Accelerated mode changes how much you practise per day. It does not skip delayed reviews, shorten intervals, or count anything as mastered sooner.")),
+    h("section", { class: "card stack" }, h("h2", {}, "Where you stand"),
+      h("ul", {},
+        h("li", {}, `${p.open} of ${mod.course.concepts.length} concepts still need the mastery gate.`),
+        h("li", {}, `At least ${p.variantsNeeded} more new questions answered correctly (misses add more).`),
+        h("li", {}, `${p.passesNeeded} independent boss battle pass(es) still needed, on separate days.`),
+        h("li", {}, h("strong", {}, `Earliest day every readiness check could be met: ${p.earliestReady}`), `, at about ${p.dailyItems} new questions a day, studying daily and answering well.`),
+        p.daysLeft != null && p.daysLeft >= 0 ? h("li", {}, `${p.daysLeft} day(s) until your exam; aim for about ${p.itemsPerDay} question(s) a day.`) : null),
+      ...p.warnings.map(w => h("div", { class: "banner", role: "note" }, w)),
+      h("p", { class: "small muted" }, `This is a minimum under the current rules (mastery needs ${cfg.mastery.minDistinctDays}+ study days and a delayed review; readiness needs ${cfg.readiness.requiredPasses} separate-day passes). It is not a prediction of your result, and WGU does not publish a cut score.`)),
+    h("section", { class: "card" }, h("h2", {}, "Concepts by earliest possible mastery day (rules floor)"), h("div", { class: "tablewrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ...["Concept", "Status", "Earliest", "Still needed"].map(t => h("th", { scope: "col" }, t)))),
+      h("tbody", {}, ...p.perConcept.slice().sort((a, b) => a.earliest.localeCompare(b.earliest) || a.concept.order - b.concept.order).map(x => h("tr", {},
+        h("td", {}, h("a", { href: `#/c/${id}/concept/${x.concept.id}` }, cname(x.concept))), h("td", {}, statusChip(x.state.status, STATUS_LABEL[x.state.status])), h("td", { style: { whiteSpace: "nowrap" } }, x.earliest), h("td", { class: "small" }, x.state.missing.join("; ") || "–"))))))),
+    h("div", { class: "actions" }, h("a", { class: "btn primary", href: `#/c/${id}/session/diagnostic` }, "Diagnostic"), h("a", { class: "btn", href: `#/c/${id}/session/quest` }, "Daily quest"), h("a", { class: "btn ghost", href: `#/c/${id}/journal` }, "Misconception journal")));
+}
+
+// ------------------------------------------------------------------ misconception journal
+export async function journal(app, id) {
+  const r = await engineOrRedirect(app, id);
+  if (r.error) return r.error;
+  const { mod } = r; const data = app.data(id);
+  const entries = misconceptionJournal({ attempts: data.attempts, notes: data.notes || [], resolvedIds: data.journalResolved || [] });
+  const open = entries.filter(e => !e.resolved);
+  const cname = cid => (mod.course.concepts.find(c => c.id === cid) || {}).title || cid;
+  const mark = (attemptId, on) => { const d = app.data(id); const set = new Set(d.journalResolved || []); on ? set.add(attemptId) : set.delete(attemptId); d.journalResolved = [...set]; app.save(id, d); app.refresh(); };
+  const saveNote = (attemptId, text) => { const d = app.data(id); d.notes = (d.notes || []).filter(n => n.attemptId !== attemptId); if (text.trim()) d.notes.push({ attemptId, text: text.slice(0, 1000), ts: app.now() }); app.save(id, d); toast("Note saved."); };
+  const row = e => {
+    const it = app.findItem(mod, e.variantKey) || app.findItem(mod, e.itemId);
+    const nid = `note-${e.attemptId}`;
+    return h("li", { class: "card raised stack" },
+      h("div", { class: "spread" }, h("strong", {}, cname(e.concept)), h("span", { class: "small muted" }, `${e.day}${e.mode === "boss" ? " · boss battle" : ""}${e.confident ? " · confident error" : ""}`)),
+      it ? h("p", {}, it.stem.length > 220 ? it.stem.slice(0, 220) + "…" : it.stem) : h("p", { class: "muted" }, "(item no longer in the bank)"),
+      it && e.mode !== "boss" ? h("p", { class: "small" }, h("strong", {}, "Correct answer: "), correctAnswerText(it)) : null,
+      h("div", { class: "field" }, h("label", { for: nid }, "What went wrong, in your words"), h("textarea", { id: nid, value: e.note, maxlength: "1000", onchange: ev => saveNote(e.attemptId, ev.target.value) })),
+      h("div", { class: "actions" },
+        e.resolved ? h("span", { class: "small" }, e.resolvedBy === "marked" ? "Marked resolved by you" : `Resolved on ${e.resolvedOn} by a later correct answer ${e.resolvedBy === "family" ? "on the same problem type" : "in this concept"}`) : h("a", { class: "btn small primary", href: `#/c/${id}/session/focus/${e.concept}` }, "Practise this concept"),
+        e.resolvedBy === "marked" ? h("button", { class: "btn small ghost", type: "button", onclick: () => mark(e.attemptId, false) }, "Reopen") : !e.resolved ? h("button", { class: "btn small ghost", type: "button", onclick: () => mark(e.attemptId, true) }, "Mark resolved") : null));
+  };
+  return h("div", { class: "stack" },
+    h("h1", {}, "Misconception journal"),
+    h("p", { class: "muted" }, "Every question you missed on the first try. An entry resolves itself when you later answer the same problem type (or a new question in that concept) correctly on a different day without a hint. Confident errors come first: they are the most worth fixing. Boss battle answers stay hidden so the held-out bank stays useful."),
+    h("section", {}, h("h2", {}, `Open (${open.length})`), open.length ? h("ul", { class: "list stack" }, ...open.slice(0, 60).map(row)) : h("p", { class: "muted" }, "Nothing open.")),
+    entries.length > open.length ? h("details", { class: "card" }, h("summary", {}, `Resolved (${entries.length - open.length})`), h("ul", { class: "list stack" }, ...entries.filter(e => e.resolved).slice(0, 60).map(row))) : null);
 }
 
 // ------------------------------------------------------------------ skill tree
@@ -304,10 +442,16 @@ export async function settings(app) {
   const cfg = app.config;
   const num = (path, label, value, attrs = {}) => {
     const id = `cfg-${path.replace(/\./g, "-")}`;
-    return h("div", { class: "field" }, h("label", { for: id }, label), h("input", { type: "number", id, value: String(value), ...attrs, onchange: e => {
+    const rule = ruleFor(path) || {};
+    const lim = { min: rule.min, max: rule.max, step: attrs.step || (rule.int ? 1 : 0.05) };
+    return h("div", { class: "field" }, h("label", { for: id }, label), h("input", { type: "number", id, value: String(value), ...lim, onchange: e => {
       const v = Number(e.target.value);
-      const min = attrs.min != null ? Number(attrs.min) : -Infinity, max = attrs.max != null ? Number(attrs.max) : Infinity;
-      if (!Number.isFinite(v) || v < min || v > max) { e.target.setAttribute("aria-invalid", "true"); toast(`Enter a value between ${attrs.min} and ${attrs.max}.`); return; }
+      const candidate = structuredClone(app.platform.settings?.config || {});
+      let o = candidate; const keys = path.split(".");
+      for (const k of keys.slice(0, -1)) o = (o[k] ||= {});
+      o[keys.at(-1)] = v;
+      const probs = Number.isFinite(v) ? configProblems(candidate) : [{ path, reason: "must be a number" }];
+      if (probs.length) { e.target.setAttribute("aria-invalid", "true"); toast(`Not saved: ${probs.map(p => `${p.path} ${p.reason}`).join("; ")}.`, 6000); return; }
       e.target.removeAttribute("aria-invalid"); app.setConfig(path, v); toast("Saved.");
     } }));
   };
@@ -328,26 +472,29 @@ export async function settings(app) {
     h("section", { class: "card stack" }, h("h2", {}, "Your data"),
       h("p", { class: "muted" }, "All progress lives in this browser (localStorage). Export regularly; import merges by event ID and never deletes. Differing legacy D361 data is kept, not overwritten."),
       h("div", { class: "actions" },
-        h("button", { class: "btn primary", type: "button", onclick: () => { download(`study-buddy-backup-${app.today()}.json`, JSON.stringify(app.store.exportAll(), null, 1)); } }, "Export all data"),
+        h("button", { class: "btn primary", type: "button", onclick: () => { download(`study-buddy-backup-${app.today()}.json`, JSON.stringify(app.store.exportAll(), null, 1)); app.platform.lastExportAt = app.now(); app.savePlatform(); } }, "Export all data"),
         h("label", { class: "btn", for: "importFile" }, "Import (merge)"), fileInput,
         h("button", { class: "btn ghost", type: "button", onclick: () => { app.store.backup("manual"); toast("Backup saved in this browser."); app.refresh(); } }, "Make in-browser backup")),
       backups.length ? h("div", {}, h("h3", {}, "In-browser backups (newest 5)"), h("ul", { class: "list" }, ...backups.map(b => h("li", { class: "spread" }, h("span", {}, `${fmtDate(b.createdAt)} ${new Date(b.createdAt).toLocaleTimeString()} · ${b.reason} · ${b.count} key(s)`),
         h("button", { class: "btn small", type: "button", onclick: () => { if (confirm("Restore this backup? Your current data is backed up first.")) { const r = app.store.restoreBackup(b.key); app.platform = app.store.loadPlatform(); toast(r.ok ? "Restored." : r.error); app.refresh(); } } }, "Restore"))))) : null),
     h("section", { class: "card stack" }, h("h2", {}, "Study session"),
       h("div", { class: "grid cols-3" },
-        num("quest.minutes", "Daily quest length (minutes, about 1 item per minute)", cfg.quest.minutes, { min: 5, max: 40 }),
-        num("quest.mix.due", "Share for due reviews (0–1)", cfg.quest.mix.due, { min: 0, max: 1, step: 0.05 }),
-        num("quest.mix.weak", "Share for weak-area focus (0–1)", cfg.quest.mix.weak, { min: 0, max: 1, step: 0.05 })),
+        num("quest.minutes", "Daily quest length (minutes, about 1 item per minute)", cfg.quest.minutes),
+        num("quest.mix.due", "Share for due reviews (0–1)", cfg.quest.mix.due, { step: 0.05 }),
+        num("quest.mix.weak", "Share for weak-area focus (0–1)", cfg.quest.mix.weak, { step: 0.05 })),
       h("p", { class: "small muted" }, "The remainder goes to mixed transfer practice. The defaults (40/40/20) are an adjustable starting point, not a proven optimum.")),
     h("section", { class: "card stack" }, h("h2", {}, "Mastery and readiness thresholds"),
       h("p", { class: "small muted" }, "Engineering defaults from the specification, not WGU criteria. Raising them is safer than lowering them."),
       h("div", { class: "grid cols-3" },
-        num("mastery.minDistinctVariants", "Distinct variants required", cfg.mastery.minDistinctVariants, { min: 3, max: 15 }),
-        num("mastery.minDistinctDays", "Different study days required", cfg.mastery.minDistinctDays, { min: 1, max: 7 }),
-        num("mastery.minAccuracy", "First-attempt accuracy required (0–1)", cfg.mastery.minAccuracy, { min: 0.5, max: 1, step: 0.05 }),
-        num("readiness.targetScore", "Boss battle target (0–1)", cfg.readiness.targetScore, { min: 0.6, max: 1, step: 0.01 }),
-        num("readiness.requiredPasses", "Boss passes required", cfg.readiness.requiredPasses, { min: 1, max: 4 }),
-        num("boss.items", "Boss battle length (items)", cfg.boss.items, { min: 10, max: 40 }))),
+        num("mastery.minDistinctVariants", "Distinct variants required", cfg.mastery.minDistinctVariants),
+        num("mastery.minDistinctDays", "Different study days required", cfg.mastery.minDistinctDays),
+        num("mastery.minAccuracy", "First-attempt accuracy required (0–1)", cfg.mastery.minAccuracy, { step: 0.05 }),
+        num("readiness.targetScore", "Boss battle target (0–1)", cfg.readiness.targetScore, { step: 0.01 }),
+        num("readiness.requiredPasses", "Boss passes required", cfg.readiness.requiredPasses),
+        num("boss.items", "Boss battle length (items)", cfg.boss.items),
+        num("readiness.maxReusedShare", "Max share of a battle already seen (0–0.5)", cfg.readiness.maxReusedShare, { step: 0.05 }),
+        num("readiness.maxOverlapShare", "Max problem-family overlap with a counted pass (0–0.5)", cfg.readiness.maxOverlapShare, { step: 0.05 }),
+        num("readiness.minFormItems", "Minimum items for a battle to count", cfg.readiness.minFormItems))),
     h("section", { class: "card stack" }, h("h2", {}, "Game layer"),
       toggle("streaks.enabled", "Show study streaks (with grace days, never punitive)", cfg.streaks.enabled),
       toggle("effects.enabled", "Small visual effects (always off when your system asks for reduced motion)", cfg.effects.enabled),
@@ -387,7 +534,10 @@ export async function method(app) {
       h("ul", {}, li(`At least ${c.mastery.minDistinctVariants} distinct variants answered unassisted on the first attempt`), li(`Across at least ${c.mastery.minDistinctDays} different days`), li(`First-attempt accuracy ≥ ${pct(c.mastery.minAccuracy)} over the last ${c.mastery.windowSize}`), li("A successful delayed (scheduled) review"), li("A correct transfer item"), li("A failed review after mastery marks it as a lapse until recovered.")),
       h("p", { class: "small muted" }, "Hints, repeated items, reading and time spent never count as evidence. Repeating one memorized question cannot raise mastery: only first exposures to new variants count.")),
     h("section", { class: "card" }, h("h2", {}, "Spacing"), h("p", {}, `Review intervals after successful scheduled reviews: ${c.reviewIntervalsDays.join(", ")} days. A miss resets the concept to review tomorrow; a hint-assisted answer steps back one interval.`)),
-    h("section", { class: "card" }, h("h2", {}, "Readiness"), h("p", {}, `All concepts tested and mastered, no weak or lapsed concepts, and ${c.readiness.requiredPasses} held-out boss battles at ${pct(c.readiness.targetScore)}+ on separate days. Readiness is never shown as a probability of passing.`)),
+    h("section", { class: "card" }, h("h2", {}, "Readiness"), h("p", {}, `All concepts tested and mastered, no weak or lapsed concepts, and ${c.readiness.requiredPasses} independent held-out boss battles at ${pct(c.readiness.targetScore)}+ on separate days. Readiness is never shown as a probability of passing.`),
+      h("p", {}, `A passing battle counts as independent evidence only if it has at least ${c.readiness.minFormItems} items, at most ${pct(c.readiness.maxReusedShare)} of its items appeared in any earlier battle (passed or failed), and at most ${pct(c.readiness.maxOverlapShare)} of its problem families overlap a pass that already counted. Re-taking the same questions measures memory of those questions, not the skill.`),
+      h("p", { class: "small muted" }, "Each boss battle records the rules version and course content version it was taken under, so old results stay interpretable.")),
+    h("section", { class: "card" }, h("h2", {}, `Rule versions (current: v${RULES_VERSION})`), h("ul", {}, ...RULES_HISTORY.map(r => li(h("strong", {}, `v${r.version}`), ` (since ${r.since}): ${r.summary}`)))),
     h("section", { class: "card" }, h("h2", {}, "XP and levels"), h("p", {}, `XP: ${c.xp.newVariantCorrect} for a new variant answered correctly, ${c.xp.dueReviewCorrect} for a due review recalled, ${c.xp.transferCorrect} for a transfer challenge, ${c.xp.misconceptionRecovery} for correcting a missed problem type, ${c.xp.questComplete} per daily quest, ${c.xp.bossComplete}+${c.xp.bossAtTarget} per boss battle. At most one award per problem family per session, capped at ${c.xp.maxPerSession} per session. XP never changes mastery.`)),
     h("section", { class: "card" }, h("h2", {}, "Content integrity"), h("ul", {}, li("All questions are original practice items, not official WGU assessment items."), li("Answer order is shuffled per session; tests check that answer length doesn't give the key away."), li("R and SQL answers are verified by running them in real R and SQLite."), li("Generated variants create new numbers each time, so answers can't be memorized."))),
     h("section", { class: "card" }, h("h2", {}, "Research basis"), h("ul", { class: "small" },

@@ -1,10 +1,14 @@
-// End-to-end, regression, accessibility-smoke and security-smoke tests in Chromium.
+// End-to-end, regression, accessibility-smoke and security-smoke tests.
+// Browser: BROWSER=chromium (default) | firefox | webkit. CI runs all three (.github/workflows/ci.yml).
 // Usage: start a static server at the repo root (npm run serve), then: node tests/e2e/run.mjs [baseUrl]
 // Uses the globally installed Playwright (no npm dependency is added to the repo).
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
-const { chromium, devices } = require("playwright");
+const playwright = require("playwright");
+const { devices } = playwright;
+const BROWSER = process.env.BROWSER || "chromium";
+if (!["chromium", "firefox", "webkit"].includes(BROWSER)) throw new Error(`Unknown BROWSER ${BROWSER}`);
 const BASE = process.argv[2] || "http://localhost:8765/";
 const SHOTS = process.env.SHOTS || null;
 const results = [];
@@ -41,7 +45,8 @@ async function answerCurrent(page, { right = true } = {}) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await playwright[BROWSER].launch();
+  console.log(`Browser: ${BROWSER} ${browser.version()}`);
 
   // 1. Legacy D361 preservation
   {
@@ -85,6 +90,15 @@ async function answerCurrent(page, { right = true } = {}) {
   const bl = await page.evaluate(() => window.__studyBuddy.data("d465").baseline.levels);
   check("baseline saves locally", bl.M1 === "strong" && bl.R3 === "weak");
   check("baseline: weak competency (R3) tops the priority queue", await page.evaluate(async () => { const a = window.__studyBuddy; const m = await a.module("d465"); return a.derive("d465", m).ranked[0].concept.competency === "R3"; }));
+
+  // diagnostic: the next action once a baseline exists and nothing has been answered
+  await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("after baseline, the next action is the diagnostic", (await page.locator("section.hero h2").innerText()) === "Run the diagnostic");
+  await page.click("section.hero .btn.primary"); await page.waitForTimeout(500);
+  const diag = await page.evaluate(async () => { const a = window.__studyBuddy; const m = await a.module("d465"); const s = a.data("d465").activeSession; const its = s.items.map(k => a.findItem(m, k)); const comp = c => m.course.concepts.find(x => x.id === c).competency; return { kind: s.kind, n: its.length, concepts: new Set(its.map(i => i.concept)).size, m1: its.filter(i => comp(i.concept) === "M1").length, gen: its.filter(i => i.generator).length, total: m.course.concepts.length, m1Total: m.course.concepts.filter(c => c.competency === "M1").length }; });
+  check("diagnostic: one fresh authored item per non-Strong concept", diag.kind === "diagnostic" && diag.n === diag.concepts && diag.n === diag.total - diag.m1Total && diag.m1 === 0 && diag.gen === 0, JSON.stringify(diag));
+  check("diagnostic: no hint button", (await h1(page)) === "Diagnostic" && (await page.locator("button:has-text('Hint')").count()) === 0);
+  await page.evaluate(() => { const a = window.__studyBuddy; const d = a.data("d465"); d.sessions = d.sessions.filter(s => s.id !== d.activeSession.id); d.activeSession = null; a.save("d465", d); });
 
   // quest: answer a few right and wrong, use hint, confidence, reload-resume
   await page.goto(BASE + "#/c/d465/session/quest"); await page.waitForTimeout(500);
@@ -148,6 +162,23 @@ async function answerCurrent(page, { right = true } = {}) {
   });
   check("anti-memorization: 40 repeats of one item do not yield mastery", farm.status !== "mastered" && farm.distinct <= 2, JSON.stringify(farm));
 
+  // journal, plan, accelerated mode, backup reminder
+  await page.goto(BASE + "#/c/d465/journal"); await page.waitForTimeout(300);
+  const openN = Number(((await page.locator("h2:has-text('Open (')").innerText()).match(/\d+/) || [0])[0]);
+  check("journal lists the missed first attempts", openN >= 1 && (await page.locator("a:has-text('Practise this concept')").count()) === openN, `open ${openN}`);
+  await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("backup reminder appears once there is real progress", (await page.getByText("Back up your progress.").count()) === 1);
+  check("dashboard shows today's summary", (await page.locator("#today-h + p").innerText()).includes("question(s)"));
+  await page.goto(BASE + "#/c/d465/plan"); await page.waitForTimeout(300);
+  const soon = await page.evaluate(() => { const d = new Date(Date.now() + 2 * 86400000); return d.toISOString().slice(0, 10); });
+  await page.fill("#examDate", soon); await page.locator("#examDate").dispatchEvent("change"); await page.waitForTimeout(300);
+  check("plan: a too-close exam date is flagged honestly", (await page.getByText("cannot shorten the required delayed reviews").count()) >= 1);
+  await page.check("#accel"); await page.waitForTimeout(300);
+  await page.goto(BASE + "#/c/d465/session/quest"); await page.waitForTimeout(500);
+  const accelN = await page.evaluate(() => window.__studyBuddy.data("d465").activeSession.items.length);
+  check("accelerated mode lengthens the daily quest (capped at 40)", accelN > 15 && accelN <= 40, `items ${accelN}`);
+  await page.evaluate(() => { const a = window.__studyBuddy; const d = a.data("d465"); d.sessions = d.sessions.filter(s => s.id !== d.activeSession.id); d.activeSession = null; d.plan = { examDate: null, accelerated: false }; a.save("d465", d); });
+
   // boss battle
   await page.goto(BASE + "#/c/d465/boss"); await page.waitForTimeout(300);
   await page.click("button:has-text('Begin boss battle')"); await page.waitForTimeout(400);
@@ -165,6 +196,12 @@ async function answerCurrent(page, { right = true } = {}) {
   check("boss scoring: all-correct form scores 100%", (await h1(page)) === "Boss defeated" && (await page.getByText("100% · 20 of 20").count()) === 1);
   const r1 = await page.evaluate(async () => { const a = window.__studyBuddy; const m = await a.module("d465"); return a.derive("d465", m).ready.checks.find(c => c.id === "boss").detail; });
   check("readiness counts one pass (needs 2 on separate days)", r1 === "1 of 2");
+  check("boss results say whether the battle counts toward readiness", (await page.getByText("counts as one independent pass").count()) === 1);
+  const stamp = await page.evaluate(() => window.__studyBuddy.data("d465").sessions.filter(s => s.kind === "boss").at(-1));
+  check("boss session stamped with rules and content versions", stamp.rulesVersion === 2 && typeof stamp.contentVersion === "string", JSON.stringify({ r: stamp.rulesVersion, c: stamp.contentVersion }));
+  await page.goto(BASE + "#/library"); await page.waitForTimeout(200);
+  await page.goto(BASE + "#/c/d465/boss"); await page.waitForTimeout(300);
+  check("boss history has a 'Counts toward readiness' column", (await page.locator("th:has-text('Counts toward readiness')").count()) === 1 && (await page.locator("td:text-is('Yes')").count()) === 1, await page.locator("table").last().innerText().catch(e => String(e)));
   // second boss prefers unseen items (42 held-out, 20 seen → a fresh form needs no reuse)
   await page.goto(BASE + "#/"); await page.waitForTimeout(200);
   await page.goto(BASE + "#/c/d465/boss"); await page.waitForTimeout(300);
@@ -175,8 +212,16 @@ async function answerCurrent(page, { right = true } = {}) {
 
   // export → import into fresh context
   await page.goto(BASE + "#/settings"); await page.waitForTimeout(300);
+  await page.fill("#cfg-quest-mix-due", "0.9"); await page.locator("#cfg-quest-mix-due").dispatchEvent("change"); await page.waitForTimeout(100);
+  check("settings rejects due + weak shares above 1", (await page.evaluate(() => window.__studyBuddy.platform.settings?.config?.quest?.mix?.due)) === undefined && (await page.locator("#cfg-quest-mix-due[aria-invalid=true]").count()) === 1);
+  await page.evaluate(() => { const a = window.__studyBuddy; a.platform.lastSeenRulesVersion = 1; a.savePlatform(); });
+  await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("dashboard explains the readiness-rules change once", (await page.getByText("Readiness rules updated").count()) === 1);
+  await page.click("button:has-text('Got it')"); await page.goto(BASE + "#/settings"); await page.waitForTimeout(300);
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click("button:has-text('Export all data')")]);
   const exportPath = await dl.path();
+  await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("backup reminder clears after an export", (await page.getByText("Back up your progress.").count()) === 0);
   const exported = JSON.parse(readFileSync(exportPath, "utf8"));
   check("export contains course data", !!exported.keys["studybuddy.course.d465.v2"] && exported.app === "study-buddy");
   const fresh = await newPage(browser);
@@ -190,6 +235,11 @@ async function answerCurrent(page, { right = true } = {}) {
   check("import made an automatic backup", (await fresh.page.evaluate(() => window.__studyBuddy.store.listBackups().length)) >= 1);
   await fresh.ctx.close();
 
+  // SB-04: a baseline saved under the old C1–C6 codes is flagged for re-mapping
+  await page.evaluate(() => { const a = window.__studyBuddy; const d = a.data("d465"); d.baseline.levels = { C1: "weak", C4: "strong" }; a.save("d465", d); });
+  await page.goto(BASE + "#/library"); await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("old-code baseline shows a re-mapping notice", (await page.getByText("Your baseline needs re-mapping.").count()) === 1);
+
   // corrupted storage recovery
   await page.evaluate(() => localStorage.setItem("studybuddy.course.d465.v2", "{broken"));
   await page.goto(BASE + "#/c/d465"); await page.reload(); await page.waitForTimeout(500);
@@ -202,6 +252,7 @@ async function answerCurrent(page, { right = true } = {}) {
   check("security: stored text rendered inertly (no script execution)", !(await page.evaluate(() => window.__pwned)));
   const csp = await page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content);
   check("security: CSP blocks inline script and objects", csp.includes("script-src 'self'") && !csp.includes("'unsafe-inline'") && csp.includes("object-src 'none'"));
+  check("security: main app CSP forbids eval (WebR is isolated in lab-runner.html)", !csp.includes("unsafe-eval") && !csp.includes("wasm-unsafe-eval") && !csp.includes("r-wasm.org"));
 
   // library & course switching
   await page.goto(BASE + "#/library"); await page.waitForTimeout(300);
@@ -210,7 +261,7 @@ async function answerCurrent(page, { right = true } = {}) {
   check("planned course is labelled as having no content", (await page.getByText("No study content exists yet").count()) === 1);
 
   // accessibility smoke: every page has one h1, labelled inputs, images/controls named
-  for (const r of ["#/", "#/c/d465/tree", "#/c/d465/concept/r-ggplot", "#/c/d465/baseline", "#/library", "#/profile", "#/settings", "#/releases", "#/method", "#/c/d465/boss", "#/c/d465/lab", "#/c/d465/lab/d465.lab.rgg.01", "#/c/d465/session/quick"]) {
+  for (const r of ["#/", "#/c/d465/tree", "#/c/d465/concept/r-ggplot", "#/c/d465/baseline", "#/library", "#/profile", "#/settings", "#/releases", "#/method", "#/c/d465/boss", "#/c/d465/lab", "#/c/d465/lab/d465.lab.rgg.01", "#/c/d465/session/quick", "#/c/d465/plan", "#/c/d465/journal"]) {
     await page.goto(BASE + r); await page.waitForTimeout(250);
     const a = await page.evaluate(() => {
       const h1s = document.querySelectorAll("main h1").length;
@@ -240,19 +291,36 @@ async function answerCurrent(page, { right = true } = {}) {
 
   // 3. Mobile viewport
   {
-    const ctx2 = await browser.newContext({ ...devices["iPhone 13"] });
+    const { isMobile, ...phone } = devices["iPhone 13"];
+    const ctx2 = await browser.newContext(BROWSER === "firefox" ? phone : { ...phone, isMobile });
     const p = await ctx2.newPage();
     await p.goto(BASE); await p.waitForTimeout(500);
-    const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    check("mobile: no horizontal overflow on dashboard", !overflow);
+    // On failure, name the elements that stick out past the viewport (helps debug other engines in CI).
+    const wide = () => p.evaluate(() => {
+      const w = window.innerWidth;
+      const out = [...document.querySelectorAll("body *")].filter(e => { const r = e.getBoundingClientRect(); return r.right > w + 1 && r.width > 0 && !e.closest(".nav, .tablewrap, pre"); })
+        .filter(e => ![...e.children].some(c => c.getBoundingClientRect().right > w + 1))
+        .slice(0, 6).map(e => `${e.tagName.toLowerCase()}${e.className ? "." + String(e.className).split(" ").join(".") : ""} right=${Math.round(e.getBoundingClientRect().right)} "${(e.textContent || "").trim().slice(0, 40)}"`);
+      return { overflow: document.documentElement.scrollWidth > w + 1, scrollWidth: document.documentElement.scrollWidth, w, out };
+    });
+    const ov = await wide();
+    check("mobile: no horizontal overflow on dashboard", !ov.overflow, ov.overflow ? JSON.stringify(ov) : "");
     await p.goto(BASE + "#/c/d465/session/quick"); await p.waitForTimeout(400);
-    check("mobile: session usable (no overflow)", !(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
+    const ov2 = await wide();
+    check("mobile: session usable (no overflow)", !ov2.overflow, ov2.overflow ? JSON.stringify(ov2) : "");
+    // Plain 390px window without mobile emulation: Chromium's emulation once hid an overflow that
+    // Firefox and WebKit showed (long concept chips, fixed in 2.2.0).
+    const narrow = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const np = await narrow.newPage(); await np.goto(BASE); await np.waitForTimeout(500);
+    const nov = await np.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth }));
+    check("narrow 390px window: no horizontal overflow on dashboard", nov.sw <= nov.w + 1, JSON.stringify(nov));
+    await narrow.close();
     if (SHOTS) { await p.screenshot({ path: `${SHOTS}/mobile-quick.png` }); }
     await ctx2.close();
   }
 
   await browser.close();
   const failed = results.filter(r => !r.ok);
-  console.log(`\nE2E: ${results.length - failed.length} passed, ${failed.length} failed`);
+  console.log(`\nE2E (${BROWSER}): ${results.length - failed.length} passed, ${failed.length} failed`);
   process.exit(failed.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

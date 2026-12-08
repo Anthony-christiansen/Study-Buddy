@@ -1,4 +1,4 @@
-// Runs every WebR lab in Chromium: the model solution must pass and the starter must fail.
+// Runs every WebR lab in Chromium (through the isolated lab-runner.html frame): the model solution must pass and the starter must fail.
 // Needs network access to webr.r-wasm.org and repo.r-wasm.org. Usage: node tests/e2e/webr.mjs [baseUrl]
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -21,6 +21,11 @@ for (const lab of labs) {
     const res = await page.waitForSelector("main .feedback, main .banner.error", { timeout: 240000 }).then(e => e.innerText()).catch(e => "TIMEOUT " + e.message);
     const passed = /^Passed/m.test(res) || res.startsWith("Passed");
     const ok = passed === want;
+    if (label === "solution" && lab.id === "d465.lab.rgg.01") {
+      const plotted = await page.locator("canvas.lab-plot").count();
+      if (!plotted) { fail++; console.log("FAIL  ggplot lab drew no plot (image transfer from the runner frame)"); }
+      else console.log(`PASS  ggplot lab plot rendered (${plotted} canvas) from the isolated runner`);
+    }
     if (!ok) fail++;
     console.log(`${ok ? "PASS" : "FAIL"}  ${lab.id} ${label} → ${passed ? "passed" : "not passed"} (${((Date.now() - t0) / 1000).toFixed(1)}s)${ok ? "" : "\n      " + res.slice(0, 300)}`);
   }

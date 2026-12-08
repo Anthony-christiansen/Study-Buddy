@@ -2,6 +2,72 @@
 
 All notable changes to Study Buddy. Versions follow [Semantic Versioning](https://semver.org/). The in-app release history lives in `data/releases.json`.
 
+## [2.2.0] — 2026-12-08 — Trustworthy readiness, pre-assessment-first workflow, verified content
+
+### Why
+An independent review of 2.0.1/2.1.0 (findings SB-01 to SB-12) found that readiness could be earned by re-taking the same held-out questions, settings accepted impossible values, several concepts were thin, recognition-only items could overstate understanding, and the main page needed a relaxed CSP for WebR. This release fixes those first and adds a faster, pre-assessment-first study loop.
+
+### Changed: learning engine (rules version 2)
+- **Readiness needs independent boss battles (SB-01).** A passing battle counts only if:
+  - at most 20% of its items appeared in any earlier battle, passed or failed;
+  - at most 20% of its problem families overlap a pass that already counted;
+  - it has at least 15 items;
+  - it is on a later day than the last counted pass.
+
+  Each battle shows whether it counted, and why not. Earlier battles are re-evaluated under this rule; the dashboard explains that once.
+- **Rules are versioned (SB-12).** `RULES_VERSION`/`RULES_HISTORY` in `config.js`; boss sessions record `rulesVersion` and `contentVersion`; the Method page lists the history.
+- **Strict settings validation (SB-05).** Unknown keys, wrong types, out-of-range numbers, non-increasing review intervals and impossible combinations (due + weak shares above 1; an accuracy window smaller than the variants required) are rejected and fall back to defaults. The Settings form uses the same ranges and refuses invalid values with the reason.
+- **Quest fixes** found by new tests: the transfer share is now the remainder of due + weak, as Settings always said (the selector had used a separate value); a quest with few due reviews no longer comes up one item short.
+- **Adaptive difficulty:** item choice leans toward easier items for weak concepts and harder items for solid ones. Unseen items still come first.
+- **Mastery audit:** 14 new edge-case tests (sparse evidence, assisted answers, repeated variants, same-session retries, lapses, out-of-order imports, interval cap, misconception clearing). No defects found in the mastery gate.
+
+### Added: pre-assessment-first workflow
+- **Diagnostic:** one fresh question per concept that has no evidence yet, skipping areas marked Strong, weakest areas first, no hints. It is the dashboard's next action once a baseline exists.
+- **Study plan** page with an optional exam date, which stays in the browser:
+  - the earliest day every readiness check could be met, from the rules and a realistic daily pace;
+  - a daily question target;
+  - an honest warning when the exam is too close, or when the held-out bank can't supply enough independent battles.
+- **Accelerated mode** raises the daily quest to the plan's target, up to 40 questions. It never shortens review intervals, skips delayed retrieval or lowers the mastery gate.
+- **Misconception journal:**
+  - lists every missed first attempt, confident errors first, with your notes;
+  - an entry resolves only after an unassisted correct answer on the same problem type (or concept) on a later day;
+  - entries can also be marked resolved by hand;
+  - boss answers stay hidden.
+- **Dashboard additions:**
+  - today's summary: questions, accuracy, new questions, concepts that moved up or slipped, reviews due tomorrow;
+  - a plan card;
+  - a **backup reminder** when there is real progress and no export in 7 days (SB-07);
+  - a notice when a baseline was saved under the pre-2.1.0 codes C1–C6, which are now ignored (SB-04).
+
+### Added: content (D465 0.2.0 → 0.3.0)
+- 66 new practice questions (3 per concept) and 44 new held-out questions (2 per concept): **203 practice, 96 held-out**. (The content commit message says 48 held-out; the correct number is 44.)
+- **Free-recall (18) and code-writing (9)** typed-answer formats (SB-06). Code answers ignore spacing outside strings and quote style, and are case-sensitive for R.
+- **7 new generators** for thinner concepts: JOIN row counts, cleaning with TRIM/UPPER, subquery comparisons, LEFT/RIGHT/MID/LEN, pivot cells, CONVERT, and NA handling in R. That makes 16 generators.
+- Every new numeric, text and code-output key is verified by execution:
+  - SQL in SQLite;
+  - R in real R;
+  - spreadsheet formulas recomputed by an independent Python implementation.
+- No WGU question was copied or paraphrased.
+
+### Security and platform
+- **WebR isolated (SB-08).** R now runs in `lab-runner.html`, a hidden same-origin frame with its own CSP. The main app's CSP drops `'unsafe-eval'`, `'wasm-unsafe-eval'` and the r-wasm.org hosts (`script-src 'self'`).
+- **Cross-browser CI (SB-10).** GitHub Actions runs unit/content tests and the E2E suite in Chromium, Firefox and WebKit on every push.
+  - Its first run found a real bug: long concept chips made the dashboard overflow on phones in Firefox and WebKit. Fixed; a plain 390 px window is now tested in every browser.
+
+### Review findings not fully closed
+- **SB-02 (depth):** 8–11 authored practice items per concept, not 15–20. 16 of 22 concepts have generators. The six without one are listed in `docs/CONTENT_GAPS.md`.
+- **SB-03 (GoogleSQL):** still validated in SQLite. There is no BigQuery access without credentials and a billing project. Dialect-specific items are checked against the documentation and listed as such.
+- **SB-09 (Drive):** see the Drive note in the deployment record.
+- **SB-11:** the archived D361 quiz's predictable answer positions stay as archived; this was already documented in `docs/AUDIT.md`.
+
+### Data
+- Existing attempts, sessions, baselines and D361 data are unchanged.
+- New optional fields: course `plan` and `journalResolved`; platform `lastExportAt` and `lastSeenRulesVersion`; boss-session version stamps. All are validated on load.
+- **Readiness can go down** for learners whose two passes reused items. That is the intended correction, and the dashboard explains it.
+
+### Rollback
+Revert the 2.2.0 merge commit to return to 2.1.0 (`ad7e794`). The new stored fields are ignored by 2.1.0, so no data migration is needed. Reverting also restores the 2.1.0 CSP with `'unsafe-eval'`.
+
 ## [2.1.0] — 2026-12-07 — D465 aligned to the course's nine modules
 
 ### Why
