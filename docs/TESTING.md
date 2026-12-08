@@ -1,16 +1,18 @@
 # Testing
 
-All suites run without paid services. Results recorded for releases 2.0.0 and 2.0.1 on 2026-12-07.
+All suites run without paid services. The table shows results for release 2.2.0 (2026-12-08); earlier results are kept under "History".
 
-| Suite | Command | What it checks | Result |
+| Suite | Command | What it checks | Result (2.2.0) |
 |---|---|---|---|
-| Unit | `npm test` (part 1) | Mastery gate; spacing; selector, interleaving and boss forms; XP anti-farming; readiness; achievements and streaks; scoring; seeded RNG; config validation; storage (export, import merge/replace, backups, corruption) | 54/54 pass (`npm test` total) |
-| Content | `npm test` (part 2) | Schema and unique IDs; every option has a rationale; key position spread; answer-length bias limits; practice/held-out disjointness (stem and code); coverage of every concept; generators; SQL items agree with SQLite | included above |
-| R answers | `node tools/verify-r.mjs` | Runs R-answer items and 15 seeds of each R generator in R 4.3.3 (dplyr 1.1.4, tidyr, tibble, ggplot2) | 14 items + 60 variants pass; 6 multiple-choice items without an executable expectation skipped |
-| SQL/Sheets | `python3 tools/verify_sql_sheets.py` | Executes SQL items in SQLite; re-implements spreadsheet formulas in Python | 22/22 pass |
-| Labs (R) | `node tools/verify-labs.mjs` | Each lab's model solution passes its check and the starter fails, in native R | 6/6 |
-| End-to-end | `npm run serve` then `node tests/e2e/run.mjs [url]` | See below | 64/64 pass locally and against production |
-| WebR in browser | `node tests/e2e/webr.mjs` | Each lab, solution and starter, run in WebR 0.6.1 in Chromium under the production CSP, including package installs | 12/12 pass, no console errors |
+| Unit | `npm test` (part 1) | Mastery gate and 14 edge cases (sparse evidence, assisted answers, repeated variants, same-session retries, lapses, out-of-order imports, interval cap, misconception clearing); spacing; selector, interleaving, quest mix and fill, adaptive difficulty, boss forms; XP anti-farming; readiness and boss-battle independence (reuse, family overlap, form size, same day); config validation (ranges, types, unknown keys, cross-field rules); study plan, daily summary, misconception journal; storage | 90/90 pass (`npm test` total) |
+| Content | `npm test` (part 2) | Schema and unique IDs; formats incl. free-recall and code-writing; every option has a rationale; key position spread; answer-length bias limits; practice/held-out disjointness; coverage of every concept; generators; **every SQL generator variant and authored SQL item agrees with SQLite** (135 checks); typed answers pass their own checker | included above |
+| R answers | `node tools/verify-r.mjs` | Runs R-answer items and 15 seeds of each R generator in R 4.3.3 | 30 items + 75 variants pass; 7 multiple-choice items without an executable expectation skipped |
+| Spreadsheets/arithmetic | `python3 tools/verify_generators.py` | Recomputes 40 seeds of each spreadsheet generator and every authored `sheetsCheck` item in independent Python | 133/133 |
+| SQL/Sheets (older items) | `python3 tools/verify_sql_sheets.py` | Executes older SQL items in SQLite; re-implements spreadsheet formulas in Python | 22/22 |
+| Labs (R) | `node tools/verify-labs.mjs` | Each lab's model solution passes its check and the starter fails, in native R | 6/6 (labs unchanged in 2.2.0) |
+| End-to-end | `npm run serve` then `BROWSER=chromium node tests/e2e/run.mjs [url]` | See below | Chromium 83/83 locally |
+| Cross-browser CI | `.github/workflows/ci.yml` (GitHub Actions, free for public repos) | Unit/content tests, spreadsheet verifier, and the E2E suite in Chromium, Firefox and WebKit on every push and pull request | Run 47958232753 on `f035074`: unit 90/90, spreadsheet verifier 133/133; E2E Chromium 153 83/83, Firefox 155 83/83, WebKit 26.6 83/83 |
+| WebR in browser | `node tests/e2e/webr.mjs` | Each lab, solution and starter, run through the isolated `lab-runner.html` frame in Chromium, incl. package installs and a rendered ggplot | 12/12 + plot check, no console errors |
 
 ## End-to-end coverage (`tests/e2e/run.mjs`)
 - **Regression (D361)**
@@ -30,7 +32,14 @@ All suites run without paid services. Results recorded for releases 2.0.0 and 2.
   - Boss battle:
     - 20 held-out items across at least 15 concepts, with no feedback before submit;
     - scoring, and readiness pass counting;
+    - the results page and history table say whether each battle counts toward readiness;
+    - sessions are stamped with the rules and content versions;
     - a second form uses only unseen items.
+  - Diagnostic: one fresh authored item per non-Strong untested concept, no hint button.
+  - Study plan: a too-close exam date is flagged; accelerated mode lengthens the quest (≤ 40).
+  - Misconception journal lists missed first attempts.
+  - Dashboard: daily summary; backup reminder appears with real progress and clears after export; a baseline under old C1–C6 codes shows a re-mapping notice; a rules-change notice shows once.
+  - Settings refuse due + weak shares above 1.
   - Export, then import in a fresh browser; re-import is idempotent; an automatic backup is made.
   - Recovery from corrupted storage.
   - Library and planned-course labelling.
@@ -38,15 +47,22 @@ All suites run without paid services. Results recorded for releases 2.0.0 and 2.
 - **Security**
   - Hostile stored text renders inertly.
   - The CSP forbids inline script and plugins.
+  - The main app's CSP contains no `unsafe-eval`, `wasm-unsafe-eval` or r-wasm.org host (WebR runs in `lab-runner.html`).
   - The code base contains no `innerHTML` (code review).
 - **Accessibility (smoke)**
-  - On 13 routes: exactly one `h1`, every field labelled, every control named.
+  - On 15 routes: exactly one `h1`, every field labelled, every control named.
   - The skip link is the first Tab stop.
   - Reduced-motion styles are honoured (CSS review).
   - Status chips use shape as well as colour.
-- **Usability / mobile:** iPhone 13 viewport, with no horizontal overflow on the dashboard or in sessions.
+- **Usability / mobile:** iPhone 13 viewport (and, since 2.2.0, a plain 390 px window), with no horizontal overflow on the dashboard or in sessions. On failure the check names the elements that overflow.
 
 ## Not covered by automation
 - Manual screen-reader pass (NVDA, VoiceOver).
-- Safari and Firefox runs. Only Chromium was automated.
+- Real Safari on iOS/macOS and real phones. CI runs Playwright's WebKit and Firefox builds, which are close to, but not the same as, shipping Safari and Firefox.
+- Automated colour-contrast checking (no axe or similar tool is installed; contrast was reviewed by eye).
+- Firefox and WebKit could not be run inside the Claude Code environment (only Chromium is installed and browser installs are not permitted), so those results come from CI only.
 - Expert review of item content.
+
+## History
+- 2.1.0 (2026-12-07): `npm test` 54/54; R 18 items + 60 variants; SQL/Sheets 22/22; E2E 64/64 locally and against production; WebR 12/12. Chromium only.
+- 2.0.0/2.0.1 (2026-12-07): E2E 64/64 (2.0.1 added the slow-start test); WebR 12/12. Chromium only.

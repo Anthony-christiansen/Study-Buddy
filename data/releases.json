@@ -2,6 +2,31 @@
   "schema": 1,
   "releases": [
     {
+      "version": "2.2.0",
+      "title": "Trustworthy readiness, pre-assessment-first workflow, verified content",
+      "date": "2026-12-08",
+      "status": "released",
+      "courseVersions": {
+        "D465": "0.3.0",
+        "D361": "legacy-1.0"
+      },
+      "changes": [
+        "Readiness now needs independent boss battles: a pass counts only if few of its questions (at most 20%) were seen in earlier battles and its problem types barely overlap other counted passes. Each battle shows whether it counted and why.",
+        "Engine rules are versioned, and settings are strictly validated so impossible values can't be saved.",
+        "New pre-assessment-first loop: a no-hint diagnostic, a study plan with an optional exam date, an accelerated mode that adds practice without skipping spaced reviews, and a misconception journal.",
+        "Dashboard: today's summary, plan card, backup reminder, and a notice if your baseline used the old competency codes.",
+        "D465 content 0.3.0: 203 practice and 96 held-out original questions, new free-recall and code-writing questions, and 7 new question generators. Every new computed answer was verified in SQLite, R or Python.",
+        "The R Lab runs in an isolated frame, so the main app no longer allows eval in its security policy.",
+        "Tests now run in Chromium, Firefox and WebKit on every change; this caught a phone layout bug, now fixed."
+      ],
+      "limitations": [
+        "Most concepts have 8–11 authored practice questions rather than 15–20; 16 of 22 have generators for unlimited fresh variants.",
+        "SQL answers are verified in SQLite, not BigQuery; dialect-specific questions are checked against the BigQuery documentation.",
+        "If your earlier passing boss battles reused questions, your readiness count may go down. This is intended."
+      ],
+      "rollback": "Revert this release's merge commit to return to 2.1.0. New stored fields are ignored by 2.1.0; attempts and progress are unaffected."
+    },
+    {
       "version": "2.1.0",
       "title": "D465 aligned to the course's nine modules",
       "date": "2026-12-07",

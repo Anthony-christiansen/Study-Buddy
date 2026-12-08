@@ -9,7 +9,7 @@ import { stats, unlocked, streak } from "../engine/achievements.js";
 import { rankConcepts } from "../engine/selector.js";
 import { dayKey } from "../engine/dates.js";
 
-export const APP_VERSION = "2.1.0";
+export const APP_VERSION = "2.2.0";
 
 export function createApp({ storage, baseUrl, now = () => Date.now() }) {
   const store = createStore(storage);

@@ -5,7 +5,7 @@ All data is stored in the browser's `localStorage` for this site's origin. Nothi
 | Key | Owner | Contents |
 |---|---|---|
 | `studybuddy.d361.v1` | Archived D361 guide | v1 format (`checks`, `fields`, `log`, `route`); never written by the platform except by a "replace" import or a backup restore the user confirms |
-| `studybuddy.platform.v2` | Platform | active course, settings overrides, recorded course completions (trophies) |
+| `studybuddy.platform.v2` | Platform | active course, settings overrides, recorded course completions (trophies); since 2.2.0 also `lastExportAt` (backup reminder) and `lastSeenRulesVersion` (one-time rules-change notice) |
 | `studybuddy.course.<id>.v2` | One per course | that course's attempts, sessions, baseline, notes, activeSession, activeBoss |
 | `studybuddy.backup.<timestamp>` | Platform | automatic full snapshots before import or restore (newest 5 kept) |
 | `studybuddy.corrupt.<key>.<timestamp>` | Platform | raw value of a key that failed to parse, kept aside instead of deleted |
@@ -18,13 +18,26 @@ All data is stored in the browser's `localStorage` for this site's origin. Nothi
   courseId: "d465",
   attempts: [Attempt],        // append-only evidence log
   sessions: [Session],        // quests, missions, boss battles
-  baseline: { levels: { C1: "weak" | "approaching" | "competent" | "strong" | "unknown" }, overall, takenOn, notes, updatedAt },
+  baseline: { levels: { M1: "weak" | "approaching" | "competent" | "strong" | "unknown" }, overall, takenOn, notes, updatedAt },
+                              // keys are competency ids; levels saved under pre-2.1.0 codes (C1–C6) are kept
+                              // but ignored, and the dashboard asks the learner to re-enter them (2.2.0)
   notes: [{ attemptId, text, ts }],   // self-explanations
   activeSession: null | Plan, // for resume after reload
   activeBoss: null | BossForm,
   labs: {},                  // reserved for lab state
-  completion: null           // reserved; completions are recorded in platform data (completions[courseId])
+  completion: null,          // reserved; completions are recorded in platform data (completions[courseId])
+  plan: { examDate: "YYYY-MM-DD" | null, accelerated: boolean },  // 2.2.0, validated on load
+  journalResolved: [attemptId]  // 2.2.0: journal entries the learner marked resolved by hand
 }
+```
+
+### Boss session (2.2.0 additions)
+```js
+{ id, kind: "boss", startedAt, completedAt, day, planned, answered, correct, score, byConcept, reused, durationMs,
+  rulesVersion: 2,            // engine rules in force when it was taken (RULES_VERSION in config.js)
+  contentVersion: "0.3.0" }   // course content version of the held-out bank used
+```
+Whether a battle counts toward readiness is **derived, never stored** (`readiness.evaluateBossSessions`): from its own item record (boss attempts with that `sessionId`), the items of all earlier battles, and the problem families of the passes already counted. Battles taken before 2.2.0 have no version stamps and are evaluated under the current rules; the dashboard explains this once.
 ```
 
 ### Attempt
@@ -35,7 +48,7 @@ All data is stored in the browser's `localStorage` for this site's origin. Nothi
   family,       // problem family: XP awarded at most once per family per session
   concept,
   role,         // "practice" | "transfer" | "assessment"
-  mode,         // quest | quick | focus | testout | boss | lab
+  mode,         // quest | quick | focus | testout | diagnostic | boss | lab
   sessionId, ts, day,         // day = local YYYY-MM-DD
   correct, assisted, confidence /* 1–3 | null */,
   response, difficulty, skipped?
@@ -57,6 +70,13 @@ Every item has:
 - `explanation`, `sourceRef`, `version`
 
 Generators return the same shape, with `id = "gen.<name>#<seed>"`.
+
+Optional verification specs (2.2.0), used only by tests and tools, never by the app:
+- `sqlCheck: { create, insert, query, expect? }`: run in SQLite by the content tests
+- `sheetsCheck: { fn, ... }`: recomputed in Python by `tools/verify_generators.py`
+- `lang: "r"` with `code` and `answer` or `rExpect`: run in real R by `tools/verify-r.mjs`
+
+Formats: concept-check, scenario, code-interpretation, debugging, output-prediction, applied, and since 2.2.0 free-recall and code-writing (typed answers; code-writing ignores spacing outside string literals and quote style, and is case-sensitive for R).
 
 ## Export / import
 - **Export** writes a JSON file containing every `studybuddy.*` key.
