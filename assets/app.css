@@ -84,6 +84,8 @@ textarea { min-height: 80px; resize: vertical; }
 
 /* ---------- status chips (shape + text, never colour alone) ---------- */
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+/* Long concept names (mastery map chips) must wrap on narrow screens instead of widening the page. */
+a.status { white-space: normal; max-width: 100%; overflow-wrap: anywhere; border-radius: 12px; }
 .status::before { font-size: .85em; }
 .st-untested { color: var(--muted); border-color: var(--line-strong); } .st-untested::before { content: "○"; }
 .st-weak { color: var(--red); border-color: #6b3632; } .st-weak::before { content: "▲"; }

@@ -308,6 +308,13 @@ async function answerCurrent(page, { right = true } = {}) {
     await p.goto(BASE + "#/c/d465/session/quick"); await p.waitForTimeout(400);
     const ov2 = await wide();
     check("mobile: session usable (no overflow)", !ov2.overflow, ov2.overflow ? JSON.stringify(ov2) : "");
+    // Plain 390px window without mobile emulation: Chromium's emulation once hid an overflow that
+    // Firefox and WebKit showed (long concept chips, fixed in 2.2.0).
+    const narrow = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const np = await narrow.newPage(); await np.goto(BASE); await np.waitForTimeout(500);
+    const nov = await np.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth }));
+    check("narrow 390px window: no horizontal overflow on dashboard", nov.sw <= nov.w + 1, JSON.stringify(nov));
+    await narrow.close();
     if (SHOTS) { await p.screenshot({ path: `${SHOTS}/mobile-quick.png` }); }
     await ctx2.close();
   }
