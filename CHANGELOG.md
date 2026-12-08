@@ -70,6 +70,12 @@ The existing player and hub were reviewed before any change. Each finding is fix
 ### Unchanged
 Lectures, audio files, speaking rates, the stored speed setting, completion and XP rules, listening history, quizzes, assessments, mastery and readiness. D361 is untouched. No stored data format changed: 2.4.0 reads the same `listening` record as 2.3.0.
 
+### Release record
+- Merged as `8d532bd` (pull request #10). GitHub Pages deployment run 48103304138 succeeded. The live files match `main` by SHA-256.
+- CI run 48099811352: unit 114/114, and E2E 83/83, lectures 36/36 and usability 53/53 in each of Chromium 153, Firefox 155 and WebKit 26.6.
+- Against production (Chromium): 83/83, 36/36 and 53/53.
+- Rollback: `git revert -m 1 8d532bd` (see `docs/ROLLBACK.md`). No stored data changes in either direction.
+
 ### Not verified
 Not tested on a real iPhone, with the screen locked, with lock-screen or Bluetooth controls, or with a screen reader. iPhone layout and touch targets were checked in Playwright's iPhone 13 emulation (and WebKit in CI), which is not the same as Safari on a device.
 
