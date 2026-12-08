@@ -78,8 +78,11 @@ async function answerCurrent(page, { right = true } = {}) {
 
   // 2. Platform flows
   const { ctx, page, errors } = await newPage(browser);
-  await page.goto(BASE); await page.waitForTimeout(500);
-  check("root loads active course dashboard", (await h1(page)) === "Data Applications");
+  // Wait for the first render instead of a fixed delay: a cold start in WebKit on a CI runner can
+  // take longer than 500 ms (this check once failed there with the same code passing on rerun).
+  await page.goto(BASE); await page.waitForSelector("main h1", { timeout: 15000 }).catch(() => {});
+  const rootH1 = await h1(page);
+  check("root loads active course dashboard", rootH1 === "Data Applications", rootH1 === "Data Applications" ? "" : `h1 was "${rootH1}"`);
   check("dashboard shows a single next action", (await page.locator("section.hero .btn.primary").count()) === 1);
   check("unofficial-content banner present", (await page.getByText("Unofficial practice content.").count()) > 0);
 

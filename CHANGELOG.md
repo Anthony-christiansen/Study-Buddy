@@ -68,6 +68,18 @@ An independent review of 2.0.1/2.1.0 (findings SB-01 to SB-12) found that readin
 ### Rollback
 Revert the 2.2.0 merge commit to return to 2.1.0 (`ad7e794`). The new stored fields are ignored by 2.1.0, so no data migration is needed. Reverting also restores the 2.1.0 CSP with `'unsafe-eval'`.
 
+### Deployment record
+- Pull request: https://github.com/Anthony-christiansen/Study-Buddy/pull/6
+- Merge commit: `d1104fb96dc26a23a46124ba183be8de9c213b86`
+- Pages run: success, https://github.com/Anthony-christiansen/Study-Buddy/actions/runs/47958536193
+- Verification (2026-12-08):
+  - 16 key live files hash-match `main`, and the footer shows v2.2.0;
+  - E2E passes 83/83 against production (Chromium);
+  - WebR passes 12/12 against production, with the plot check and no console errors.
+- CI on the branch (run 47958232753): green in Chromium, Firefox and WebKit, 83/83 each.
+- CI on the merge commit (run 47958540755): one WebKit check failed, "root loads active course dashboard". The same tree had passed on the branch. The cause was the test's fixed 500 ms wait on a cold start, not the app. The test now waits for the page heading; the fix is recorded in the follow-up commit.
+- Drive: the three original documents are read-only for the connector (`canEdit: false`), so nothing in them was changed. The 2.1.0 and 2.2.0 entries are in a new addendum document in the same Study Buddy folder, ready to paste.
+
 ## [2.1.0] — 2026-12-07 — D465 aligned to the course's nine modules
 
 ### Why
