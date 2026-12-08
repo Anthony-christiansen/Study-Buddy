@@ -178,3 +178,50 @@ footer.site { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; color: va
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media print { .topbar, .nav, footer.site { display: none; } body { background: #fff; color: #000; } }
+
+/* ---------- Lecture Mode (v2.3.0) ---------- */
+.btn.big { min-height: 52px; padding: 12px 22px; font-size: 1.05rem; }
+.lec-speeds { display: flex; flex-wrap: wrap; gap: 6px; }
+.lec-continue h2 { font-size: 1.35rem; }
+.lec-player { display: grid; gap: 12px; }
+.lec-ctls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.lec-ctl { min-width: 52px; min-height: 52px; font-size: 1.05rem; }
+.lec-ctl.big { min-width: 132px; }
+.lec-bar { height: 10px; }
+.lec-chaps { margin: 0; }
+.lec-chap { background: none; border: 1px solid transparent; color: var(--text); text-align: left; padding: 8px 10px; border-radius: 8px; width: 100%; min-height: 44px; font: inherit; cursor: pointer; }
+.lec-chap:hover { border-color: var(--line-strong); }
+.lec-chap[aria-current="true"] { border-color: var(--teal); background: rgba(79, 209, 181, .08); }
+.lec-mark { display: inline-block; min-width: 1.2em; color: var(--muted); }
+.lec-mark.done { color: var(--teal); }
+.lec-mark.part { color: var(--gold); }
+.lec-list li.lec-row { display: flex; gap: 10px; align-items: center; }
+.lec-row-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lec-row .lec-mark { font-size: 1.15rem; }
+.lec-filters { gap: 8px; flex-wrap: wrap; }
+.lec-filters input[type="search"] { flex: 1 1 240px; min-width: 0; }
+.lec-filters input, .lec-filters select, .lec-pl select, #lecSettings select { min-height: 40px; background: var(--raised); color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 10px; font: inherit; max-width: 100%; }
+.lec-checks { display: grid; gap: 4px; max-height: 220px; overflow: auto; padding: 6px 0; }
+.lec-check { font-size: .9rem; }
+.lec-pl { display: flex; flex-direction: column; gap: 8px; }
+.lec-pl > .btn { margin-top: auto; align-self: flex-start; }
+.lec-transcript { font-size: 1.05rem; line-height: 1.7; max-width: 72ch; }
+.lec-transcript section { margin-bottom: 1.4em; }
+.lec-transcript p, .lec-transcript li, .lec-transcript h3, .lec-prompt { border-left: 3px solid transparent; padding-left: 10px; transition: background .2s; border-radius: 4px; }
+.lec-transcript .speaking { border-left-color: var(--gold); background: rgba(240, 195, 90, .1); }
+.lec-prompt { margin: 0 0 .8em; }
+.lec-prompt p { margin-bottom: .3em; }
+.lec-code { background: var(--raised); border: 1px solid var(--line); padding: 10px 12px; border-radius: 8px; overflow-x: auto; white-space: pre; font-size: .85rem; }
+#lecSettings fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: grid; gap: 6px; }
+#lecSettings summary { cursor: pointer; }
+.miniplayer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(21, 28, 37, .98); border-top: 1px solid var(--line-strong); padding-bottom: env(safe-area-inset-bottom); }
+.miniplayer[hidden] { display: none; }
+.mp-bar { height: 3px; background: var(--raised); }
+.mp-bar > span { display: block; height: 100%; background: var(--gold); }
+.mp-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+.mp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mp-title { font-weight: 700; color: var(--text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-btn, .mp-play { min-width: 48px; white-space: nowrap; min-height: 48px; padding: 8px; }
+body.has-mini { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+@media (max-width: 520px) { .mp-btn[aria-label="Next chapter"] { display: none; } .lec-ctl { min-width: 48px; padding: 8px 10px; } .lec-ctl.big { min-width: 110px; } }

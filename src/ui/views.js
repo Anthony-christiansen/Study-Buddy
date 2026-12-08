@@ -8,6 +8,7 @@ import { dayNumber } from "../engine/dates.js";
 import { levelFor } from "../engine/xp.js";
 import { studyPlan, dailySummary, misconceptionJournal } from "../engine/plan.js";
 import { allConceptStates } from "../engine/model.js";
+import { listenCard, conceptListenLine } from "./lectures.js";
 
 const BASE_LEVELS = [["unknown", "Not assessed"], ["weak", "Weak (well below)"], ["approaching", "Approaching"], ["competent", "Competent"], ["strong", "Strong (exceeds)"]];
 const levelLabel = v => (BASE_LEVELS.find(x => x[0] === v) || BASE_LEVELS[0])[1];
@@ -151,6 +152,7 @@ export async function dashboard(app, id) {
   const cname = cid => (course.concepts.find(c => c.id === cid) || {}).title || cid;
   const statCard = (k, v, s, frac, cls) => h("div", { class: "card stat" }, h("div", { class: "k" }, k), h("div", { class: "v" }, v), frac != null ? meter(frac, cls) : null, h("div", { class: "s" }, s));
   const readyOk = d.ready.checks.filter(c => c.ok).length;
+  const lis = await listenCard(app, id);
 
   return h("div", { class: "stack" },
     h("div", { class: "spread" }, h("div", {}, h("div", { class: "eyebrow" }, `${entry.institution} ${entry.code} · active course`), h("h1", {}, course.title)),
@@ -178,6 +180,7 @@ export async function dashboard(app, id) {
           h("ol", { class: "list" }, ...d.ranked.filter(x => x.state.status !== STATUS.MASTERED).slice(0, 5).map(x => h("li", {},
             h("div", { class: "spread" }, h("a", { href: `${base}/concept/${x.concept.id}` }, x.concept.title), statusChip(x.state.status, STATUS_LABEL[x.state.status])),
             h("div", { class: "small muted" }, reasonFor(x, d.data.baseline?.levels)))))),
+        lis,
         h("section", { class: "card", "aria-labelledby": "plan-h" }, h("div", { class: "spread" }, h("h2", { id: "plan-h" }, "Plan"), h("a", { href: `${base}/plan` }, d.data.plan?.examDate ? "Edit plan" : "Set an exam date")),
           plan.daysLeft != null && plan.daysLeft >= 0 ? h("p", {}, `${plan.daysLeft} day(s) to your exam · earliest day every readiness check could be met: ${plan.earliestReady}.`) : h("p", {}, `Earliest day every readiness check could be met: ${plan.earliestReady} (at your current daily pace).`),
           plan.warnings.length ? h("p", { class: "small" }, plan.warnings[0]) : null,
@@ -339,6 +342,7 @@ export async function concept(app, id, cid) {
     [s.transferPassed, "A correct transfer (applied) item"]
   ];
   const labs = mod.labs.filter(l => l.concept === cid);
+  const listenLine = await conceptListenLine(app, id, cid);
   return h("div", { class: "stack" },
     h("div", { class: "spread" }, h("div", {}, h("div", { class: "eyebrow" }, `${comp.id} · ${comp.title}`), h("h1", {}, c.title)), statusChip(s.status, STATUS_LABEL[s.status])),
     h("div", { class: "grid cols-2" },
@@ -349,7 +353,7 @@ export async function concept(app, id, cid) {
       h("div", { class: "stack" },
         h("section", { class: "card hero" }, h("h2", {}, "Practice"), h("p", { class: "small muted" }, "Reading this card does not count toward mastery. Retrieval does."),
           h("div", { class: "actions" }, h("a", { class: "btn primary", href: `#/c/${id}/session/focus/${cid}` }, "Practice this concept · 5 items"),
-            ...labs.map(l => h("a", { class: "btn", href: `#/c/${id}/lab/${l.id}` }, `R Lab: ${l.title}`)))),
+            ...labs.map(l => h("a", { class: "btn", href: `#/c/${id}/lab/${l.id}` }, `R Lab: ${l.title}`))), listenLine),
         h("section", { class: "card" }, h("h2", {}, "Mastery evidence"),
           h("ul", { class: "checklist" }, ...criteria.map(([ok, t]) => h("li", {}, h("span", { class: ok ? "ok" : "no", "aria-label": ok ? "met" : "not met" }), t))),
           h("p", { class: "small muted", style: { marginTop: "10px" } }, s.dueDay ? `Next scheduled review: ${s.dueDay}${s.isDue ? " (due now)" : ""}` : "No reviews scheduled yet."),
@@ -539,6 +543,7 @@ export async function method(app) {
       h("p", { class: "small muted" }, "Each boss battle records the rules version and course content version it was taken under, so old results stay interpretable.")),
     h("section", { class: "card" }, h("h2", {}, `Rule versions (current: v${RULES_VERSION})`), h("ul", {}, ...RULES_HISTORY.map(r => li(h("strong", {}, `v${r.version}`), ` (since ${r.since}): ${r.summary}`)))),
     h("section", { class: "card" }, h("h2", {}, "XP and levels"), h("p", {}, `XP: ${c.xp.newVariantCorrect} for a new variant answered correctly, ${c.xp.dueReviewCorrect} for a due review recalled, ${c.xp.transferCorrect} for a transfer challenge, ${c.xp.misconceptionRecovery} for correcting a missed problem type, ${c.xp.questComplete} per daily quest, ${c.xp.bossComplete}+${c.xp.bossAtTarget} per boss battle. At most one award per problem family per session, capped at ${c.xp.maxPerSession} per session. XP never changes mastery.`)),
+    h("section", { class: "card" }, h("h2", {}, "Lectures (listening)"), h("p", {}, `Lectures are for exposure and understanding. Finishing one earns ${c.lecture.firstCompleteXp} XP the first time; a re-listen earns ${c.lecture.repeatXp} XP only after ${c.lecture.repeatMinGapDays} days, at most ${c.lecture.maxRepeatAwards} times, and lecture XP is capped at ${c.lecture.dailyXpCap} a day. A chapter counts as heard only if ${pct(c.lecture.minHeardShare)} of it was actually played. Listening never changes mastery, review scheduling or readiness: only answering questions does. Speeds: 1× is 150 words per minute, 1.25× is 187.5 and 1.5× is 225; recorded audio is measured to match, and the device voice shows its measured pace separately.`)),
     h("section", { class: "card" }, h("h2", {}, "Content integrity"), h("ul", {}, li("All questions are original practice items, not official WGU assessment items."), li("Answer order is shuffled per session; tests check that answer length doesn't give the key away."), li("R and SQL answers are verified by running them in real R and SQLite."), li("Generated variants create new numbers each time, so answers can't be memorized."))),
     h("section", { class: "card" }, h("h2", {}, "Research basis"), h("ul", { class: "small" },
       li("Dunlosky, J., et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest, 14(1), 4–58. ", h("a", { href: "https://doi.org/10.1177/1529100612453266", rel: "noopener noreferrer" }, "doi:10.1177/1529100612453266")),
