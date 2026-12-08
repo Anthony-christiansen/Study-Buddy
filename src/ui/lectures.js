@@ -1,7 +1,7 @@
 // Lecture Mode pages: the lecture hub (playlists, progress, search), a lecture page (controls,
 // chapters, transcript with the spoken paragraph highlighted) and the persistent mini-player.
 // Views only render and subscribe; playback lives in src/lecture/player.js.
-import { h, $, meter, toast, announce, pct } from "./dom.js";
+import { h, $, meter, toast, announce, pct, fmtDate } from "./dom.js";
 import { SPEEDS, speedFor, secondsFor, fmtDuration, fmtClock, listenChapters, retrievalPrompts } from "../lecture/text.js";
 import { progress, courseStats, exposure, playlist, playlistSeconds, PLAYLISTS, remainingSeconds } from "../lecture/model.js";
 import { misconceptionJournal } from "../engine/plan.js";
@@ -114,6 +114,18 @@ export async function lectureHub(app, id) {
       h("button", { class: "btn primary", type: "button", onclick: () => startQueue(app, id, cat, idsFor(), 0, { mode: pl.mode, key: pl.mode === "module" ? moduleSel.value : "" }, null) }, `▶ Play ${pl.label.toLowerCase()}`));
   };
 
+  // ---- listening history: one row per lecture per day, newest first ----
+  const hist = new Map();
+  for (const e of data.listening.events) {
+    if (!cat.byId.has(e.lecId)) continue;
+    const k = `${e.day}|${e.lecId}`;
+    const r = hist.get(k) || { day: e.day, lecId: e.lecId, ts: 0, chapters: new Set(), complete: false };
+    if (e.kind === "chapter") r.chapters.add(e.ch); else r.complete = true;
+    r.ts = Math.max(r.ts, e.ts);
+    hist.set(k, r);
+  }
+  const histRows = [...hist.values()].sort((a, b) => b.ts - a.ts).slice(0, 10);
+
   // ---- recommendations ----
   const recs = playlist(cat, "personal", { ...ctx, limit: 3 }).map(lid => cat.byId.get(lid));
 
@@ -163,6 +175,11 @@ export async function lectureHub(app, id) {
       h("ol", { class: "list" }, ...stats.modules.map(m => h("li", {},
         h("div", { class: "spread" }, h("span", {}, `${m.id} · ${m.title}`), h("span", { class: "small muted" }, `${m.done}/${m.total} done · ${fmtDuration(m.remaining)} left`)),
         meter(m.total ? m.done / m.total : 0))))),
+    h("section", { class: "card", "aria-labelledby": "hist-h", id: "lecHistory" }, h("h2", { id: "hist-h" }, "Listening history"),
+      histRows.length ? h("ol", { class: "list" }, ...histRows.map(r => h("li", { class: "spread" },
+        h("a", { href: `${base}/lecture/${r.lecId}` }, cat.byId.get(r.lecId).title),
+        h("span", { class: "small muted" }, `${fmtDate(r.ts)} · ${r.chapters.size} chapter(s) heard${r.complete ? " · completed" : ""}`))))
+        : h("p", { class: "small muted" }, "Nothing yet. Chapters you listen to (at least 60% of each) appear here.")),
     h("section", { class: "card", "aria-labelledby": "all-h" }, h("h2", { id: "all-h" }, "All lectures"),
       h("div", { class: "row lec-filters" }, q, fStatus, fMod, fKind), count, list),
     listenSettings(app, cat));

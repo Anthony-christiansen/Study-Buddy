@@ -125,6 +125,7 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
   // hub reflects completion; concept page shows exposure line
   await page.goto(BASE + "#/c/d465/lectures"); await page.reload(); await page.waitForSelector("#lecList");
   check("hub: completed lecture marked ✓", (await page.textContent(`#lecList li:has(a[href$="${LEC}"]) .lec-mark`)).includes("✓"));
+  check("hub: listening history lists the completed lecture", (await page.textContent("#lecHistory")).includes("Exam review: visualizations") && (await page.textContent("#lecHistory")).includes("completed"));
   await page.goto(BASE + "#/c/d465/concept/r-ggplot"); await page.waitForSelector("main h1");
   check("concept: lecture exposure line shown", (await page.textContent("main")).includes("Listen: Visualizing with ggplot2"));
 
