@@ -97,7 +97,7 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
   // persistence across reload (close/reopen)
   await page.evaluate(() => window.__studyBuddy.player.pause());
   const before = (await data(page)).listening.pos;
-  await page.goto(BASE + "#/c/d465/lectures"); await page.reload(); await page.waitForSelector(".lec-continue");
+  await page.goto(BASE + "#/c/d465/lectures"); await page.waitForSelector("#lecList"); await page.reload(); await page.waitForSelector(".lec-continue");
   check("reload: Continue Listening card shows the saved lecture", (await page.textContent(".lec-continue")).includes("Exam review: visualizations"));
   await page.click('.lec-continue button');
   await waitFor(page, () => window.__studyBuddy.player.state.playing, null, 8000);
@@ -123,7 +123,7 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
   check("xp: same-day replay earns nothing more", xp2 === 10, String(xp2));
 
   // hub reflects completion; concept page shows exposure line
-  await page.goto(BASE + "#/c/d465/lectures"); await page.reload(); await page.waitForSelector("#lecList");
+  await page.goto(BASE + "#/c/d465/lectures"); await page.waitForSelector("#lecList"); await page.reload(); await page.waitForSelector("#lecList");
   check("hub: completed lecture marked ✓", (await page.textContent(`#lecList li:has(a[href$="${LEC}"]) .lec-mark`)).includes("✓"));
   check("hub: listening history lists the completed lecture", (await page.textContent("#lecHistory")).includes("Exam review: visualizations") && (await page.textContent("#lecHistory")).includes("completed"));
   await page.goto(BASE + "#/c/d465/concept/r-ggplot"); await page.waitForSelector("main h1");
@@ -153,8 +153,10 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
     await mp.goto(BASE + r); await mp.waitForSelector("main h1"); await mp.waitForTimeout(300);
     const ov = await mp.evaluate(() => {
       const vw = document.documentElement.clientWidth;
-      const out = [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > vw + 1)
-        .filter(e => ![...e.children].some(k => k.getBoundingClientRect().right > vw + 1)).slice(0, 6).map(e => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).join(".") : ""}:${Math.round(e.getBoundingClientRect().right)}`);
+      const over = e => e.getBoundingClientRect().right > vw + 1;
+      const inScroller = e => { for (let a = e.parentElement; a; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll" || o === "hidden") return true; } return false; };
+      // Top-most offenders: overflowing elements whose parent does not overflow, outside scroll containers.
+      const out = [...document.querySelectorAll("body *")].filter(e => over(e) && !inScroller(e) && !(e.parentElement && over(e.parentElement))).slice(0, 6).map(e => `${e.parentElement?.tagName.toLowerCase()}${e.parentElement?.className ? "." + String(e.parentElement.className).trim().split(/\s+/).join(".") : ""} > ${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).join(".") : ""}:${Math.round(e.getBoundingClientRect().right)}`);
       return { w: document.documentElement.scrollWidth, out };
     });
     check(`mobile 390px: no horizontal overflow on ${r}`, ov.w <= 392, `${ov.w}px${ov.out.length ? " " + ov.out.join(", ") : ""}`);
