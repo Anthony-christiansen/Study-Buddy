@@ -18,6 +18,7 @@ export function emptyPlatform() {
 }
 
 const isStr = v => typeof v === "string";
+const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const isNum = v => typeof v === "number" && Number.isFinite(v);
 
 export function validAttempt(a) {
@@ -61,6 +62,10 @@ export function createStore(ls) {
     const out = { ...base, ...d, baseline: { ...base.baseline, ...(d.baseline || {}) } };
     out.attempts = Array.isArray(d.attempts) ? d.attempts.filter(validAttempt) : [];
     out.sessions = Array.isArray(d.sessions) ? d.sessions.filter(validSession) : [];
+    // v2.2.0 fields: exam plan and manually resolved journal entries (validated, never trusted).
+    const pl = isObj(d.plan) ? d.plan : {};
+    out.plan = { examDate: typeof pl.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pl.examDate) ? pl.examDate : null, accelerated: pl.accelerated === true };
+    out.journalResolved = Array.isArray(d.journalResolved) ? d.journalResolved.filter(isStr).slice(0, 5000) : [];
     out.courseId = id; // isolation: data under a course key always belongs to that course
     return out;
   }

@@ -19,6 +19,8 @@ const ROUTES = [
   [/^\/c\/([a-z0-9-]+)\/boss$/, (m) => bossView(app, m[1])],
   [/^\/c\/([a-z0-9-]+)\/lab(?:\/([a-z0-9.-]+))?$/, (m) => labView(app, m[1], m[2])],
   [/^\/c\/([a-z0-9-]+)\/history$/, (m) => views.history(app, m[1])],
+  [/^\/c\/([a-z0-9-]+)\/plan$/, (m) => views.planPage(app, m[1])],
+  [/^\/c\/([a-z0-9-]+)\/journal$/, (m) => views.journal(app, m[1])],
   [/^\/library$/, () => views.library(app)],
   [/^\/profile$/, () => views.profile(app)],
   [/^\/settings$/, () => views.settings(app)],
@@ -29,8 +31,8 @@ const ROUTES = [
 function navLinks(cid) {
   const base = `#/c/${cid}`;
   return [
-    ["Dashboard", `${base}`], ["Skill tree", `${base}/tree`], ["Daily quest", `${base}/session/quest`], ["Boss battle", `${base}/boss`],
-    ["R Lab", `${base}/lab`], ["History", `${base}/history`], ["Library", "#/library"], ["Profile", "#/profile"], ["Settings", "#/settings"], ["Method", "#/method"]
+    ["Dashboard", `${base}`], ["Plan", `${base}/plan`], ["Skill tree", `${base}/tree`], ["Daily quest", `${base}/session/quest`], ["Boss battle", `${base}/boss`],
+    ["Journal", `${base}/journal`], ["R Lab", `${base}/lab`], ["History", `${base}/history`], ["Library", "#/library"], ["Profile", "#/profile"], ["Settings", "#/settings"], ["Method", "#/method"]
   ];
 }
 

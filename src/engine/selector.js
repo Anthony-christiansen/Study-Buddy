@@ -36,8 +36,23 @@ export function pickItem(pool, conceptId, ctx, rand, opts = {}) {
     if (r.length) cands = r;
   }
   if (!cands.length) return null;
-  const score = it => (seenVariants.has(it.variantKey) ? 2 : 0) + (recentCorrect.has(it.variantKey) ? 3 : 0) + rand() * 0.9;
+  // Adaptive difficulty: prefer items near the learner's current level for this concept
+  // (a soft preference; freshness still dominates).
+  const target = opts.targetDifficulty;
+  const diff = it => (target == null ? 0 : 0.6 * Math.abs((it.difficulty || 2) - target));
+  const score = it => (seenVariants.has(it.variantKey) ? 2 : 0) + (recentCorrect.has(it.variantKey) ? 3 : 0) + diff(it) + rand() * 0.9;
   return cands.slice().sort((a, b) => score(a) - score(b))[0];
+}
+
+// Difficulty (1–3) to aim for, from the concept's evidence: consolidate when weak, stretch when solid.
+export function targetDifficulty(state) {
+  if (!state) return 2;
+  switch (state.status) {
+    case STATUS.WEAK: return 1;
+    case STATUS.UNTESTED: return 2;
+    case STATUS.MASTERED: case STATUS.REVIEW_DUE: return 3;
+    default: return state.accuracy != null && state.accuracy >= 0.8 ? 3 : 2;
+  }
 }
 
 // Build a daily quest / mission. `pool` must already contain concrete variants
@@ -50,12 +65,13 @@ export function buildSession({ concepts, states, baseline, pool, attempts, confi
   const recentCorrect = new Set(ann.filter(a => a.correct && todayN - dayNumber(a.day) < 3).map(a => a.variantKey));
   const ctx = { usedFamilies: new Set(), seenVariants, recentCorrect };
   const picked = [];
+  const td = cid => ({ targetDifficulty: targetDifficulty(states?.[cid]) });
   const add = (it, slot) => { if (it && !picked.some(p => p.item.variantKey === it.variantKey)) { picked.push({ item: it, slot }); ctx.usedFamilies.add(it.family); return true; } return false; };
 
   if (focusConcept) {
     for (let i = 0; i < count; i++) {
       const role = i === count - 1 ? "transfer" : null;
-      if (!add(pickItem(pool, focusConcept, ctx, rand, { role }), "focus")) break;
+      if (!add(pickItem(pool, focusConcept, ctx, rand, { role, ...td(focusConcept) }), "focus")) break;
     }
     return picked;
   }
@@ -69,7 +85,7 @@ export function buildSession({ concepts, states, baseline, pool, attempts, confi
 
   // 1) due retrieval (oldest due first)
   const due = concepts.filter(c => states[c.id].isDue).sort((a, b) => dayNumber(states[a.id].dueDay) - dayNumber(states[b.id].dueDay));
-  for (const c of due) { if (picked.length >= nDue) break; add(pickItem(pool, c.id, ctx, rand), "due"); }
+  for (const c of due) { if (picked.length >= nDue) break; add(pickItem(pool, c.id, ctx, rand, td(c.id)), "due"); }
 
   // 2) weak / untested focus, round-robin over the top-priority concepts (prevents starvation)
   const focus = ranked.filter(r => r.state.status !== STATUS.MASTERED).map(r => r.concept);
@@ -78,7 +94,7 @@ export function buildSession({ concepts, states, baseline, pool, attempts, confi
   let guard = 0;
   while (picked.length < target && focus.length && guard++ < 200) {
     const c = focus[guard % Math.min(focus.length, 4)];
-    add(pickItem(pool, c.id, ctx, rand), "weak");
+    add(pickItem(pool, c.id, ctx, rand, td(c.id)), "weak");
     if (guard > focus.length * 6) break;
   }
 
@@ -86,12 +102,12 @@ export function buildSession({ concepts, states, baseline, pool, attempts, confi
   const mixed = shuffle(concepts.filter(c => states[c.id].status !== STATUS.UNTESTED), rand);
   for (const c of mixed.length ? mixed : shuffle(concepts, rand)) {
     if (picked.length >= count) break;
-    add(pickItem(pool, c.id, ctx, rand, { role: "transfer" }), "transfer");
+    add(pickItem(pool, c.id, ctx, rand, { role: "transfer", ...td(c.id) }), "transfer");
   }
   // 4) backfill with anything useful, cycling through concepts until full or nothing new fits
   for (let progress = true; picked.length < count && progress;) {
     progress = false;
-    for (const r of ranked) { if (picked.length >= count) break; if (add(pickItem(pool, r.concept.id, ctx, rand), "mixed")) progress = true; }
+    for (const r of ranked) { if (picked.length >= count) break; if (add(pickItem(pool, r.concept.id, ctx, rand, td(r.concept.id)), "mixed")) progress = true; }
   }
 
   return interleave(picked, rand);

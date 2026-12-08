@@ -3,12 +3,15 @@ import { h, announce, toast, uid, pct, statusChip } from "./dom.js";
 import { renderItem, correctAnswerText } from "./item.js";
 import { practicePool } from "../core/content.js";
 import { buildSession, pickItem } from "../engine/selector.js";
-import { allConceptStates, STATUS_LABEL } from "../engine/model.js";
+import { studyPlan } from "../engine/plan.js";
+import { allConceptStates, STATUS, STATUS_LABEL } from "../engine/model.js";
 import { checkAnswer } from "../engine/scoring.js";
 import { deriveXp } from "../engine/xp.js";
 import { rng } from "../engine/rng.js";
 
-const KIND_LABEL = { quest: "Daily quest", quick: "Quick mission", focus: "Focused practice", testout: "Test-out check" };
+const KIND_LABEL = { quest: "Daily quest", quick: "Quick mission", focus: "Focused practice", testout: "Test-out check", diagnostic: "Diagnostic" };
+// Checks measure what you already know: no hints, so every answer is independent evidence.
+const NO_HINTS = new Set(["testout", "diagnostic"]);
 
 export async function runSession(app, id, kind, conceptId) {
   const entry = app.course(id);
@@ -49,8 +52,24 @@ function planSession(app, mod, data, kind, conceptId) {
       for (let i = 0; i < 2; i++) { const it = pickItem(pool.filter(p => !p.generator), c.id, ctx, rand); if (it) { picked.push({ item: it, slot: "testout" }); ctx.usedFamilies.add(it.family); } }
     }
     picked = picked.slice(0, 24);
+  } else if (kind === "diagnostic") {
+    // One fresh authored item per concept that has no evidence yet, weakest baseline areas first.
+    // Concepts in competencies marked Strong are left to the test-out check.
+    const rand = rng(sid);
+    const ctx = { usedFamilies: new Set(), seenVariants: new Set(data.attempts.map(a => a.variantKey)), recentCorrect: new Set() };
+    const order = { weak: 0, unknown: 1, approaching: 2, competent: 3, strong: 4 };
+    const targets = course.concepts.filter(c => states[c.id].status === STATUS.UNTESTED && baseline[c.competency] !== "strong")
+      .sort((a, b) => (order[baseline[a.competency] || "unknown"] - order[baseline[b.competency] || "unknown"]) || a.order - b.order);
+    for (const c of targets) { const it = pickItem(pool.filter(p => !p.generator), c.id, ctx, rand, { targetDifficulty: 2 }); if (it) { picked.push({ item: it, slot: "diagnostic" }); ctx.usedFamilies.add(it.family); } }
+    if (!targets.length) empty = "Every concept outside your Strong areas already has evidence, so there is nothing left to diagnose. Use the daily quest.";
   } else {
-    const count = kind === "quest" ? Math.max(5, Math.round(cfg.quest.minutes * cfg.quest.itemsPerMinute)) : 5;
+    const plan = data.plan || {};
+    let count = kind === "quest" ? Math.max(5, Math.round(cfg.quest.minutes * cfg.quest.itemsPerMinute)) : 5;
+    // Accelerated mode raises the daily quest to the plan's item floor (capped). It never changes the gate.
+    if (kind === "quest" && plan.accelerated) {
+      const sp = studyPlan({ concepts: course.concepts, states, config: cfg, today, examDate: plan.examDate || null });
+      if (sp.itemsPerDay) count = Math.min(40, Math.max(count, sp.itemsPerDay));
+    }
     picked = buildSession({ concepts: course.concepts, states, baseline, pool, attempts: data.attempts, config: cfg, seed: sid, count, today, focusConcept: kind === "focus" ? conceptId : null });
   }
   return { id: sid, kind, concept: conceptId || null, items: picked.map(p => p.item.variantKey), slots: picked.map(p => p.slot), index: 0, startedAt: app.now(), empty };
@@ -68,7 +87,7 @@ function runner(app, id, mod) {
 
   const header = h("div", { class: "q-head" });
   const area = h("div", { class: "card" });
-  const footer = h("p", { class: "small muted" }, "Keys: 1–9 choose · Enter submit / next · H hint");
+  const footer = h("p", { class: "small muted" }, `Keys: 1–9 choose · Enter submit / next${NO_HINTS.has(plan.kind) ? "" : " · H hint"}`);
   wrap.append(h("h1", {}, KIND_LABEL[plan.kind] || "Session"), header, area, footer);
 
   const onKey = e => {
@@ -90,7 +109,7 @@ function runner(app, id, mod) {
 
   const hintBox = h("div");
   function showHint() {
-    if (!currentItem || hintUsed || stage !== "answer") return;
+    if (!currentItem || hintUsed || stage !== "answer" || NO_HINTS.has(plan.kind)) return;
     hintUsed = true;
     const concept = course.concepts.find(c => c.id === currentItem.concept);
     hintBox.replaceChildren(h("div", { class: "banner info", role: "note" }, h("strong", {}, "Hint (this attempt will count as assisted): "), currentItem.hint || (concept ? concept.keyPoints[0] : "Re-read the stem carefully.")));
@@ -108,7 +127,7 @@ function runner(app, id, mod) {
     const conf = h("fieldset", { class: "conf" }, h("legend", {}, "Confidence (optional):"),
       ...[[1, "Guess"], [2, "Unsure"], [3, "Sure"]].map(([v, t]) => h("label", {}, h("input", { type: "radio", name: "conf", value: String(v), onchange: () => { confidence = v; } }), h("span", {}, t))));
     hintBox.replaceChildren();
-    area.replaceChildren(current.el, conf, hintBox, h("div", { class: "actions" }, submitBtn, h("button", { class: "btn ghost", type: "button", onclick: showHint }, "Hint"), h("button", { class: "btn ghost", type: "button", onclick: () => { if (confirm("Skip this item? It will be recorded as not answered correctly.")) submit(true); } }, "Skip")));
+    area.replaceChildren(current.el, conf, hintBox, h("div", { class: "actions" }, submitBtn, NO_HINTS.has(plan.kind) ? null : h("button", { class: "btn ghost", type: "button", onclick: showHint }, "Hint"), h("button", { class: "btn ghost", type: "button", onclick: () => { if (confirm("Skip this item? It will be recorded as not answered correctly.")) submit(true); } }, "Skip")));
     current.focus();
   }
 

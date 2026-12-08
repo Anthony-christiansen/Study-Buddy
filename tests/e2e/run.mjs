@@ -86,6 +86,15 @@ async function answerCurrent(page, { right = true } = {}) {
   check("baseline saves locally", bl.M1 === "strong" && bl.R3 === "weak");
   check("baseline: weak competency (R3) tops the priority queue", await page.evaluate(async () => { const a = window.__studyBuddy; const m = await a.module("d465"); return a.derive("d465", m).ranked[0].concept.competency === "R3"; }));
 
+  // diagnostic: the next action once a baseline exists and nothing has been answered
+  await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("after baseline, the next action is the diagnostic", (await page.locator("section.hero h2").innerText()) === "Run the diagnostic");
+  await page.click("section.hero .btn.primary"); await page.waitForTimeout(500);
+  const diag = await page.evaluate(async () => { const a = window.__studyBuddy; const m = await a.module("d465"); const s = a.data("d465").activeSession; const its = s.items.map(k => a.findItem(m, k)); const comp = c => m.course.concepts.find(x => x.id === c).competency; return { kind: s.kind, n: its.length, concepts: new Set(its.map(i => i.concept)).size, m1: its.filter(i => comp(i.concept) === "M1").length, gen: its.filter(i => i.generator).length, total: m.course.concepts.length, m1Total: m.course.concepts.filter(c => c.competency === "M1").length }; });
+  check("diagnostic: one fresh authored item per non-Strong concept", diag.kind === "diagnostic" && diag.n === diag.concepts && diag.n === diag.total - diag.m1Total && diag.m1 === 0 && diag.gen === 0, JSON.stringify(diag));
+  check("diagnostic: no hint button", (await h1(page)) === "Diagnostic" && (await page.locator("button:has-text('Hint')").count()) === 0);
+  await page.evaluate(() => { const a = window.__studyBuddy; const d = a.data("d465"); d.sessions = d.sessions.filter(s => s.id !== d.activeSession.id); d.activeSession = null; a.save("d465", d); });
+
   // quest: answer a few right and wrong, use hint, confidence, reload-resume
   await page.goto(BASE + "#/c/d465/session/quest"); await page.waitForTimeout(500);
   check("quest starts", (await h1(page)) === "Daily quest");
@@ -148,6 +157,23 @@ async function answerCurrent(page, { right = true } = {}) {
   });
   check("anti-memorization: 40 repeats of one item do not yield mastery", farm.status !== "mastered" && farm.distinct <= 2, JSON.stringify(farm));
 
+  // journal, plan, accelerated mode, backup reminder
+  await page.goto(BASE + "#/c/d465/journal"); await page.waitForTimeout(300);
+  const openN = Number(((await page.locator("h2:has-text('Open (')").innerText()).match(/\d+/) || [0])[0]);
+  check("journal lists the missed first attempts", openN >= 1 && (await page.locator("a:has-text('Practise this concept')").count()) === openN, `open ${openN}`);
+  await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("backup reminder appears once there is real progress", (await page.getByText("Back up your progress.").count()) === 1);
+  check("dashboard shows today's summary", (await page.locator("#today-h + p").innerText()).includes("question(s)"));
+  await page.goto(BASE + "#/c/d465/plan"); await page.waitForTimeout(300);
+  const soon = await page.evaluate(() => { const d = new Date(Date.now() + 2 * 86400000); return d.toISOString().slice(0, 10); });
+  await page.fill("#examDate", soon); await page.locator("#examDate").dispatchEvent("change"); await page.waitForTimeout(300);
+  check("plan: a too-close exam date is flagged honestly", (await page.getByText("cannot shorten the required delayed reviews").count()) >= 1);
+  await page.check("#accel"); await page.waitForTimeout(300);
+  await page.goto(BASE + "#/c/d465/session/quest"); await page.waitForTimeout(500);
+  const accelN = await page.evaluate(() => window.__studyBuddy.data("d465").activeSession.items.length);
+  check("accelerated mode lengthens the daily quest (capped at 40)", accelN > 15 && accelN <= 40, `items ${accelN}`);
+  await page.evaluate(() => { const a = window.__studyBuddy; const d = a.data("d465"); d.sessions = d.sessions.filter(s => s.id !== d.activeSession.id); d.activeSession = null; d.plan = { examDate: null, accelerated: false }; a.save("d465", d); });
+
   // boss battle
   await page.goto(BASE + "#/c/d465/boss"); await page.waitForTimeout(300);
   await page.click("button:has-text('Begin boss battle')"); await page.waitForTimeout(400);
@@ -189,6 +215,8 @@ async function answerCurrent(page, { right = true } = {}) {
   await page.click("button:has-text('Got it')"); await page.goto(BASE + "#/settings"); await page.waitForTimeout(300);
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click("button:has-text('Export all data')")]);
   const exportPath = await dl.path();
+  await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("backup reminder clears after an export", (await page.getByText("Back up your progress.").count()) === 0);
   const exported = JSON.parse(readFileSync(exportPath, "utf8"));
   check("export contains course data", !!exported.keys["studybuddy.course.d465.v2"] && exported.app === "study-buddy");
   const fresh = await newPage(browser);
@@ -201,6 +229,11 @@ async function answerCurrent(page, { right = true } = {}) {
   check("re-import is idempotent", (await fresh.page.evaluate(() => window.__studyBuddy.data("d465").attempts.length)) === orig);
   check("import made an automatic backup", (await fresh.page.evaluate(() => window.__studyBuddy.store.listBackups().length)) >= 1);
   await fresh.ctx.close();
+
+  // SB-04: a baseline saved under the old C1–C6 codes is flagged for re-mapping
+  await page.evaluate(() => { const a = window.__studyBuddy; const d = a.data("d465"); d.baseline.levels = { C1: "weak", C4: "strong" }; a.save("d465", d); });
+  await page.goto(BASE + "#/library"); await page.goto(BASE + "#/"); await page.waitForTimeout(300);
+  check("old-code baseline shows a re-mapping notice", (await page.getByText("Your baseline needs re-mapping.").count()) === 1);
 
   // corrupted storage recovery
   await page.evaluate(() => localStorage.setItem("studybuddy.course.d465.v2", "{broken"));
@@ -222,7 +255,7 @@ async function answerCurrent(page, { right = true } = {}) {
   check("planned course is labelled as having no content", (await page.getByText("No study content exists yet").count()) === 1);
 
   // accessibility smoke: every page has one h1, labelled inputs, images/controls named
-  for (const r of ["#/", "#/c/d465/tree", "#/c/d465/concept/r-ggplot", "#/c/d465/baseline", "#/library", "#/profile", "#/settings", "#/releases", "#/method", "#/c/d465/boss", "#/c/d465/lab", "#/c/d465/lab/d465.lab.rgg.01", "#/c/d465/session/quick"]) {
+  for (const r of ["#/", "#/c/d465/tree", "#/c/d465/concept/r-ggplot", "#/c/d465/baseline", "#/library", "#/profile", "#/settings", "#/releases", "#/method", "#/c/d465/boss", "#/c/d465/lab", "#/c/d465/lab/d465.lab.rgg.01", "#/c/d465/session/quick", "#/c/d465/plan", "#/c/d465/journal"]) {
     await page.goto(BASE + r); await page.waitForTimeout(250);
     const a = await page.evaluate(() => {
       const h1s = document.querySelectorAll("main h1").length;
