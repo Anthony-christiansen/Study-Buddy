@@ -1,17 +1,18 @@
 # Testing
 
-All suites run without paid services. The table shows results for release 2.2.0 (2026-12-08); earlier results are kept under "History".
+All suites run without paid services. The table shows results for release 2.3.0 (2026-12-08); earlier results are kept under "History".
 
-| Suite | Command | What it checks | Result (2.2.0) |
+| Suite | Command | What it checks | Result (2.3.0) |
 |---|---|---|---|
-| Unit | `npm test` (part 1) | Mastery gate and 14 edge cases (sparse evidence, assisted answers, repeated variants, same-session retries, lapses, out-of-order imports, interval cap, misconception clearing); spacing; selector, interleaving, quest mix and fill, adaptive difficulty, boss forms; XP anti-farming; readiness and boss-battle independence (reuse, family overlap, form size, same day); config validation (ranges, types, unknown keys, cross-field rules); study plan, daily summary, misconception journal; storage | 90/90 pass (`npm test` total) |
-| Content | `npm test` (part 2) | Schema and unique IDs; formats incl. free-recall and code-writing; every option has a rationale; key position spread; answer-length bias limits; practice/held-out disjointness; coverage of every concept; generators; **every SQL generator variant and authored SQL item agrees with SQLite** (135 checks); typed answers pass their own checker | included above |
+| Unit | `npm test` (part 1) | Mastery gate and 14 edge cases (sparse evidence, assisted answers, repeated variants, same-session retries, lapses, out-of-order imports, interval cap, misconception clearing); spacing; selector, interleaving, quest mix and fill, adaptive difficulty, boss forms; XP anti-farming; readiness and boss-battle independence (reuse, family overlap, form size, same day); config validation (ranges, types, unknown keys, cross-field rules); study plan, daily summary, misconception journal; storage; **Lecture Mode** (rates and durations, segments, spoken-text rules, course order, playlists, completion and the 60% heard rule, lecture XP caps, separation from mastery, listening storage sanitize/merge/import) | 113/113 pass (`npm test` total) |
+| Content | `npm test` (part 2) | Schema and unique IDs; formats incl. free-recall and code-writing; every option has a rationale; key position spread; answer-length bias limits; practice/held-out disjointness; coverage of every concept; generators; **every SQL generator variant and authored SQL item agrees with SQLite** (135 checks); typed answers pass their own checker; **lectures**: every concept and module covered, schema, spoken-text hygiene, no held-out stems, no official-content claims, and the audio manifest (text hashes current, measured rate within ±2 of 150 WPM, every file present) | included above |
 | R answers | `node tools/verify-r.mjs` | Runs R-answer items and 15 seeds of each R generator in R 4.3.3 | 30 items + 75 variants pass; 7 multiple-choice items without an executable expectation skipped |
 | Spreadsheets/arithmetic | `python3 tools/verify_generators.py` | Recomputes 40 seeds of each spreadsheet generator and every authored `sheetsCheck` item in independent Python | 133/133 |
 | SQL/Sheets (older items) | `python3 tools/verify_sql_sheets.py` | Executes older SQL items in SQLite; re-implements spreadsheet formulas in Python | 22/22 |
 | Labs (R) | `node tools/verify-labs.mjs` | Each lab's model solution passes its check and the starter fails, in native R | 6/6 (labs unchanged in 2.2.0) |
-| End-to-end | `npm run serve` then `BROWSER=chromium node tests/e2e/run.mjs [url]` | See below | Chromium 83/83 locally |
+| End-to-end | `npm run serve` then `BROWSER=chromium node tests/e2e/run.mjs [url]` | See below | Chromium 83/83 locally (2.3.0, with the new Lectures nav item) |
 | Cross-browser CI | `.github/workflows/ci.yml` (GitHub Actions, free for public repos) | Unit/content tests, spreadsheet verifier, and the E2E suite in Chromium, Firefox and WebKit on every push and pull request | Run 47958232753 on `f035074`: unit 90/90, spreadsheet verifier 133/133; E2E Chromium 153 83/83, Firefox 155 83/83, WebKit 26.6 83/83 |
+| Lecture Mode | `node tests/e2e/lectures.mjs [url]` | Hub, speed persistence, recorded-audio playback at 1×/1.25×/1.5× with measured WPM, transcript highlighting, pause and saved position, mini-player across navigation, Media Session metadata, skipping does not count as heard, reload and resume, completion, auto-advance, lecture XP and its same-day cap, mastery and readiness unchanged by listening, listening history, stale-audio fallback, device-voice engine, 390 px layout, console errors | Chromium 36/36 locally |
 | WebR in browser | `node tests/e2e/webr.mjs` | Each lab, solution and starter, run through the isolated `lab-runner.html` frame in Chromium, incl. package installs and a rendered ggplot | 12/12 + plot check, no console errors |
 
 ## End-to-end coverage (`tests/e2e/run.mjs`)
@@ -57,6 +58,8 @@ All suites run without paid services. The table shows results for release 2.2.0 
 - **Usability / mobile:** iPhone 13 viewport (and, since 2.2.0, a plain 390 px window), with no horizontal overflow on the dashboard or in sessions. On failure the check names the elements that overflow.
 
 ## Not covered by automation
+- **Lecture Mode on real devices:** iPhone Safari, background playback with the screen locked, lock-screen and Bluetooth/car controls, and interruptions (calls, other audio apps). Automated tests cover Media Session metadata only, not whether the OS shows or honours it.
+- Listening to the synthetic audio for pronunciation errors (no person listened end to end; speech recognition was not available).
 - Manual screen-reader pass (NVDA, VoiceOver).
 - Real Safari on iOS/macOS and real phones. CI runs Playwright's WebKit and Firefox builds, which are close to, but not the same as, shipping Safari and Firefox.
 - Automated colour-contrast checking (no axe or similar tool is installed; contrast was reviewed by eye).
@@ -64,5 +67,6 @@ All suites run without paid services. The table shows results for release 2.2.0 
 - Expert review of item content.
 
 ## History
+- 2.2.0 (2026-12-08): `npm test` 90/90; E2E 83/83 in Chromium, Firefox and WebKit (CI run 47958232753).
 - 2.1.0 (2026-12-07): `npm test` 54/54; R 18 items + 60 variants; SQL/Sheets 22/22; E2E 64/64 locally and against production; WebR 12/12. Chromium only.
 - 2.0.0/2.0.1 (2026-12-07): E2E 64/64 (2.0.1 added the slow-start test); WebR 12/12. Chromium only.
