@@ -1,13 +1,13 @@
 {
   "name": "study-buddy",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "description": "Multi-course, learning-science-based study platform (static site, no runtime dependencies).",
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/unit/*.test.js\" \"tests/content/*.test.js\"",
-    "e2e": "node tests/e2e/run.mjs && node tests/e2e/lectures.mjs",
-    "serve": "python3 -m http.server 8765"
+    "e2e": "node tests/e2e/run.mjs && node tests/e2e/lectures.mjs && node tests/e2e/lectures-ux.mjs",
+    "serve": "node tools/serve.mjs 8765"
   },
   "license": "UNLICENSED"
 }

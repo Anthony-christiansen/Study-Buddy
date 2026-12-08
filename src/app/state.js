@@ -10,7 +10,7 @@ import { rankConcepts } from "../engine/selector.js";
 import { dayKey } from "../engine/dates.js";
 import { catalog } from "../lecture/model.js";
 
-export const APP_VERSION = "2.3.0";
+export const APP_VERSION = "2.4.0";
 
 export function createApp({ storage, baseUrl, now = () => Date.now() }) {
   const store = createStore(storage);

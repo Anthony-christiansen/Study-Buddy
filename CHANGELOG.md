@@ -2,6 +2,77 @@
 
 All notable changes to Study Buddy. Versions follow [Semantic Versioning](https://semver.org/). The in-app release history lives in `data/releases.json`.
 
+## [2.4.0] — 2026-12-08 — Lecture Mode usability
+
+Released in response to learner reports: it was hard to find where you left off in a lecture, and hard to skip between sections.
+
+### Audit of 2.3.0 (what was wrong)
+The existing player and hub were reviewed before any change. Each finding is fixed in this release; nothing was duplicated where an existing control could be improved instead.
+- **Places were lost when moving between lectures.**
+  - Previous lecture, Next lecture and automatic advance opened the other lecture at 0:00, ignoring its saved place.
+  - The lecture being left was not saved first, so up to 5 seconds of it could be lost.
+- **Finished lectures kept their end position.** Opening one again "resumed" at its last second, and the Continue card kept pointing at the finished lecture instead of the next one.
+- **Nothing was restored when the app opened.** The saved place was only used once you found and tapped the lecture again. The mini-player stayed hidden until then.
+- **"In progress" was shown for any lecture that had merely been opened.** A one-second open made a lecture look started.
+- **The progress bar was display-only.** The underlying seek did not save, was not clamped to the chapter, and did nothing with the device voice.
+- **On phones the mini-player hid Next chapter** (screens 520 px or narrower) and had no Previous chapter button.
+- **Course structure was split across the page.** Chapters appeared only on each lecture's page, and modules were in a separate "By module" list.
+- **The Continue card lacked detail.** It did not show the module or the timestamp, and it sat below other content.
+
+### Changed
+- **Continue Listening is the first card on the Lectures page.**
+  - It shows the module, lecture, chapter, the time in the chapter and the time left in the lecture at your speed.
+  - One large button resumes ("▶ Resume at 4:12"), pauses, or moves on to the next lecture after a completion.
+  - It updates live while audio plays.
+- **Automatic resume.** When the app opens, or the page is refreshed, the last lecture is loaded at its exact saved place, paused, and shown in the mini-player and the Continue card. One tap resumes. Browsers, including Safari on iPhone, do not allow audio to start without a tap, so playback itself is not started automatically.
+- **Course playlist.** A collapsible list on the Lectures page, organized by module, then lecture, then chapter.
+  - "Expand all" and "Collapse all" buttons are provided, and the existing search and filters now work on it.
+  - It opens and scrolls to the active lecture and chapter automatically. Only the list scrolls; the page does not jump.
+  - One tap plays or resumes a lecture, or jumps to a chapter. A chapter that holds your saved place resumes there.
+  - Each lecture also has a link to its transcript page.
+  - The same list is in a drawer on each lecture page, opened at that lecture.
+- **Status marks.** Completed (✓), In progress (◐), Now playing (▶ highlighted) and Not started (○) are shown on modules, lectures and chapters. Each mark also has a text label for screen readers.
+  - A lecture counts as in progress only once a chapter has been heard, or its saved place is past the first five seconds.
+- **Draggable progress bar** on the lecture page, with elapsed and remaining time for the chapter.
+  - It has a 44 px touch area and works by drag, tap or arrow keys.
+  - Dragging does not move playback until you let go. Seeking never counts as listening.
+  - Seeking also works with the device voice, to the nearest sentence.
+- **Persistent controls.** Previous chapter, back 15 s, play/pause, forward 30 s and next chapter appear on the lecture page and in the mini-player on every page, including on phones. Each is at least 44 × 44 px.
+  - The mini-player is hidden on the page of the lecture that is playing, where the full controls are.
+  - The mini-player shows the module, the chapter number and the time.
+- **Skip lecture** and **Previous lecture** buttons on the lecture page. Skipping moves on without marking the lecture completed or heard, and keeps its place.
+- **Separate progress for each lecture.** Every lecture keeps its own place when you switch between them, whether by the playlist, the lecture buttons or automatic advance.
+  - Finishing a lecture clears its place, so replaying it starts from the beginning, and the Continue card moves on to the next lecture.
+- **Speed changes keep your place.** With recorded audio the position is unchanged. With the device voice, the current sentence restarts at the new speed.
+- **Two progress indicators:** "This lecture" (percent and time left) and "Course" (lectures completed and time left), on the Continue card and the lecture page.
+- Your place is saved every 3 seconds (was 5), as well as on pause, on chapter change, on lecture change and when the page is hidden.
+
+### Fixed
+- A just-loaded audio file briefly reports 0:00 before the saved place is applied. That moment could be taken as your position, so the player now ignores time updates until the seek is applied.
+  - This was found through a test server without HTTP range support. GitHub Pages supports range requests (checked: it answers 206 Partial Content for the audio files).
+
+### Testing
+- New suite `tests/e2e/lectures-ux.mjs` (53 checks) covers the reported problems:
+  - first visit, one-tap lecture and chapter play, and status marks;
+  - dragging the progress bar, back 15, forward 30, and previous and next chapter;
+  - speed changes in both directions;
+  - switching from lecture A to B and back to A;
+  - skipping a lecture;
+  - refreshing the page;
+  - closing and reopening the app (a new browser context with the same stored data);
+  - automatic expansion and scrolling of the playlist;
+  - finishing a lecture;
+  - iPhone 13 touch-target sizes and no horizontal overflow.
+- New unit test for the lecture-status rule.
+- New `tools/serve.mjs`, a dependency-free static server with HTTP range support, now used by `npm run serve` and CI. Python's `http.server`, used before, cannot serve partial content, so audio could not be seeked against it.
+- Existing suites were updated for the new layout.
+
+### Unchanged
+Lectures, audio files, speaking rates, the stored speed setting, completion and XP rules, listening history, quizzes, assessments, mastery and readiness. D361 is untouched. No stored data format changed: 2.4.0 reads the same `listening` record as 2.3.0.
+
+### Not verified
+Not tested on a real iPhone, with the screen locked, with lock-screen or Bluetooth controls, or with a screen reader. iPhone layout and touch targets were checked in Playwright's iPhone 13 emulation (and WebKit in CI), which is not the same as Safari on a device.
+
 ## [2.3.0] — 2026-12-08 — Lecture Mode
 
 ### Version number
