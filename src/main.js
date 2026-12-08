@@ -5,7 +5,7 @@ import * as views from "./ui/views.js";
 import { runSession } from "./ui/session.js";
 import { bossView } from "./ui/boss.js";
 import { labView } from "./ui/lab.js";
-import { lectureHub, lecturePage, mountMiniPlayer } from "./ui/lectures.js";
+import { lectureHub, lecturePage, mountMiniPlayer, restoreListening } from "./ui/lectures.js";
 import { createPlayer } from "./lecture/player.js";
 
 const app = createApp({ storage: window.localStorage, baseUrl: document.baseURI });
@@ -102,6 +102,7 @@ app.refresh = route;
     $("#footer").replaceChildren(h("span", {}, `Study Buddy v${app.version} · progress is stored only in this browser · `), h("a", { href: "#/releases" }, "Release history"), " · ", h("a", { href: "courses/d361/legacy/index.html" }, "Original D361 guide"));
     mountMiniPlayer(app);
     await route();
+    restoreListening(app).catch(e => console.error(e)); // reopen at the saved place, paused
   } catch (e) {
     console.error(e);
     $("#main").replaceChildren(h("div", { class: "banner error", role: "alert" }, h("h1", {}, "Study Buddy could not start"), h("p", {}, String(e.message || e)), h("p", {}, "The original D361 guide is still available: ", h("a", { href: "courses/d361/legacy/index.html" }, "open it"), ".")));
