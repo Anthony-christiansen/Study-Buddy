@@ -164,7 +164,17 @@ const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForF
         const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
         if (b.width && b.right > vw + 1) out.push(`text in ${n.parentElement.tagName.toLowerCase()}.${String(n.parentElement.className).trim().split(/\s+/).join(".")} "${n.textContent.trim().slice(0, 40)}":${Math.round(b.right)}`);
       }
-      return { w: document.documentElement.scrollWidth, out };
+      const w0 = document.documentElement.scrollWidth;
+      // Elimination: hide each top-level block in turn and record which one removes the overflow.
+      if (w0 > vw + 1) {
+        const blocks = [...document.body.children, ...document.querySelector("main").querySelectorAll(":scope > * > *")];
+        for (const b of blocks) {
+          const prev = b.style.display; b.style.display = "none";
+          const w = document.documentElement.scrollWidth; b.style.display = prev;
+          if (w <= vw + 1) out.push(`hiding ${b.tagName.toLowerCase()}${b.id ? "#" + b.id : ""}.${String(b.className).trim().split(/\s+/).join(".")}[${b.getAttribute("aria-labelledby") || ""}] fixes it`);
+        }
+      }
+      return { w: w0, out };
     });
     check(`mobile 390px: no horizontal overflow on ${r}`, ov.w <= 392, `${ov.w}px${ov.out.length ? " " + ov.out.join(", ") : ""}`);
   }
