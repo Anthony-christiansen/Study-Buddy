@@ -6,6 +6,7 @@
 |---|---|---|---|
 | v1.0.0 (D361 only) | branch `claude/rollback-d361-v1.0.0-baseline` | `d7b420d` | The original single-page D361 guide at the site root |
 | v2.0.0 | the merge commit of the v2 pull request on `main` | see CHANGELOG | The multi-course platform |
+| v2.2.0 (before Lecture Mode) | `main` before pull request #8 | `649ea65` | Revert `2c764b4` (`git revert -m 1 2c764b4`) to remove Lecture Mode (2.3.0) |
 
 A tag `v1.0.0-d361-baseline` is recommended, but it could not be pushed from the automated session, where tags are blocked. Create it once:
 
@@ -18,6 +19,7 @@ git tag v1.0.0-d361-baseline d7b420d && git push origin v1.0.0-d361-baseline
 - v2 keeps that key untouched and stores its own data under separate `studybuddy.*.v2` keys.
 - Rolling back to v1 leaves the v2 keys unused but present. Rolling forward again picks them up.
 - Neither version deletes the other's data.
+- 2.3.0 adds a `listening` field inside each course record and `settings.listen` in the platform record. 2.2.0 ignores both, so reverting 2.3.0 loses no attempts, mastery or readiness data; listening history reappears if 2.3.0 is restored.
 
 ## Procedure: roll back production to v1
 1. On GitHub, open a pull request from `claude/rollback-d361-v1.0.0-baseline` into `main`. Alternatively, run `git revert -m 1 <v2-merge-commit>` on a branch and open a PR.

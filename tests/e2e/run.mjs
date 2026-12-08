@@ -245,7 +245,8 @@ async function answerCurrent(page, { right = true } = {}) {
 
   // corrupted storage recovery
   await page.evaluate(() => localStorage.setItem("studybuddy.course.d465.v2", "{broken"));
-  await page.goto(BASE + "#/c/d465"); await page.reload(); await page.waitForTimeout(500);
+  await page.goto(BASE + "#/c/d465"); await page.reload();
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Data Applications", null, { timeout: 15000 }).catch(() => {});
   check("corrupted data: app still loads", (await h1(page)) === "Data Applications");
   check("corrupted data: raw value kept aside", await page.evaluate(() => Object.keys(localStorage).some(k => k.startsWith("studybuddy.corrupt."))));
 

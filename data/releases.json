@@ -25,9 +25,9 @@
         "The synthetic audio has not been checked by a person listening or by speech recognition.",
         "The practice bank is still 203 questions, short of the target of about 330. BigQuery behaviour is still checked against the documentation rather than run."
       ],
-      "rollback": "Revert this release's merge commit to return to 2.2.0. 2.2.0 ignores the listening data and lecture XP drops out of the totals; attempts, mastery and readiness are unaffected.",
-      "commit": "PENDING",
-      "deployed": "PENDING"
+      "rollback": "Revert this release's merge commit (2c764b4) to return to 2.2.0. 2.2.0 ignores the listening data and lecture XP drops out of the totals; attempts, mastery and readiness are unaffected.",
+      "commit": "2c764b4",
+      "deployed": "2026-12-08 via GitHub Pages (pull request #8)"
     },
     {
       "version": "2.2.0",

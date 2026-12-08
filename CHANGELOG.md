@@ -18,7 +18,7 @@ The request for this work was titled "v2.2.0 Learning and Lecture Mode Upgrade".
   - The player shows the target rate next to the rate actually measured.
   - The chosen speed is a platform setting, so it persists across sessions and courses.
 - **Recorded audio:** synthetic speech from Kokoro-82M (Apache-2.0), generated offline and stored as static MP3s, with no paid service and no credentials.
-  - Each chapter is time-stretched to 150 WPM; measured rates are 149.6–150.0 WPM.
+  - Each chapter is time-stretched to 150 WPM; measured rates are 149.4–150.0 WPM.
   - A text hash per chapter means edited text is never played with stale audio: the player falls back to the device voice instead.
 - **Two engines.**
   - Recorded audio plays through an HTML audio element with Media Session metadata and controls (play, pause, skip 15 s back and 30 s forward, previous and next chapter, seek). This is the route most likely to work with Bluetooth, car audio and the lock screen.
@@ -71,8 +71,18 @@ The request for this work was titled "v2.2.0 Learning and Lecture Mode Upgrade".
 - No subject-matter expert has reviewed the lectures.
 - Practice bank still 203 of about 330. BigQuery behaviour still checked against documentation, not executed.
 
+### Deployment record
+- Pull request: https://github.com/Anthony-christiansen/Study-Buddy/pull/8
+- Merge commit: `2c764b498af6db539fa655a801a37991919a5785`
+- Pages run: success, https://github.com/Anthony-christiansen/Study-Buddy/actions/runs/47970163536
+- CI on the merge commit (run 47970165321): success in Chromium, Firefox and WebKit.
+- Verification against production (2026-12-08):
+  - all 185 deployed files (app, courses, 122 lecture MP3s and the manifest, docs, data) hash-match `main`, and the live `APP_VERSION` is 2.3.0;
+  - Lecture Mode E2E passes 36/36 (Chromium), including recorded audio measured at 149.9 WPM at 1×, 187.4 at 1.25× and 224.9 at 1.5×;
+  - the platform E2E passed 82/83 on the first run. "corrupted data: app still loads" failed because of the test's fixed 500 ms wait after a reload over the network; two reruns passed 83/83. The test now waits for the page heading (follow-up commit).
+
 ### Rollback
-Revert this release's merge commit. 2.2.0 ignores the `listening` field and lecture XP disappears from totals; attempts, mastery and readiness are unaffected.
+Revert this release's merge commit (`git revert -m 1 2c764b4`). 2.2.0 ignores the `listening` field and lecture XP disappears from totals; attempts, mastery and readiness are unaffected.
 
 ## [2.2.0] — 2026-12-08 — Trustworthy readiness, pre-assessment-first workflow, verified content
 
