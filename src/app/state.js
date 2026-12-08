@@ -65,7 +65,7 @@ export function createApp({ storage, baseUrl, now = () => Date.now() }) {
       const states = allConceptStates(concepts, data.attempts, cfg, today);
       const ledger = deriveXp(data.attempts, data.sessions, cfg);
       const bossSessions = data.sessions.filter(s => s.kind === "boss");
-      const ready = readiness({ concepts, competencies, states, bossSessions, config: cfg, contentProvisional: !!mod.course.provisional });
+      const ready = readiness({ concepts, competencies, states, bossSessions, attempts: data.attempts, config: cfg, contentProvisional: !!mod.course.provisional });
       const baselineByComp = data.baseline?.levels || {};
       const ranked = rankConcepts(concepts, states, baselineByComp, cfg);
       const st = stats({ attempts: data.attempts, sessions: data.sessions, states, concepts, competencies, baseline: data.baseline, readinessResult: ready, ledger });

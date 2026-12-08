@@ -62,8 +62,10 @@ export function buildSession({ concepts, states, baseline, pool, attempts, confi
 
   const ranked = rankConcepts(concepts, states, baseline, config);
   const mix = config.quest.mix;
-  const nDue = Math.round(count * mix.due), nTransfer = Math.max(1, Math.round(count * mix.transfer));
-  const nWeak = count - nDue - nTransfer;
+  // Transfer gets whatever share due + weak leave (as the Settings page describes).
+  const nDue = Math.min(count, Math.round(count * mix.due));
+  const nWeak = Math.min(count - nDue, Math.round(count * mix.weak));
+  const nTransfer = count - nDue - nWeak;
 
   // 1) due retrieval (oldest due first)
   const due = concepts.filter(c => states[c.id].isDue).sort((a, b) => dayNumber(states[a.id].dueDay) - dayNumber(states[b.id].dueDay));
@@ -71,7 +73,8 @@ export function buildSession({ concepts, states, baseline, pool, attempts, confi
 
   // 2) weak / untested focus, round-robin over the top-priority concepts (prevents starvation)
   const focus = ranked.filter(r => r.state.status !== STATUS.MASTERED).map(r => r.concept);
-  const target = picked.length + nWeak;
+  // Unused due-review slots go to weak-area practice instead of leaving the quest short.
+  const target = count - nTransfer;
   let guard = 0;
   while (picked.length < target && focus.length && guard++ < 200) {
     const c = focus[guard % Math.min(focus.length, 4)];
@@ -85,8 +88,11 @@ export function buildSession({ concepts, states, baseline, pool, attempts, confi
     if (picked.length >= count) break;
     add(pickItem(pool, c.id, ctx, rand, { role: "transfer" }), "transfer");
   }
-  // 4) backfill with anything useful
-  for (const r of ranked) { if (picked.length >= count) break; add(pickItem(pool, r.concept.id, ctx, rand), "mixed"); }
+  // 4) backfill with anything useful, cycling through concepts until full or nothing new fits
+  for (let progress = true; picked.length < count && progress;) {
+    progress = false;
+    for (const r of ranked) { if (picked.length >= count) break; if (add(pickItem(pool, r.concept.id, ctx, rand), "mixed")) progress = true; }
+  }
 
   return interleave(picked, rand);
 }
