@@ -8,9 +8,9 @@ import { readiness } from "../engine/readiness.js";
 import { stats, unlocked, streak } from "../engine/achievements.js";
 import { rankConcepts } from "../engine/selector.js";
 import { dayKey } from "../engine/dates.js";
-import { catalog } from "../lecture/model.js";
+import { catalog, needsPlaceMigration, migratePlaces } from "../lecture/model.js";
 
-export const APP_VERSION = "2.4.0";
+export const APP_VERSION = "2.5.0";
 
 export function createApp({ storage, baseUrl, now = () => Date.now() }) {
   const store = createStore(storage);
@@ -61,6 +61,19 @@ export function createApp({ storage, baseUrl, now = () => Date.now() }) {
       if (col.audio) {
         const aurl = new URL(col.audio, url);
         try { cat.audio = await fetchJson(aurl); cat.audioBase = new URL(".", aurl).href; } catch { cat.audio = null; }
+      }
+      // Saved places recorded against an earlier narrator are mapped once onto the current recordings
+      // (same words, same point), so a voice change never loses anyone's place.
+      if (cat.audio) {
+        const d = store.loadCourse(id);
+        if (needsPlaceMigration(d.listening, cat)) {
+          const legacyFiles = col.audioPrevious || {};
+          const voices = new Set(Object.values(d.listening.perLecture).map(p => p.v || "af_heart"));
+          if (d.listening.pos) voices.add(d.listening.pos.v || "af_heart");
+          let legacy = null;
+          for (const v of voices) if (legacyFiles[v]) { try { legacy = await fetchJson(new URL(legacyFiles[v], url)); break; } catch { legacy = null; } }
+          if (migratePlaces(d.listening, cat, legacy) > 0) store.saveCourse(id, d);
+        }
       }
       app.lectureCache.set(id, cat);
       return cat;

@@ -9,6 +9,12 @@
 // A { code } block is shown in the transcript only and never spoken. A { prompt, answer } block
 // is a retrieval prompt: the question is spoken, then a thinking gap, then the answer.
 
+// Default narrator for pregenerated lecture audio (Kokoro-82M voice id and phonemizer language).
+// A collection can override it with its own `narrator`; the audio builder and the player's cache
+// check both use the collection's narrator, so audio made with another voice is never played as current.
+export const DEFAULT_NARRATOR = Object.freeze({ engine: "Kokoro-82M", voice: "bf_lily", lang: "en-gb", label: "Lily (British English, Kokoro-82M)" });
+export const narratorOf = collection => ({ ...DEFAULT_NARRATOR, ...(collection?.narrator || {}) });
+
 export const BASE_WPM = 150;
 export const SPEEDS = [
   { id: "1", rate: 1, label: "Normal", wpm: 150 },
