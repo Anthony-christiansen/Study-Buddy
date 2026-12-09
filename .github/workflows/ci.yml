@@ -28,7 +28,7 @@ jobs:
         with: { node-version: 22 }
       - name: Install Playwright (global, as the test runner expects)
         run: |
-          npm install -g playwright@1.63.0
+          npm install -g playwright@1.63.0 axe-core@4
           npx -y playwright@1.63.0 install --with-deps ${{ matrix.browser }}
       - name: Virtual audio output (Firefox needs an audio sink to play media; runners have no sound device)
         run: |
@@ -43,3 +43,5 @@ jobs:
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/run.mjs http://localhost:8765/
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/lectures.mjs http://localhost:8765/
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/lectures-ux.mjs http://localhost:8765/
+          NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/audit.mjs http://localhost:8765/
+          NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/a11y.mjs http://localhost:8765/
