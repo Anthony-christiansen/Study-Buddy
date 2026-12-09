@@ -34,10 +34,21 @@ export function validSession(s) {
 
 export function createStore(ls) {
   const notices = [];
+  let lastFail = 0, lastFailText = "";
   const raw = k => { try { return ls.getItem(k); } catch { return null; } };
   const write = (k, v) => {
     try { ls.setItem(k, v); return true; }
-    catch (e) { notices.push({ level: "error", text: `Could not save (${e && e.name === "QuotaExceededError" ? "storage full" : "storage unavailable"}). Export a backup now.` }); return false; }
+    catch (e) {
+      const text = `Could not save (${e && e.name === "QuotaExceededError" ? "storage full" : "storage unavailable"}). Export a backup now.`;
+      // Report a failed save at once (listening saves every few seconds); repeat it at most once a minute.
+      const now = Date.now();
+      if (!lastFail || now - lastFail > 60000 || lastFailText !== text) {
+        lastFail = now; lastFailText = text; store.failedSaves++;
+        if (typeof store.onNotice === "function") { try { store.onNotice({ level: "error", text }); } catch { notices.push({ level: "error", text }); } }
+        else notices.push({ level: "error", text });
+      } else store.failedSaves++;
+      return false;
+    }
   };
   const keys = () => { const out = []; try { for (let i = 0; i < ls.length; i++) out.push(ls.key(i)); } catch { /* ignore */ } return out.filter(Boolean); };
 
@@ -148,5 +159,6 @@ export function createStore(ls) {
     return { ok: true, preRestoreBackup: pre };
   }
 
-  return { loadCourse, saveCourse, loadPlatform, savePlatform, exportAll, importAll, backup, listBackups, restoreBackup, notices, raw, keys };
+  const store = { loadCourse, saveCourse, loadPlatform, savePlatform, exportAll, importAll, backup, listBackups, restoreBackup, notices, raw, keys, onNotice: null, failedSaves: 0 };
+  return store;
 }

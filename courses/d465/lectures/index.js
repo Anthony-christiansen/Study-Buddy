@@ -14,6 +14,11 @@ export default {
   courseId: "d465",
   contentVersion: "1.0.0",
   audio: "./audio/manifest.json",
+  // Narrator of the recorded audio (Kokoro-82M voice id). Audio recorded by any other voice is not
+  // played as current. Omit to use the platform default (Lily, British English).
+  narrator: { voice: "bf_lily", lang: "en-gb" },
+  // Segment timings of earlier narrators, used once to move saved places onto the new recordings.
+  audioPrevious: { af_heart: "./audio/timings-af_heart.json" },
   // Spoken forms for terms speech engines mispronounce (whole-word, case-sensitive).
   pronounce: {
     "SQL": "sequel", "VLOOKUP": "V lookup", "XLOOKUP": "X lookup", "HLOOKUP": "H lookup",
@@ -30,7 +35,11 @@ export default {
     "RStudio": "R Studio", "CRAN": "cran", "YAML": "yammel", "skimr": "skimmer", "lubridate": "lubri-date",
     "tibble": "tibble", "tibbles": "tibbles", "na.rm": "N A dot R M", "NA": "N A", "NAs": "N As",
     "Rmd": "R M D", ".Rmd": "dot R M D", "ipynb": "I P Y N B", "IDE": "I D E", "CSV": "C S V",
-    "TRUE": "true", "FALSE": "false", "facet_wrap": "facet wrap", "n_distinct": "N distinct"
+    "TRUE": "true", "FALSE": "false", "facet_wrap": "facet wrap", "n_distinct": "N distinct",
+    // 2.5.0 (pronunciation check of every spoken token): plurals of acronyms kept their "s",
+    // the course code is read as a code, and state codes are spelled out.
+    "NULLs": "nulls", "IDs": "I Dees", "CSVs": "C S Vees", "NAs": "N A's", "D465": "D four sixty-five",
+    "LaTeX": "lay-tek", "install.packages": "install dot packages", "tidyverse": "tidy verse", "CO": "C O", "UT": "U T", "N/A": "N A"
   },
   lectures: [...m1, ...m2, ...m3, ...m4, ...r1r2, ...r3, ...r4r5]
 };

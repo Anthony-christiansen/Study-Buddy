@@ -92,6 +92,8 @@ async function route() {
   for (const n of app.store.notices.splice(0)) announce(n.text);
 }
 
+// Storage problems (e.g. a full quota while listening) are announced as they happen.
+app.store.onNotice = n => announce(n.text);
 window.addEventListener("hashchange", route);
 app.refresh = route;
 

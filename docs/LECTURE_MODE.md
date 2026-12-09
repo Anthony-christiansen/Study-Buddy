@@ -1,4 +1,4 @@
-# Lecture Mode specification (v2.4.0)
+# Lecture Mode specification (v2.5.0)
 
 Lecture Mode is a platform feature, not a D465 feature. Any engine course gets it as soon as its
 manifest names a lecture collection. This document is the contract for content authors and for
@@ -182,9 +182,14 @@ Word count, chapter markers, retrieval prompts and durations are derived from th
   - `pos`;
   - `perLecture`.
 
-  It is validated on load, merged on import (union of events; the newer position wins) and included in exports.
-- **When a chapter counts as heard.** Only when at least `lecture.minHeardShare` (default 0.6) of it was actually played. Played time counts only small forward steps at the current rate; seeks and skips do not count. Skipping to the next chapter never marks a chapter heard.
-- **When a lecture is complete.** When every chapter, including the summary, has been heard since the lecture's last completion. A re-listen must cover all chapters again.
+  It is validated on load, merged on import (union of events; the newer position wins; coverage from both records is combined) and included in exports. Each place also records the narrator voice its time refers to (`v`); places without it date from before 2.5.0.
+- **When a chapter counts as heard (2.5.0).** When at least `lecture.minHeardShare` (default 0.6) of it has actually been played, measured as **coverage**: the chapter is divided into 100 equal slices, and a slice is marked when playback passes through it in small forward steps at the current rate.
+  - Coverage is saved with the lecture's place (`perLecture[id].cov`, one 25-digit hex string per chapter), so listening before and after a pause, a reload or closing the app adds up.
+  - Replaying a part marks nothing new, so repeating the same section can never earn the chapter. Seeks, skips and chapter jumps mark nothing.
+  - The chapter is recorded as heard as soon as its coverage reaches the share, even if you stop before its end. It counts once per pass.
+  - With the device voice, each sentence actually spoken marks its share of the chapter, by word position. A sentence the voice could not speak is not counted.
+  - Before 2.5.0, credit was the seconds played since the chapter was opened. It was held in memory only, lost on reload, and counted replays again (audit findings SB24-01 and SB24-02).
+- **When a lecture is complete.** When every chapter, including the summary, has been heard since the lecture's last completion. On completion the lecture's coverage is cleared, so a re-listen must cover all chapters again.
 - **XP** (`config.lecture`, range-checked):
   - 10 for the first completion;
   - 3 for a re-listen at least 3 days after the last award, at most 2 times per lecture;
@@ -209,15 +214,29 @@ Each playlist shows its lecture count and estimated duration at the selected spe
 ```bash
 node tools/lectures-export.mjs courses/<id>/lectures/index.js > /tmp/segs.json
 python tools/lectures_build_audio.py /tmp/segs.json courses/<id>/lectures/audio \
-  --model kokoro-v1.0.onnx --voices voices-v1.0.bin --voice af_heart
+  --model kokoro-v1.0.onnx --voices voices-v1.0.bin
 ```
 
+- **Narrator.** The default narrator is **Lily** (Kokoro-82M voice `bf_lily`, British English, phonemizer `en-gb`; `DEFAULT_NARRATOR` in `src/lecture/text.js`). A collection can set its own `narrator: { voice, lang }`.
+  - The builder reads the narrator from the collection; `--voice` and `--lang` override it for experiments.
+  - D465 has been narrated by Lily since 2.5.0. 2.3.0 and 2.4.0 used `af_heart`.
+- **Narrator in cache validation.** Each chapter in the manifest records its `voice`, and the file name includes it (`<chapter>-bf_lily.mp3`).
+  - The player uses a recording only when both its transcript hash and its voice match the collection, so audio by another voice is never played as current.
+  - Because the voice is in the file name, a browser can never serve a cached file of the previous voice.
+- **Natural pacing.** Every chapter is calibrated to 150 WPM. When that would need more than a ±7% time-stretch, the chapter is synthesised again at an adjusted Kokoro speaking speed, so most of the pace change comes from the voice itself rather than from stretching. The manifest records each chapter's `synthSpeed`, `tempo` and `measuredWpm`.
+- **Pronunciation.** The collection's `pronounce` lexicon gives spoken forms for both engines. The export adds one narrator-only rule: a capital letter "A" in mid-sentence ("column A", "N A") is written "eigh", because Kokoro otherwise reads it as the article "uh".
+  - The 2.5.0 check phonemised every spoken token of all 31 lectures in British English and corrected the ones read wrongly. A content test guards against them returning.
+  - No person has listened to every chapter end to end, and no speech-recognition check was possible (the model hosts are blocked in the build environment).
+- **Changing narrator without losing places.** Before regenerating, save the old recordings' segment timings (`audio/timings-<voice>.json`) and list them in the collection's `audioPrevious`.
+  - When a course's lectures load, saved places recorded against an earlier voice are mapped once onto the new recording: same segment, same proportion through it.
+  - Coverage is stored as a share of the chapter, so it needs no mapping. History and completions are untouched.
 - **Requirements:**
   - `pip install kokoro-onnx soundfile numpy`;
   - ffmpeg;
+  - espeak-ng;
   - the Kokoro-82M v1.0 ONNX model files from the kokoro-onnx GitHub release. The model is Apache-2.0 licensed and runs offline, with no paid service and no API key.
-- **Incremental builds.** Only chapters whose text hash changed are rebuilt. Files of removed chapters are deleted.
-- **Stale audio.** A content test fails if any shipped chapter's hash no longer matches its transcript, so stale audio cannot be released by accident.
+- **Incremental builds.** Only chapters whose text hash or narrator changed are rebuilt (`--retune` also rebuilds chapters outside the natural-pacing range). Files of removed chapters are deleted.
+- **Stale audio.** Content tests fail if any shipped chapter's hash no longer matches its transcript, or if any chapter was recorded by a voice other than the collection's narrator.
 - **Output format.** Mono MP3 at 24 kHz and 40 kbit/s: about 0.3 MB per minute of audio. This format plays in every current browser, including iOS Safari.
 
 ## 9. Adding Lecture Mode to a new course

@@ -69,7 +69,7 @@ function detail(app, id, mod, lab) {
         result.replaceChildren(h("div", { class: `feedback ${res.passed ? "ok" : "bad"}`, role: "status" },
           h("h3", {}, res.passed ? "Passed" : "Not yet"),
           h("p", {}, res.passed ? (hinted ? "Correct, with a hint (recorded as assisted)." : counting ? "Correct on your first submission. This counts as transfer evidence." : "Correct. Retries help you learn but don't add evidence.") : (res.error ? "Your code raised an error; read it above, fix the code and run again." : "The result doesn't match what the task asks for yet. Check the object name and the values it holds.")),
-          !res.passed ? h("button", { class: "btn small", type: "button", onclick: e => { e.target.replaceWith(h("pre", { class: "code" }, h("code", {}, lab.solution))); } }, "Show a model solution") : null));
+          !res.passed ? h("button", { class: "btn small", type: "button", onclick: e => { e.target.replaceWith(h("pre", { class: "code", tabindex: "0" }, h("code", {}, lab.solution))); } }, "Show a model solution") : null));
         announce(res.passed ? "Passed." : "Not yet passed.");
       }
     } catch (e) {
@@ -83,7 +83,7 @@ function detail(app, id, mod, lab) {
     h("div", { class: "spread" }, h("div", {}, h("div", { class: "eyebrow" }, `R Lab · ${concept ? concept.title : ""}`), h("h1", {}, lab.title)), h("a", { href: `#/c/${id}/lab` }, "All labs")),
     h("section", { class: "card stack" },
       h("p", { id: "labPrompt" }, lab.prompt),
-      h("details", {}, h("summary", {}, "Data provided"), h("pre", { class: "code" }, h("code", {}, lab.setup))),
+      h("details", {}, h("summary", {}, "Data provided"), h("pre", { class: "code", tabindex: "0" }, h("code", {}, lab.setup))),
       h("div", { class: "field" }, h("label", { for: "labCode" }, "Your R code"), h("span", { class: "hint" }, "Tab indents · Esc then Tab leaves the editor · Ctrl/⌘+Enter runs"), editor),
       h("div", { class: "actions" }, runBtn, submitBtn, h("button", { class: "btn ghost", type: "button", onclick: e => { hinted = true; e.target.replaceWith(h("div", { class: "banner info" }, h("strong", {}, "Hint (marks your submission as assisted): "), lab.hint)); } }, "Hint")),
       status, result,

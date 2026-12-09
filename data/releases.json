@@ -2,6 +2,26 @@
   "schema": 1,
   "releases": [
     {
+      "version": "2.5.0",
+      "title": "Audit fixes and a new narrator",
+      "date": "2026-12-09",
+      "status": "released",
+      "courseVersions": {
+        "D465": "0.4.0",
+        "D361": "legacy-1.0"
+      },
+      "changes": [
+        "Listening credit now adds up across pauses, reloads and restarts, and replaying the same part of a chapter no longer counts twice.",
+        "Next and Previous chapter at the edge of a lecture now resume the neighbouring lecture at your saved place.",
+        "Saved places that point past the end of a chapter, or to a chapter that no longer exists, now resume sensibly instead of skipping ahead.",
+        "If the device voice cannot read a sentence it is retried, then skipped with a visible notice, and not counted as heard.",
+        "Time left for the course and for the current lecture now come from one calculation and agree.",
+        "If your browser refuses to save, you are told straight away.",
+        "New narrator: Lily (British English). All 31 lectures were re-recorded at the same three speeds; your history, completions and saved places are kept, with places moved to the same point in the new recordings.",
+        "Accessibility fixes: playlist buttons' spoken names match their text, and scrolling code blocks can be reached by keyboard."
+      ]
+    },
+    {
       "version": "2.4.0",
       "title": "Lecture Mode usability",
       "date": "2026-12-08",

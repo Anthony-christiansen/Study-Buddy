@@ -1,7 +1,7 @@
 // Lecture Mode model: catalog, course order, playlists, listening progress, exposure and
 // engagement XP. Pure functions over the lecture collection and the course's `listening`
 // record. Listening is EXPOSURE: nothing here reads or writes attempts, mastery or readiness.
-import { listenChapters, lectureWords, chapterWords, secondsFor } from "./text.js";
+import { listenChapters, lectureWords, chapterWords, secondsFor, chapterHash, narratorOf } from "./text.js";
 import { dayNumber } from "../engine/dates.js";
 
 export const MAX_EVENTS = 20000;
@@ -20,6 +20,22 @@ function validPos(p) {
   return isObj(p) && isStr(p.lecId) && Number.isInteger(p.ch) && p.ch >= 0 && (p.t == null || (isNum(p.t) && p.t >= 0))
     && (p.seg == null || (Number.isInteger(p.seg) && p.seg >= 0)) && isNum(p.ts);
 }
+const COV_RE = /^[0-9a-f]{25}$/;
+const VOICE_RE = /^[a-z]{1,3}_[a-z0-9]{1,24}$/;
+function cleanCov(c) {
+  const out = {};
+  if (isObj(c)) for (const [k, v] of Object.entries(c)) if (/^\d{1,3}$/.test(k) && isStr(v) && COV_RE.test(v)) out[k] = v;
+  return out;
+}
+// A per-lecture place: chapter, time (recording seconds at 1×), segment, the narrator voice the
+// time refers to (v; absent = recorded before 2.5.0, i.e. "af_heart") and listening coverage.
+function cleanPlace(v) {
+  const out = { ch: v.ch, t: v.t ?? 0, seg: v.seg ?? 0, ts: v.ts };
+  if (isStr(v.v) && VOICE_RE.test(v.v)) out.v = v.v;
+  const cov = cleanCov(v.cov);
+  if (Object.keys(cov).length) out.cov = cov;
+  return out;
+}
 // Validate a stored listening record; never trust its shape.
 export function sanitizeListening(l) {
   const out = emptyListening();
@@ -29,20 +45,128 @@ export function sanitizeListening(l) {
     const pl = isObj(l.pos.playlist) && isStr(l.pos.playlist.mode) && Array.isArray(l.pos.playlist.ids) && l.pos.playlist.ids.every(isStr)
       ? { mode: l.pos.playlist.mode, key: isStr(l.pos.playlist.key) ? l.pos.playlist.key : "", ids: l.pos.playlist.ids.slice(0, 500) } : null;
     out.pos = { lecId: l.pos.lecId, ch: l.pos.ch, t: l.pos.t ?? 0, seg: l.pos.seg ?? 0, ts: l.pos.ts, playlist: pl };
+    if (isStr(l.pos.v) && VOICE_RE.test(l.pos.v)) out.pos.v = l.pos.v;
   }
-  if (isObj(l.perLecture)) for (const [k, v] of Object.entries(l.perLecture)) if (validPos({ ...v, lecId: k })) out.perLecture[k] = { ch: v.ch, t: v.t ?? 0, seg: v.seg ?? 0, ts: v.ts };
+  if (isObj(l.perLecture)) for (const [k, v] of Object.entries(l.perLecture)) if (validPos({ ...v, lecId: k })) out.perLecture[k] = cleanPlace(v);
   return out;
 }
-// Merge two listening records (cross-device import): union of events, newer position wins.
+// Merge two listening records (cross-device import): union of events, newer position wins, and
+// listening coverage is combined (what was heard on either device counts once).
 export function mergeListening(a, b) {
   const A = sanitizeListening(a), B = sanitizeListening(b);
   const ids = new Set(A.events.map(e => e.id));
   const events = A.events.concat(B.events.filter(e => !ids.has(e.id))).sort((x, y) => x.ts - y.ts).slice(-MAX_EVENTS);
   const pos = !A.pos ? B.pos : !B.pos ? A.pos : (B.pos.ts > A.pos.ts ? B.pos : A.pos);
   const perLecture = { ...A.perLecture };
-  for (const [k, v] of Object.entries(B.perLecture)) if (!perLecture[k] || v.ts > perLecture[k].ts) perLecture[k] = v;
+  for (const [k, v] of Object.entries(B.perLecture)) {
+    const cur = perLecture[k];
+    if (!cur) { perLecture[k] = v; continue; }
+    const newer = v.ts > cur.ts ? v : cur, older = newer === v ? cur : v;
+    const cov = { ...(older.cov || {}) };
+    for (const [ch, hex] of Object.entries(newer.cov || {})) cov[ch] = cov[ch] ? covEncode(covUnion(covDecode(cov[ch]), covDecode(hex))) : hex;
+    perLecture[k] = { ...newer, ...(Object.keys(cov).length ? { cov } : {}) };
+  }
   return { events, pos, perLecture };
 }
+
+// ---------- listening coverage ----------
+// Which parts of a chapter were actually played, as COV_BINS equal slices of the chapter (a
+// fraction, so it survives re-recording with another voice). Replaying a slice adds nothing, and
+// seeking or skipping marks nothing. Stored per chapter as a 25-digit hex string.
+export const COV_BINS = 100;
+export const covNew = () => new Uint8Array(COV_BINS);
+export function covDecode(hex) {
+  const b = covNew();
+  if (!isStr(hex) || !COV_RE.test(hex)) return b;
+  for (let i = 0; i < 25; i++) { const n = parseInt(hex[i], 16); for (let j = 0; j < 4; j++) b[i * 4 + j] = (n >> (3 - j)) & 1; }
+  return b;
+}
+export function covEncode(b) {
+  let s = "";
+  for (let i = 0; i < 25; i++) s += ((b[i * 4] << 3) | (b[i * 4 + 1] << 2) | (b[i * 4 + 2] << 1) | b[i * 4 + 3]).toString(16);
+  return s;
+}
+export const covUnion = (a, b) => a.map((x, i) => x | b[i]);
+// Mark the slices played between two fractions of the chapter. A slice counts once its midpoint was played.
+export function covMark(b, from, to) {
+  let a = Math.max(0, Math.min(1, Math.min(from, to))), z = Math.max(0, Math.min(1, Math.max(from, to)));
+  if (z - a <= 0) return b;
+  for (let i = Math.floor(a * COV_BINS); i < Math.min(COV_BINS, Math.ceil(z * COV_BINS)); i++) { const mid = (i + 0.5) / COV_BINS; if (mid >= a && mid <= z) b[i] = 1; }
+  if (z >= 1) b[COV_BINS - 1] = b[COV_BINS - 1] || (a <= 1 - 0.5 / COV_BINS ? 1 : 0);
+  return b;
+}
+export const covShare = b => b.reduce((s, x) => s + x, 0) / COV_BINS;
+export const covHeard = (b, config) => covShare(b) >= config.lecture.minHeardShare;
+// Chapters recorded as heard since the lecture's last completion (each counts once per pass).
+export function heardSinceComplete(lecId, listening) {
+  const evs = (listening?.events || []).filter(e => e.lecId === lecId);
+  let lastDone = -1;
+  evs.forEach((e, i) => { if (e.kind === "complete") lastDone = i; });
+  return new Set(evs.slice(lastDone + 1).filter(e => e.kind === "chapter").map(e => e.ch));
+}
+
+// ---------- recorded audio ----------
+// The manifest entry for a chapter, only if it matches the current transcript AND was recorded by
+// the collection's narrator; otherwise null (the player then uses the device voice).
+const hashMemo = new WeakMap(); // lecture object -> chapter hashes (transcripts do not change at runtime)
+const hashOf = (lec, ch) => { let h = hashMemo.get(lec); if (!h) hashMemo.set(lec, h = []); return h[ch] ??= chapterHash(lec, ch); };
+export function audioChapter(cat, lec, ch) {
+  const a = cat?.audio;
+  const m = a?.lectures?.[lec.id]?.chapters?.find(c => c.index === ch);
+  if (!m || m.hash !== hashOf(lec, ch)) return null;
+  const voice = m.voice || a.voice;
+  return voice === narratorOf(cat.collection).voice ? m : null;
+}
+// Chapter lengths in recording seconds at 1×: the recording's duration, or the 150 WPM estimate.
+export const chapterDurations = (cat, lec) => listenChapters(lec).map((_, i) => audioChapter(cat, lec, i)?.duration ?? secondsFor(lec.chapterWords?.[i] ?? chapterWords(lec, i), 1));
+
+// ---------- position mapping (narrator change) ----------
+// Map a time in a chapter recorded by one narrator onto the same words in another recording, by
+// segment: same segment, same proportion through it. `from` and `to` are arrays of [start, end].
+export function mapTime(t, from, to) {
+  if (!Array.isArray(from) || !Array.isArray(to) || !from.length || !to.length || from.length !== to.length) return null;
+  let i = from.findIndex(([, e]) => t < e);
+  if (i < 0) return Math.max(0, to[to.length - 1][1]);
+  const [s, e] = from[i], [s2, e2] = to[i];
+  if (t < s) { // in the pause before segment i: keep the same share of that pause
+    const ps = i ? from[i - 1][1] : 0, ps2 = i ? to[i - 1][1] : 0;
+    const f = s > ps ? (t - ps) / (s - ps) : 0;
+    return Math.round((ps2 + f * (s2 - ps2)) * 10) / 10;
+  }
+  const f = e > s ? (t - s) / (e - s) : 0;
+  return Math.round((s2 + f * (e2 - s2)) * 10) / 10;
+}
+// Bring saved places recorded against an older narrator onto the current recordings. `legacy` is
+// that narrator's timings file ({voice, lectures: {id: {ch: {hash, seg: [[s, e]]}}}}). Places whose
+// chapter text changed are moved to the start of their segment. Returns the number of places mapped.
+export function migratePlaces(listening, cat, legacy) {
+  const cur = narratorOf(cat.collection).voice;
+  let n = 0;
+  const fix = (lecId, p) => {
+    if (!p || (p.v || "af_heart") === cur) return;
+    const lec = cat.byId.get(lecId);
+    const now = lec && audioChapter(cat, lec, p.ch);
+    if (!now) return; // no current recording for it: leave the place as it is
+    const old = legacy && (p.v || "af_heart") === legacy.voice ? legacy.lectures?.[lecId]?.[String(p.ch)] : null;
+    const to = now.segments.map(x => [x.start, x.end]);
+    let t = old && old.hash === now.hash ? mapTime(p.t || 0, old.seg, to) : null;
+    if (t == null) t = to[Math.min(p.seg || 0, to.length - 1)]?.[0] ?? 0;
+    p.t = Math.min(t, Math.max(0, now.duration - 1));
+    p.v = cur; n++;
+  };
+  for (const [k, p] of Object.entries(listening.perLecture || {})) fix(k, p);
+  if (listening.pos) {
+    const per = listening.perLecture?.[listening.pos.lecId];
+    if (per && per.ch === listening.pos.ch) { listening.pos.t = per.t; listening.pos.v = per.v; }
+    else fix(listening.pos.lecId, listening.pos);
+  }
+  return n;
+}
+// Does this listening record still hold places recorded against another narrator?
+export const needsPlaceMigration = (listening, cat) => {
+  const cur = narratorOf(cat.collection).voice;
+  return Object.values(listening.perLecture || {}).some(p => (p.v || "af_heart") !== cur) || (!!listening.pos && (listening.pos.v || "af_heart") !== cur);
+};
 
 // ---------- catalog ----------
 export function catalog(collection, course) {
@@ -97,25 +221,37 @@ export function completesNow(lec, listening) {
   return true;
 }
 
-// Seconds of the lecture still to hear (unheard chapters, or the rest of the current chapter).
-export function remainingSeconds(lec, prog, rate = 1) {
+// Seconds of the lecture still to hear, at the given speed: nothing once completed, otherwise
+// from the saved place (or the live place, when given) to the end. Uses the recordings' real
+// durations when the audio is current, else the 150 WPM estimate. The Lectures page, the
+// Continue card, the playlist and the course totals all use this one rule.
+export function lectureSeconds(cat, lec, rate = 1) { return chapterDurations(cat, lec).reduce((a, b) => a + b, 0) / rate; }
+export function lectureElapsed(cat, lec, place) {
+  if (!place) return 0;
+  const d = chapterDurations(cat, lec);
+  if (!(place.ch < d.length)) return 0;
+  return d.slice(0, place.ch).reduce((a, b) => a + b, 0) + Math.min(place.t || 0, d[place.ch]);
+}
+export function remainingSeconds(lec, prog, rate = 1, cat = null, live = null) {
   const p = prog?.get(lec.id);
-  if (!p) return secondsFor(lec.words, rate);
-  let w = 0;
-  lec.chapterWords.forEach((cw, i) => { if (!p.heard.has(i)) w += cw; });
-  if (p.complete) w = 0;
-  return secondsFor(w, rate);
+  if (p?.complete && !live) return 0;
+  const total = cat ? lectureSeconds(cat, lec, 1) : secondsFor(lec.words, 1);
+  const place = live || p?.resume;
+  const done = cat ? lectureElapsed(cat, lec, place) : 0;
+  return Math.max(0, total - done) / rate;
 }
 
-export function courseStats(cat, prog, rate = 1) {
-  const total = cat.lectures.reduce((s, l) => s + secondsFor(l.words, rate), 0);
-  const remaining = cat.lectures.reduce((s, l) => s + remainingSeconds(l, prog, rate), 0);
+// `live` ({lecId, ch, t}) is the place of the lecture loaded in the player, which is newer than its saved place.
+export function courseStats(cat, prog, rate = 1, live = null) {
+  const liveFor = l => (live && live.lecId === l.id ? live : null);
+  const total = cat.lectures.reduce((s, l) => s + lectureSeconds(cat, l, rate), 0);
+  const remaining = cat.lectures.reduce((s, l) => s + remainingSeconds(l, prog, rate, cat, liveFor(l)), 0);
   const done = cat.lectures.filter(l => prog.get(l.id)?.complete).length;
   const words = cat.lectures.reduce((s, l) => s + l.words, 0);
   const heardWords = cat.lectures.reduce((s, l) => { const p = prog.get(l.id); return s + (p?.complete ? l.words : l.chapterWords.reduce((a, w, i) => a + (p?.heard.has(i) ? w : 0), 0)); }, 0);
   const modules = cat.modules.map(m => {
     const ls = cat.lectures.filter(l => l.module === m.id);
-    return { id: m.id, title: m.title, total: ls.length, done: ls.filter(l => prog.get(l.id)?.complete).length, seconds: ls.reduce((s, l) => s + secondsFor(l.words, rate), 0), remaining: ls.reduce((s, l) => s + remainingSeconds(l, prog, rate), 0) };
+    return { id: m.id, title: m.title, total: ls.length, done: ls.filter(l => prog.get(l.id)?.complete).length, seconds: ls.reduce((s, l) => s + lectureSeconds(cat, l, rate), 0), remaining: ls.reduce((s, l) => s + remainingSeconds(l, prog, rate, cat, liveFor(l)), 0) };
   });
   return { lectures: cat.lectures.length, done, total, remaining, words, heardShare: words ? heardWords / words : 0, completion: cat.lectures.length ? done / cat.lectures.length : 0, modules };
 }

@@ -10,8 +10,9 @@
 //    restarts stalled speech (patterns reused from the owner's OHS study guides). Rates are
 //    calibrated from a measured words-per-minute estimate per voice; browsers do not guarantee
 //    an exact WPM, so the measured value is shown separately from the target.
-import { listenChapters, chapterSegments, chapterHash, compileLexicon, speakable, speedFor, wordsIn, secondsFor, BASE_WPM, SPEEDS } from "./text.js";
-import { completesNow, heardEnough } from "./model.js";
+import { listenChapters, chapterSegments, compileLexicon, speakable, speedFor, wordsIn, secondsFor, BASE_WPM, SPEEDS } from "./text.js";
+import { completesNow, audioChapter, chapterDurations, covNew, covDecode, covEncode, covMark, covHeard, covShare, heardSinceComplete } from "./model.js";
+import { narratorOf } from "./text.js";
 import { dayKey } from "../engine/dates.js";
 
 const DEFAULT_SPEECH_WPM_AT_1 = 165; // OHS calibration table: 145 WPM at rate 0.88, 175 at 1.10
@@ -31,7 +32,8 @@ export function createPlayer(app) {
   const st = {
     courseId: null, cat: null, queue: [], qi: 0, playlist: null, lec: null, ch: 0, para: -1, segIdx: 0,
     engine: null, playing: false, ended: false, error: null, played: 0, lastT: null, t: 0,
-    speech: null, thinking: false, lastSave: 0, measuredWpm: null, completedNow: null
+    speech: null, thinking: false, lastSave: 0, measuredWpm: null, completedNow: null,
+    cov: null, playGen: 0, notice: null
   };
   const subs = new Set();
   let timer = null;
@@ -43,11 +45,13 @@ export function createPlayer(app) {
 
   // ---------- helpers ----------
   const chapters = () => (st.lec ? listenChapters(st.lec) : []);
+  // Current recording for a chapter: transcript hash AND narrator must match (else the device voice).
   const audioFor = (lec, ch) => {
-    const m = st.cat?.audio?.lectures?.[lec.id]?.chapters?.find(c => c.index === ch);
-    return m && m.hash === chapterHash(lec, ch) ? { ...m, url: new URL(m.file, st.cat.audioBase).href } : null;
+    const m = audioChapter(st.cat, lec, ch);
+    return m ? { ...m, url: new URL(m.file, st.cat.audioBase).href } : null;
   };
-  const chapterSeconds = ch => audioFor(st.lec, ch)?.duration ?? secondsFor(st.lec.chapterWords[ch], 1);
+  const chapterSeconds = ch => chapterDurations(st.cat, st.lec)[ch] ?? secondsFor(st.lec.chapterWords[ch], 1);
+  const voiceKey = () => narratorOf(st.cat?.collection).voice;
   const pickEngine = ch => {
     const want = settings().engine;
     if (want !== "speech" && audio && audioFor(st.lec, ch)) return "audio";
@@ -67,7 +71,7 @@ export function createPlayer(app) {
       loaded: !!lec, courseId: st.courseId, lecture: lec, ch: st.ch, chapters: chs.map((c, i) => ({ title: c.title, seconds: durs[i] })),
       para: st.para, playing: st.playing, thinking: st.thinking, ended: st.ended, error: st.error, errorDetail: st.errorDetail || null, engine: st.engine,
       rate: r, speed: speedFor(r), targetWpm: BASE_WPM * r, measuredWpm: st.engine === "audio" ? measuredAudioWpm() : st.measuredWpm,
-      chapterT: st.t, chapterDuration: durs[st.ch] || 0,
+      chapterT: st.t, chapterDuration: durs[st.ch] || 0, chapterHeardShare: st.cov ? covShare(st.cov) : 0, notice: st.notice,
       elapsed: pos / r, remaining: Math.max(0, total - pos) / r, total: total / r, progress: total ? pos / total : 0,
       queue: st.queue, qi: st.qi, playlist: st.playlist, completedNow: st.completedNow, settings: settings()
     };
@@ -84,8 +88,11 @@ export function createPlayer(app) {
     if (!force && now - st.lastSave < SAVE_EVERY_MS) return;
     st.lastSave = now;
     const d = app.data(st.courseId);
-    const pos = { ch: st.ch, t: Math.round((st.t || 0) * 10) / 10, seg: st.segIdx, ts: now };
-    d.listening.perLecture[st.lec.id] = pos;
+    const prev = d.listening.perLecture[st.lec.id];
+    const cov = { ...(prev?.cov || {}) };
+    if (st.cov && st.cov.some(x => x)) cov[String(st.ch)] = covEncode(st.cov);
+    const pos = { ch: st.ch, t: Math.round((st.t || 0) * 10) / 10, seg: st.segIdx, ts: now, v: voiceKey() };
+    d.listening.perLecture[st.lec.id] = Object.keys(cov).length ? { ...pos, cov } : pos;
     d.listening.pos = { lecId: st.lec.id, ...pos, playlist: st.playlist ? { ...st.playlist, ids: st.queue } : null };
     app.save(st.courseId, d);
     app.platform.lastListen = { courseId: st.courseId, lecId: st.lec.id, ts: now };
@@ -104,16 +111,51 @@ export function createPlayer(app) {
     return d.listening;
   }
 
+  // ---------- listening credit ----------
+  // Credit comes from coverage: which slices of the chapter were actually played, kept with the
+  // saved place so it survives pauses, reloads and closing the app. Replays add nothing; seeks and
+  // skips mark nothing. A chapter is recorded as heard (once per pass) when coverage reaches the
+  // configured share; a completed lecture starts a fresh pass with empty coverage.
+  function loadCov(lecId, ch) {
+    const hex = app.data(st.courseId).listening.perLecture[lecId]?.cov?.[String(ch)];
+    return hex ? covDecode(hex) : covNew();
+  }
+  function credit(fromFrac, toFrac) {
+    if (!st.lec || !st.cov) return;
+    covMark(st.cov, fromFrac, toFrac);
+    checkHeard();
+  }
+  function checkHeard() {
+    const lec = st.lec, ch = st.ch;
+    if (!lec || !st.cov || !covHeard(st.cov, app.config)) return;
+    const d = app.data(st.courseId);
+    if (heardSinceComplete(lec.id, d.listening).has(ch)) return;
+    record("chapter", { ch, sec: Math.round(covShare(st.cov) * chapterSeconds(ch)), rate: rate(), engine: st.engine, share: Math.round(covShare(st.cov) * 100) / 100 });
+    savePos(true);
+    emit("chapter");
+  }
+  // A lecture completes when it reaches its end with every chapter heard in this pass (as in 2.4.0:
+  // never part-way through the last chapter, so finishing still clears the place and moves on).
+  function maybeComplete() {
+    const lec = st.lec;
+    if (!lec) return;
+    if (completesNow(lec, app.data(st.courseId).listening)) {
+      record("complete"); st.completedNow = lec.id;
+      // a new pass must be heard again in full: clear the coverage of every chapter
+      const d2 = app.data(st.courseId); const per = d2.listening.perLecture[lec.id];
+      if (per) { delete per.cov; app.save(st.courseId, d2); }
+      st.cov = covNew();
+      emit("complete");
+    }
+  }
+
   // ---------- chapter end / completion ----------
   function finishChapter() {
     const lec = st.lec, ch = st.ch;
-    if (heardEnough(st.played, chapterSeconds(ch), app.config)) {
-      const L = record("chapter", { ch, sec: Math.round(st.played), rate: rate(), engine: st.engine });
-      emit("chapter");
-      if (completesNow(lec, L)) { record("complete"); st.completedNow = lec.id; emit("complete"); }
-    }
+    if (st.engine === "audio" && st.lastT != null) credit(st.lastT / chapterSeconds(st.ch), 1);
     st.played = 0;
-    if (ch + 1 < chapters().length) { openChapter(ch + 1, 0, true); return; }
+    if (ch + 1 < chapters().length) { openChapter(ch + 1, 0, true); return; } // a skip notice stays up into the next chapter
+    maybeComplete();
     // Lecture finished: forget its resume point (replaying starts from the top, as audiobook apps do)
     // and point "Continue listening" at the next lecture in the queue.
     clearLecturePos(lec.id);
@@ -138,7 +180,7 @@ export function createPlayer(app) {
       // still in flight) as the listening position, or a restored place would be lost.
       if (pendingSeek != null || audio.seeking) return;
       const t = audio.currentTime;
-      if (st.lastT != null && !audio.paused) { const d = t - st.lastT; if (d > 0 && d < Math.max(3, 1.5 * audio.playbackRate)) st.played += d; } // larger jumps are seeks, not listening
+      if (st.lastT != null && !audio.paused) { const d = t - st.lastT; if (d > 0 && d < Math.max(3, 1.5 * audio.playbackRate)) { st.played += d; const dur = chapterSeconds(st.ch); credit(st.lastT / dur, t / dur); } } // larger jumps are seeks, not listening
       st.lastT = t; st.t = t;
       const m = audioFor(st.lec, st.ch);
       if (m) {
@@ -159,13 +201,30 @@ export function createPlayer(app) {
     });
     audio.addEventListener("ended", () => { if (st.engine === "audio") finishChapter(); });
     // System pauses (calls, Bluetooth disconnect, lock-screen controls) are reflected, not fought.
-    audio.addEventListener("pause", () => { if (st.engine === "audio" && !audio.ended && !st.thinking) { st.playing = false; st.lastT = null; savePos(true); updateMediaSession(); emit(); } });
+    audio.addEventListener("pause", () => {
+      if (st.engine !== "audio" || audio.ended || st.thinking) return;
+      if (pendingSeek != null && st.playing) return; // the source was just changed by navigation; play() follows
+      st.playing = false; st.lastT = null; savePos(true); updateMediaSession(); emit();
+    });
     audio.addEventListener("play", () => { if (st.engine === "audio") { st.playing = true; st.ended = false; st.lastT = audio.currentTime; updateMediaSession(); emit(); } });
     audio.addEventListener("error", () => { if (st.engine === "audio" && audio.getAttribute("src")) { st.error = "The audio file could not be loaded. Switching to the device voice."; st.errorDetail = audio.error ? `MediaError ${audio.error.code}${audio.error.message ? ": " + audio.error.message : ""}` : null; fallbackToSpeech(); } });
   }
+  // Start the audio element. Only the latest request may change state: a play() that a later
+  // navigation interrupted (AbortError) or superseded must not mark the player paused or show an error.
+  function playAudio() {
+    const gen = ++st.playGen;
+    audio.play().catch(err => {
+      if (gen !== st.playGen || (err && err.name === "AbortError")) return;
+      st.playing = false; st.error = err && err.name === "NotAllowedError" ? "Tap play to start audio." : null; emit();
+    });
+  }
   function thinkPause(sec) {
     st.thinking = true; audio.pause(); emit();
-    setTimeout(() => { st.thinking = false; if (st.engine === "audio" && st.playing) audio.play().catch(() => {}); emit(); }, sec * 1000);
+    const gen = st.playGen, lec = st.lec, ch = st.ch;
+    setTimeout(() => {
+      if (gen !== st.playGen || lec !== st.lec || ch !== st.ch) return; // the learner moved on meanwhile
+      st.thinking = false; if (st.engine === "audio" && st.playing) playAudio(); emit();
+    }, sec * 1000);
   }
   function fallbackToSpeech() {
     if (!synth) { st.playing = false; emit(); return; }
@@ -197,7 +256,7 @@ export function createPlayer(app) {
   function startSpeech(segIdx, play) {
     stopSpeech();
     const segs = chapterSegments(st.lec, st.ch);
-    st.speech = { segs, i: Math.min(segIdx, Math.max(0, segs.length - 1)), sentences: null, si: 0, idle: 0, gen: (st.speech?.gen || 0) + 1, waiting: false };
+    st.speech = { segs, i: Math.min(segIdx, Math.max(0, segs.length - 1)), sentences: null, si: 0, idle: 0, gen: (st.speech?.gen || 0) + 1, waiting: false, spoken: 0, retried: -1, skipped: 0, stalled: false };
     st.segIdx = st.speech.i; st.para = segs[st.speech.i]?.para ?? -1;
     st.t = segs.slice(0, st.speech.i).reduce((a, s) => a + secondsFor(wordsIn(s.text), 1), 0);
     if (play) { st.playing = true; st.ended = false; speakNext(); startWatchdog(); }
@@ -215,11 +274,11 @@ export function createPlayer(app) {
       if (!seg) { finishChapter(); return; }
       st.segIdx = sp.i; st.para = seg.para; emit();
       sp.sentences = speakable(seg.text, lexicon()).match(/[^.!?]+[.!?]*["')\]]*\s*/g) || [seg.text];
-      sp.si = 0;
+      sp.si = 0; sp.spoken = 0; sp.retried = -1;
     }
     if (sp.si >= sp.sentences.length) {
       const seg = sp.segs[sp.i];
-      st.played += secondsFor(wordsIn(seg.text), 1);
+      st.played += secondsFor(wordsIn(seg.text), 1) * (sp.spoken / Math.max(1, sp.sentences.length));
       st.t += secondsFor(wordsIn(seg.text), 1);
       sp.i++; sp.sentences = null;
       const gap = seg.kind === "prompt" ? (PROMPT_GAP + (settings().thinkPause || 0)) * 1000 : seg.kind === "title" ? 600 : 350;
@@ -238,6 +297,8 @@ export function createPlayer(app) {
     u.onstart = () => { started.t = performance.now(); };
     u.onend = () => {
       if (gen !== sp.gen) return;
+      if (started.t || !sp.stalled) creditSentence(sp, sp.si);
+      sp.stalled = false;
       // measure this voice's real pace and keep a running calibration per voice
       if (started.t) {
         const sec = (performance.now() - started.t) / 1000, w = wordsIn(text);
@@ -251,8 +312,27 @@ export function createPlayer(app) {
       }
       sp.si++; sp.idle = 0; speakNext();
     };
-    u.onerror = e => { if (gen !== sp.gen) return; if (e.error !== "interrupted" && e.error !== "canceled") { sp.si++; speakNext(); } };
-    try { synth.speak(u); } catch { sp.si++; setTimeout(speakNext, 50); }
+    u.onerror = e => { if (gen !== sp.gen) return; if (e.error !== "interrupted" && e.error !== "canceled") sentenceFailed(sp); };
+    try { synth.speak(u); } catch { sentenceFailed(sp); }
+  }
+  // Credit the words of one spoken sentence as a slice of the chapter (by word position).
+  function creditSentence(sp, si) {
+    const words = sp.segs.map(s => wordsIn(s.text)), total = words.reduce((a, b) => a + b, 0) || 1;
+    const before = words.slice(0, sp.i).reduce((a, b) => a + b, 0);
+    const sw = sp.sentences.map(x => wordsIn(x)), segW = sw.reduce((a, b) => a + b, 0) || 1;
+    const inSeg = sw.slice(0, si).reduce((a, b) => a + b, 0);
+    const a = (before + words[sp.i] * inSeg / segW) / total, b = (before + words[sp.i] * (inSeg + sw[si]) / segW) / total;
+    sp.spoken++;
+    credit(a, b);
+  }
+  // A sentence the device voice could not speak (error or stall): try it once more, then move on
+  // without crediting it, and tell the learner instead of skipping silently.
+  function sentenceFailed(sp) {
+    try { synth.cancel(); } catch { /* ignore */ }
+    if (sp.retried !== sp.si) { sp.retried = sp.si; sp.stalled = false; setTimeout(() => { if (st.speech === sp && st.playing) speakNext(); }, 120); return; }
+    sp.skipped = (sp.skipped || 0) + 1;
+    st.notice = `The device voice could not read ${sp.skipped === 1 ? "a sentence" : `${sp.skipped} sentences`} in chapter ${st.ch + 1}, so ${sp.skipped === 1 ? "it was" : "they were"} skipped and not counted as heard. Recorded audio, or another voice in Settings, may read it.`;
+    sp.si++; emit(); setTimeout(() => { if (st.speech === sp && st.playing) speakNext(); }, 50);
   }
   function startWatchdog() {
     clearInterval(timer);
@@ -261,7 +341,7 @@ export function createPlayer(app) {
       if (!st.playing || !sp) { clearInterval(timer); return; }
       if (sp.waiting) { sp.idle = 0; return; }
       try { if (synth.speaking || synth.pending) { sp.idle = 0; return; } } catch { /* ignore */ }
-      if (++sp.idle >= 6) { sp.idle = 0; sp.si++; speakNext(); } // stalled: move on (OHS watchdog pattern)
+      if (++sp.idle >= 6) { sp.idle = 0; sp.stalled = true; sentenceFailed(sp); } // stalled: retry once, then move on (OHS watchdog pattern)
     }, 250);
   }
 
@@ -273,12 +353,15 @@ export function createPlayer(app) {
     st.completedNow = null; st.error = null; st.ended = false;
     if (!st.lec) { st.error = "Lecture not found."; emit(); return; }
     const resume = from === "resume" ? app.data(st.courseId).listening.perLecture[st.lec.id] : from;
-    const ch = resume && resume.ch < chapters().length ? resume.ch : 0;
-    openChapter(ch, resume ? (resume.t || 0) : 0, autoplay, resume ? resume.seg : 0);
+    const ok = resume && Number.isInteger(resume.ch) && resume.ch < chapters().length; // a place in a chapter that no longer exists restarts the lecture
+    st.notice = null;
+    openChapter(ok ? resume.ch : 0, ok ? (resume.t || 0) : 0, autoplay, ok ? resume.seg : 0);
   }
   function openChapter(ch, t, autoplay, seg = 0) {
     stopSpeech();
-    st.ch = ch; st.played = 0; st.lastT = null; st.t = t || 0; st.thinking = false;
+    st.ch = ch; st.played = 0; st.lastT = null; st.thinking = false;
+    st.t = Math.max(0, Math.min(Number(t) || 0, Math.max(0, chapterSeconds(ch) - 1))); // never resume past the end of the chapter
+    st.cov = loadCov(st.lec.id, ch);
     st.engine = pickEngine(ch);
     if (!st.engine) { st.playing = false; st.error = "No audio is available for this chapter and this browser has no speech synthesis."; emit(); return; }
     if (st.engine === "audio") {
@@ -290,8 +373,8 @@ export function createPlayer(app) {
       if (autoplay) {
         st.playing = true;
         // must be called synchronously from a user gesture the first time (iOS)
-        audio.play().catch(err => { st.playing = false; st.error = err && err.name === "NotAllowedError" ? "Tap play to start audio." : null; emit(); });
-      } else { audio.pause(); st.playing = false; }
+        playAudio();
+      } else { st.playGen++; audio.pause(); st.playing = false; }
       updateMediaSession(); emit();
     } else {
       if (audio) audio.pause();
@@ -358,7 +441,7 @@ export function createPlayer(app) {
       if (!st.lec) return;
       st.error = null;
       if (st.ended) { if (st.qi + 1 < st.queue.length) openLecture(st.qi + 1, "resume", true); else api.restart(); return; }
-      if (st.engine === "audio") { st.playing = true; audio.playbackRate = rate(); audio.play().catch(() => { st.playing = false; emit(); }); }
+      if (st.engine === "audio") { st.playing = true; audio.playbackRate = rate(); playAudio(); }
       else if (st.engine === "speech") { if (!st.playing) startSpeech(st.speech ? st.speech.i : st.segIdx, true); }
       updateMediaSession(); emit();
     },
@@ -402,12 +485,12 @@ export function createPlayer(app) {
       if (!st.lec) return;
       st.played = 0;
       if (st.ch + 1 < chapters().length) openChapter(st.ch + 1, 0, st.playing || st.thinking);
-      else if (st.qi + 1 < st.queue.length) openLecture(st.qi + 1, null, st.playing);
+      else if (st.qi + 1 < st.queue.length) openLecture(st.qi + 1, "resume", st.playing || st.thinking);
     },
     prevChapter() {
       if (!st.lec) return;
       const restartCur = st.t > 5 || st.ch === 0;
-      if (restartCur && st.ch === 0 && st.t <= 5 && st.qi > 0) { openLecture(st.qi - 1, null, st.playing); return; }
+      if (restartCur && st.ch === 0 && st.t <= 5 && st.qi > 0) { openLecture(st.qi - 1, "resume", st.playing); return; }
       openChapter(restartCur ? st.ch : st.ch - 1, 0, st.playing);
     },
     gotoChapter(i) { if (st.lec && i >= 0 && i < chapters().length) openChapter(i, 0, true); },
@@ -431,7 +514,7 @@ export function createPlayer(app) {
     setAutoAdvance(b) { setSettings({ autoAdvance: !!b }); emit(); },
     // Saved resume point for any lecture ({ch, t, seg, ts} or null).
     positionOf(courseId, lecId) { return app.data(courseId).listening.perLecture[lecId] || null; },
-    chapterSeconds: (lec, ch, cat = st.cat) => { const m = cat?.audio?.lectures?.[lec.id]?.chapters?.find(c => c.index === ch); return m && m.hash === chapterHash(lec, ch) ? m.duration : secondsFor(lec.chapterWords[ch], 1); },
+    chapterSeconds: (lec, ch, cat = st.cat) => chapterDurations(cat, lec)[ch] ?? secondsFor(lec.chapterWords[ch], 1),
     settings, SPEEDS,
     _audio: audio // exposed for tests
   };
