@@ -2,7 +2,7 @@
  "schema": 1,
  "courseId": "d465",
  "engine": "Kokoro-82M v1.0 (Apache-2.0) via kokoro-onnx",
- "voice": "af_heart",
+ "voice": "bf_lily",
  "synthSpeed": 0.92,
  "targetWpm": 150.0,
  "format": "mp3 mono 24000 Hz 40kbps",
@@ -12,168 +12,175 @@
     {
      "index": 0,
      "hash": "4e6b5707",
-     "file": "d465.lec.orientation/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.orientation/0-bf_lily.mp3",
      "duration": 110.04,
      "words": 275,
-     "rawWpm": 144.4,
-     "tempo": 1.0391,
+     "rawWpm": 153.3,
+     "tempo": 0.9782,
+     "synthSpeed": 0.856,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.55
+       "end": 3.8
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.23,
-       "end": 17.47
+       "start": 4.51,
+       "end": 18.13
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 18.0,
-       "end": 44.83
+       "start": 18.69,
+       "end": 44.56
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 45.36,
-       "end": 82.81
+       "start": 45.13,
+       "end": 83.32
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 83.34,
-       "end": 109.51
+       "start": 83.89,
+       "end": 109.48
       }
      ]
     },
     {
      "index": 1,
      "hash": "9c1fee3a",
-     "file": "d465.lec.orientation/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.orientation/1-bf_lily.mp3",
      "duration": 74.83,
      "words": 187,
-     "rawWpm": 170.7,
-     "tempo": 0.8787,
+     "rawWpm": 142.4,
+     "tempo": 1.0535,
+     "synthSpeed": 0.736,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.65
+       "end": 3.4
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.44,
-       "end": 34.73
+       "start": 4.07,
+       "end": 33.83
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 35.35,
-       "end": 57.82
+       "start": 34.35,
+       "end": 57.77
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 58.45,
-       "end": 64.25
+       "start": 58.29,
+       "end": 64.57
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 66.76,
-       "end": 73.92
+       "start": 66.66,
+       "end": 74.07
       }
      ]
     },
     {
      "index": 2,
      "hash": "45c8d610",
-     "file": "d465.lec.orientation/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.orientation/2-bf_lily.mp3",
      "duration": 69.24,
      "words": 173,
-     "rawWpm": 169.9,
-     "tempo": 0.8827,
+     "rawWpm": 140.1,
+     "tempo": 1.0707,
+     "synthSpeed": 0.75,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.76
+       "end": 3.37
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.55,
-       "end": 32.84
+       "start": 4.02,
+       "end": 31.22
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 33.46,
-       "end": 51.74
+       "start": 31.73,
+       "end": 50.77
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 52.37,
-       "end": 68.62
+       "start": 51.28,
+       "end": 68.73
       }
      ]
     },
     {
      "index": 3,
      "hash": "d75f40a3",
-     "file": "d465.lec.orientation/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.orientation/3-bf_lily.mp3",
      "duration": 29.64,
      "words": 74,
-     "rawWpm": 141.4,
-     "tempo": 1.0607,
+     "rawWpm": 144.9,
+     "tempo": 1.0355,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.77
+       "end": 0.99
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.43,
-       "end": 3.5
+       "start": 1.67,
+       "end": 4.2
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.02,
-       "end": 12.18
+       "start": 4.74,
+       "end": 11.71
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 12.7,
-       "end": 17.95
+       "start": 12.24,
+       "end": 17.75
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 18.47,
-       "end": 23.87
+       "start": 18.28,
+       "end": 23.77
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 24.39,
-       "end": 29.12
+       "start": 24.3,
+       "end": 29.11
       }
      ]
     }
@@ -185,143 +192,149 @@
     {
      "index": 0,
      "hash": "e9dbe6cc",
-     "file": "d465.lec.sheets-sort-filter/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-sort-filter/0-bf_lily.mp3",
      "duration": 46.85,
      "words": 117,
-     "rawWpm": 154.0,
-     "tempo": 0.9738,
+     "rawWpm": 153.2,
+     "tempo": 0.9789,
+     "synthSpeed": 0.809,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.37
+       "end": 5.89
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 6.09,
-       "end": 33.33
+       "start": 6.61,
+       "end": 32.63
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 33.89,
-       "end": 46.28
+       "start": 33.2,
+       "end": 46.29
       }
      ]
     },
     {
      "index": 1,
      "hash": "e5f91583",
-     "file": "d465.lec.sheets-sort-filter/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-sort-filter/1-bf_lily.mp3",
      "duration": 139.25,
      "words": 348,
-     "rawWpm": 160.0,
-     "tempo": 0.9374,
+     "rawWpm": 139.6,
+     "tempo": 1.0747,
+     "synthSpeed": 0.789,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.98
+       "end": 3.51
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.73,
-       "end": 27.04
+       "start": 4.17,
+       "end": 27.16
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 27.63,
-       "end": 43.47
+       "start": 27.67,
+       "end": 43.86
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 44.06,
-       "end": 61.39
+       "start": 44.37,
+       "end": 62.0
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 61.97,
-       "end": 89.52
+       "start": 62.51,
+       "end": 89.32
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 90.11,
-       "end": 96.62
+       "start": 89.83,
+       "end": 97.04
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 98.97,
-       "end": 110.12
+       "start": 99.09,
+       "end": 110.77
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 110.98,
-       "end": 138.66
+       "start": 111.51,
+       "end": 138.74
       }
      ]
     },
     {
      "index": 2,
      "hash": "eddf159e",
-     "file": "d465.lec.sheets-sort-filter/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-sort-filter/2-bf_lily.mp3",
      "duration": 119.23,
      "words": 298,
-     "rawWpm": 152.6,
-     "tempo": 0.983,
+     "rawWpm": 153.5,
+     "tempo": 0.9769,
+     "synthSpeed": 0.82,
      "measuredWpm": 150.0,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.28
+       "end": 3.78
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.99,
-       "end": 26.37
+       "start": 4.5,
+       "end": 26.27
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 26.93,
-       "end": 49.35
+       "start": 26.84,
+       "end": 48.85
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 49.91,
-       "end": 57.92
+       "start": 49.42,
+       "end": 57.7
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 60.16,
-       "end": 72.38
+       "start": 59.95,
+       "end": 72.12
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 73.2,
-       "end": 100.23
+       "start": 72.93,
+       "end": 99.15
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 100.79,
+       "start": 99.71,
        "end": 118.67
       }
      ]
@@ -329,96 +342,100 @@
     {
      "index": 3,
      "hash": "ae975246",
-     "file": "d465.lec.sheets-sort-filter/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-sort-filter/3-bf_lily.mp3",
      "duration": 56.83,
      "words": 142,
-     "rawWpm": 156.6,
-     "tempo": 0.9581,
+     "rawWpm": 152.8,
+     "tempo": 0.9814,
+     "synthSpeed": 0.825,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.14
+       "end": 3.57
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.87,
-       "end": 18.42
+       "start": 4.28,
+       "end": 18.24
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 18.99,
-       "end": 30.05
+       "start": 18.81,
+       "end": 30.18
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 30.62,
-       "end": 38.68
+       "start": 30.74,
+       "end": 38.72
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 39.26,
-       "end": 56.26
+       "start": 39.28,
+       "end": 56.27
       }
      ]
     },
     {
      "index": 4,
      "hash": "fb403414",
-     "file": "d465.lec.sheets-sort-filter/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-sort-filter/4-bf_lily.mp3",
      "duration": 30.43,
      "words": 76,
-     "rawWpm": 133.3,
-     "tempo": 1.1253,
+     "rawWpm": 141.6,
+     "tempo": 1.0593,
+     "synthSpeed": 1.046,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.72
+       "end": 0.87
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.34,
-       "end": 3.77
+       "start": 1.53,
+       "end": 4.29
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.26,
-       "end": 8.32
+       "start": 4.81,
+       "end": 8.92
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 8.81,
-       "end": 12.8
+       "start": 9.44,
+       "end": 13.33
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 13.29,
-       "end": 17.43
+       "start": 13.85,
+       "end": 18.05
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 17.91,
-       "end": 24.75
+       "start": 18.57,
+       "end": 24.82
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 25.24,
-       "end": 29.94
+       "start": 25.34,
+       "end": 29.91
       }
      ]
     }
@@ -430,35 +447,37 @@
     {
      "index": 0,
      "hash": "c0c26fe0",
-     "file": "d465.lec.sql-filter-sort/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-filter-sort/0-bf_lily.mp3",
      "duration": 55.25,
      "words": 138,
-     "rawWpm": 151.0,
-     "tempo": 0.9933,
+     "rawWpm": 152.1,
+     "tempo": 0.986,
+     "synthSpeed": 0.844,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.14
+       "end": 5.48
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 5.84,
-       "end": 17.62
+       "start": 6.19,
+       "end": 18.51
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 18.18,
-       "end": 39.65
+       "start": 19.07,
+       "end": 39.88
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 40.21,
+       "start": 40.44,
        "end": 54.69
       }
      ]
@@ -466,107 +485,111 @@
     {
      "index": 1,
      "hash": "e5d8dbcc",
-     "file": "d465.lec.sql-filter-sort/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-filter-sort/1-bf_lily.mp3",
      "duration": 93.24,
      "words": 233,
-     "rawWpm": 152.2,
-     "tempo": 0.9858,
+     "rawWpm": 155.0,
+     "tempo": 0.9677,
+     "synthSpeed": 0.841,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.88
+       "end": 4.28
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.59,
-       "end": 19.48
+       "start": 5.0,
+       "end": 20.15
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 20.04,
-       "end": 44.5
+       "start": 20.72,
+       "end": 44.17
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 45.06,
-       "end": 49.93
+       "start": 44.74,
+       "end": 50.21
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 52.17,
-       "end": 57.69
+       "start": 52.48,
+       "end": 58.24
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 58.5,
-       "end": 83.03
+       "start": 59.06,
+       "end": 83.08
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 83.59,
-       "end": 92.68
+       "start": 83.65,
+       "end": 92.67
       }
      ]
     },
     {
      "index": 2,
      "hash": "a2010aa3",
-     "file": "d465.lec.sql-filter-sort/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-filter-sort/2-bf_lily.mp3",
      "duration": 94.03,
      "words": 235,
-     "rawWpm": 153.5,
-     "tempo": 0.9769,
+     "rawWpm": 153.4,
+     "tempo": 0.9776,
+     "synthSpeed": 0.834,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.73
+       "end": 3.23
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.45,
-       "end": 22.17
+       "start": 3.95,
+       "end": 22.13
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 22.73,
-       "end": 44.4
+       "start": 22.69,
+       "end": 44.41
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 44.96,
-       "end": 66.94
+       "start": 44.98,
+       "end": 66.54
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 67.5,
-       "end": 71.11
+       "start": 67.11,
+       "end": 71.39
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 73.36,
-       "end": 81.18
+       "start": 73.64,
+       "end": 81.43
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 82.0,
+       "start": 82.25,
        "end": 93.47
       }
      ]
@@ -574,90 +597,93 @@
     {
      "index": 3,
      "hash": "ae88dbbe",
-     "file": "d465.lec.sql-filter-sort/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-filter-sort/3-bf_lily.mp3",
      "duration": 62.83,
      "words": 157,
-     "rawWpm": 150.0,
-     "tempo": 1.0001,
+     "rawWpm": 152.4,
+     "tempo": 0.9845,
+     "synthSpeed": 0.85,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.8
+       "end": 3.3
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.5,
-       "end": 28.42
+       "start": 4.01,
+       "end": 28.16
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 28.97,
-       "end": 44.15
+       "start": 28.72,
+       "end": 43.76
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 44.7,
-       "end": 62.28
+       "start": 44.32,
+       "end": 62.27
       }
      ]
     },
     {
      "index": 4,
      "hash": "8555642e",
-     "file": "d465.lec.sql-filter-sort/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-filter-sort/4-bf_lily.mp3",
      "duration": 34.85,
      "words": 87,
-     "rawWpm": 149.5,
-     "tempo": 1.0032,
+     "rawWpm": 147.2,
+     "tempo": 1.0192,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.81
+       "end": 1.01
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.51,
-       "end": 3.96
+       "start": 1.69,
+       "end": 4.61
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.51,
-       "end": 8.96
+       "start": 5.15,
+       "end": 9.82
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 9.51,
-       "end": 13.64
+       "start": 10.36,
+       "end": 14.53
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 14.19,
-       "end": 20.72
+       "start": 15.07,
+       "end": 21.43
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 21.27,
-       "end": 26.3
+       "start": 21.97,
+       "end": 26.68
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 26.85,
-       "end": 34.3
+       "start": 27.22,
+       "end": 34.31
       }
      ]
     }
@@ -669,132 +695,136 @@
     {
      "index": 0,
      "hash": "68e4a582",
-     "file": "d465.lec.review.m1/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m1/0-bf_lily.mp3",
      "duration": 79.63,
      "words": 199,
-     "rawWpm": 133.4,
-     "tempo": 1.1244,
+     "rawWpm": 143.6,
+     "tempo": 1.0445,
+     "synthSpeed": 1.005,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 4.35
+       "end": 4.29
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.97,
+       "start": 4.96,
        "end": 11.42
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 11.91,
-       "end": 20.99
+       "start": 11.94,
+       "end": 20.77
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 21.47,
-       "end": 25.46
+       "start": 21.3,
+       "end": 25.26
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 25.95,
-       "end": 35.02
+       "start": 25.79,
+       "end": 34.72
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 35.51,
-       "end": 39.61
+       "start": 35.24,
+       "end": 39.29
       },
       {
        "para": 5,
        "kind": "prompt",
-       "start": 40.1,
-       "end": 43.84
+       "start": 39.82,
+       "end": 43.47
       },
       {
        "para": 5,
        "kind": "answer",
-       "start": 45.8,
-       "end": 49.41
+       "start": 45.58,
+       "end": 49.36
       },
       {
        "para": 6,
        "kind": "para",
-       "start": 50.12,
-       "end": 54.62
+       "start": 50.13,
+       "end": 54.68
       },
       {
        "para": 7,
        "kind": "para",
-       "start": 55.1,
-       "end": 61.33
+       "start": 55.21,
+       "end": 61.28
       },
       {
        "para": 8,
        "kind": "para",
-       "start": 61.82,
-       "end": 64.91
+       "start": 61.81,
+       "end": 64.81
       },
       {
        "para": 9,
        "kind": "prompt",
-       "start": 65.4,
-       "end": 70.07
+       "start": 65.34,
+       "end": 70.02
       },
       {
        "para": 9,
        "kind": "answer",
-       "start": 72.03,
-       "end": 78.92
+       "start": 72.12,
+       "end": 78.87
       }
      ]
     },
     {
      "index": 1,
      "hash": "8579835d",
-     "file": "d465.lec.review.m1/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m1/1-bf_lily.mp3",
      "duration": 16.85,
      "words": 42,
-     "rawWpm": 130.5,
-     "tempo": 1.1491,
+     "rawWpm": 139.0,
+     "tempo": 1.0793,
+     "synthSpeed": 1.095,
      "measuredWpm": 149.6,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.71
+       "end": 0.81
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.32,
-       "end": 3.96
+       "start": 1.46,
+       "end": 4.1
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.44,
-       "end": 8.28
+       "start": 4.61,
+       "end": 8.36
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 8.76,
-       "end": 11.98
+       "start": 8.87,
+       "end": 12.06
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 12.46,
-       "end": 16.37
+       "start": 12.57,
+       "end": 16.34
       }
      ]
     }
@@ -806,89 +836,93 @@
     {
      "index": 0,
      "hash": "767f37a7",
-     "file": "d465.lec.sheets-text-format/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-text-format/0-bf_lily.mp3",
      "duration": 50.83,
      "words": 127,
-     "rawWpm": 148.8,
-     "tempo": 1.008,
+     "rawWpm": 153.4,
+     "tempo": 0.9778,
+     "synthSpeed": 0.839,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.1
+       "end": 5.76
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 5.8,
-       "end": 26.23
+       "start": 6.48,
+       "end": 27.02
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 26.78,
-       "end": 50.29
+       "start": 27.59,
+       "end": 50.27
       }
      ]
     },
     {
      "index": 1,
      "hash": "1062e8f8",
-     "file": "d465.lec.sheets-text-format/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-text-format/1-bf_lily.mp3",
      "duration": 140.04,
      "words": 350,
      "rawWpm": 154.0,
-     "tempo": 0.9739,
+     "tempo": 0.9742,
+     "synthSpeed": 0.814,
      "measuredWpm": 150.0,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.02
+       "end": 2.67
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 2.73,
-       "end": 20.24
+       "start": 3.39,
+       "end": 21.48
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 20.81,
-       "end": 46.58
+       "start": 22.05,
+       "end": 47.04
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 47.14,
-       "end": 80.0
+       "start": 47.61,
+       "end": 80.2
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 80.57,
-       "end": 84.88
+       "start": 80.76,
+       "end": 85.4
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 87.14,
-       "end": 94.18
+       "start": 87.66,
+       "end": 95.26
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 95.0,
-       "end": 112.73
+       "start": 96.09,
+       "end": 114.11
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 113.29,
+       "start": 114.68,
        "end": 139.48
       }
      ]
@@ -896,138 +930,143 @@
     {
      "index": 2,
      "hash": "d74c55c1",
-     "file": "d465.lec.sheets-text-format/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-text-format/2-bf_lily.mp3",
      "duration": 90.05,
      "words": 225,
-     "rawWpm": 151.5,
-     "tempo": 0.9903,
+     "rawWpm": 154.0,
+     "tempo": 0.9739,
+     "synthSpeed": 0.83,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.28
+       "end": 3.92
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.98,
-       "end": 31.16
+       "start": 4.64,
+       "end": 30.09
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 31.72,
-       "end": 48.9
+       "start": 30.65,
+       "end": 47.53
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 49.45,
-       "end": 54.09
+       "start": 48.09,
+       "end": 53.2
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 56.31,
-       "end": 66.12
+       "start": 55.46,
+       "end": 65.98
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 66.93,
-       "end": 89.49
+       "start": 66.8,
+       "end": 89.48
       }
      ]
     },
     {
      "index": 3,
      "hash": "53ea1073",
-     "file": "d465.lec.sheets-text-format/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-text-format/3-bf_lily.mp3",
      "duration": 61.63,
      "words": 154,
-     "rawWpm": 144.8,
-     "tempo": 1.0359,
+     "rawWpm": 157.9,
+     "tempo": 0.95,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.81
+       "end": 4.07
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.49,
-       "end": 22.48
+       "start": 4.8,
+       "end": 22.6
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 23.01,
-       "end": 36.07
+       "start": 23.18,
+       "end": 36.7
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 36.6,
-       "end": 61.1
+       "start": 37.28,
+       "end": 61.05
       }
      ]
     },
     {
      "index": 4,
      "hash": "88713944",
-     "file": "d465.lec.sheets-text-format/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-text-format/4-bf_lily.mp3",
      "duration": 32.45,
      "words": 81,
-     "rawWpm": 121.7,
-     "tempo": 1.2323,
+     "rawWpm": 137.3,
+     "tempo": 1.0927,
+     "synthSpeed": 1.126,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.66
+       "end": 0.78
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.23,
-       "end": 3.57
+       "start": 1.42,
+       "end": 4.18
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.02,
-       "end": 9.48
+       "start": 4.68,
+       "end": 10.1
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 9.92,
-       "end": 15.19
+       "start": 10.6,
+       "end": 15.69
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 15.64,
-       "end": 21.28
+       "start": 16.19,
+       "end": 21.41
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 21.72,
-       "end": 27.43
+       "start": 21.92,
+       "end": 27.22
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 27.87,
-       "end": 32.0
+       "start": 27.72,
+       "end": 31.94
       }
      ]
     }
@@ -1039,216 +1078,226 @@
     {
      "index": 0,
      "hash": "cd17a17a",
-     "file": "d465.lec.sql-clean-convert/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-clean-convert/0-bf_lily.mp3",
      "duration": 56.83,
      "words": 142,
-     "rawWpm": 158.0,
-     "tempo": 0.9492,
+     "rawWpm": 137.8,
+     "tempo": 1.0882,
+     "synthSpeed": 0.779,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.69
+       "end": 6.55
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 6.43,
-       "end": 32.49
+       "start": 7.2,
+       "end": 32.69
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 33.07,
-       "end": 56.25
+       "start": 33.2,
+       "end": 56.33
       }
      ]
     },
     {
      "index": 1,
      "hash": "5ec991c2",
-     "file": "d465.lec.sql-clean-convert/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-clean-convert/1-bf_lily.mp3",
      "duration": 100.85,
      "words": 252,
-     "rawWpm": 149.8,
-     "tempo": 1.0012,
+     "rawWpm": 154.0,
+     "tempo": 0.9739,
+     "synthSpeed": 0.842,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.71
+       "end": 3.4
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.41,
-       "end": 20.04
+       "start": 4.12,
+       "end": 20.16
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 20.58,
-       "end": 43.5
+       "start": 20.72,
+       "end": 43.34
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 44.05,
-       "end": 69.95
+       "start": 43.91,
+       "end": 68.5
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 70.5,
-       "end": 75.75
+       "start": 69.06,
+       "end": 74.65
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 77.95,
-       "end": 82.76
+       "start": 76.91,
+       "end": 82.21
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 83.56,
-       "end": 100.3
+       "start": 83.04,
+       "end": 100.28
       }
      ]
     },
     {
      "index": 2,
      "hash": "4641f7a5",
-     "file": "d465.lec.sql-clean-convert/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-clean-convert/2-bf_lily.mp3",
      "duration": 67.63,
      "words": 169,
-     "rawWpm": 150.7,
-     "tempo": 0.9954,
+     "rawWpm": 152.3,
+     "tempo": 0.9847,
+     "synthSpeed": 0.838,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 1.99
+       "end": 2.56
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 2.7,
-       "end": 28.13
+       "start": 3.27,
+       "end": 28.09
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 28.68,
-       "end": 51.9
+       "start": 28.65,
+       "end": 51.58
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 52.46,
-       "end": 67.08
+       "start": 52.14,
+       "end": 67.07
       }
      ]
     },
     {
      "index": 3,
      "hash": "0e2faf0d",
-     "file": "d465.lec.sql-clean-convert/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-clean-convert/3-bf_lily.mp3",
      "duration": 57.65,
      "words": 144,
-     "rawWpm": 144.2,
-     "tempo": 1.04,
+     "rawWpm": 156.4,
+     "tempo": 0.9593,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.55
+       "end": 2.98
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.22,
-       "end": 25.0
+       "start": 3.71,
+       "end": 24.86
       },
       {
        "para": 1,
        "kind": "prompt",
-       "start": 25.53,
-       "end": 29.35
+       "start": 25.43,
+       "end": 29.48
       },
       {
        "para": 1,
        "kind": "answer",
-       "start": 31.47,
-       "end": 35.24
+       "start": 31.78,
+       "end": 35.98
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 36.01,
-       "end": 57.12
+       "start": 36.82,
+       "end": 57.07
       }
      ]
     },
     {
      "index": 4,
      "hash": "d52fab58",
-     "file": "d465.lec.sql-clean-convert/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-clean-convert/4-bf_lily.mp3",
      "duration": 30.84,
      "words": 77,
-     "rawWpm": 126.0,
-     "tempo": 1.1903,
+     "rawWpm": 138.0,
+     "tempo": 1.0871,
+     "synthSpeed": 1.109,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.68
+       "end": 0.81
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.27,
-       "end": 3.68
+       "start": 1.45,
+       "end": 4.2
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.14,
-       "end": 9.15
+       "start": 4.71,
+       "end": 9.58
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 9.61,
-       "end": 15.58
+       "start": 10.09,
+       "end": 15.84
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 16.05,
-       "end": 21.48
+       "start": 16.35,
+       "end": 21.26
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 21.95,
-       "end": 24.98
+       "start": 21.77,
+       "end": 24.99
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 25.44,
-       "end": 30.38
+       "start": 25.5,
+       "end": 30.33
       }
      ]
     }
@@ -1260,192 +1309,200 @@
     {
      "index": 0,
      "hash": "509cd10f",
-     "file": "d465.lec.sheets-validation/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-validation/0-bf_lily.mp3",
      "duration": 38.45,
      "words": 96,
-     "rawWpm": 146.9,
-     "tempo": 1.0213,
+     "rawWpm": 158.4,
+     "tempo": 0.9469,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.04
+       "end": 5.26
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 5.73,
-       "end": 16.79
+       "start": 6.0,
+       "end": 17.48
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 17.33,
-       "end": 37.91
+       "start": 18.06,
+       "end": 37.87
       }
      ]
     },
     {
      "index": 1,
      "hash": "45e442e8",
-     "file": "d465.lec.sheets-validation/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-validation/1-bf_lily.mp3",
      "duration": 91.25,
      "words": 228,
-     "rawWpm": 150.3,
-     "tempo": 0.9983,
+     "rawWpm": 153.0,
+     "tempo": 0.9802,
+     "synthSpeed": 0.855,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.63
+       "end": 3.05
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.33,
-       "end": 22.64
+       "start": 3.76,
+       "end": 22.27
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 23.19,
-       "end": 38.59
+       "start": 22.83,
+       "end": 37.92
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 39.14,
-       "end": 58.7
+       "start": 38.48,
+       "end": 57.91
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 59.25,
-       "end": 63.49
+       "start": 58.47,
+       "end": 62.91
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 65.69,
-       "end": 72.43
+       "start": 65.16,
+       "end": 72.23
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 73.23,
-       "end": 90.7
+       "start": 73.05,
+       "end": 90.69
       }
      ]
     },
     {
      "index": 2,
      "hash": "29565199",
-     "file": "d465.lec.sheets-validation/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-validation/2-bf_lily.mp3",
      "duration": 78.84,
      "words": 197,
-     "rawWpm": 135.9,
-     "tempo": 1.1039,
+     "rawWpm": 145.0,
+     "tempo": 1.0346,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.47
+       "end": 2.89
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.11,
-       "end": 17.65
+       "start": 3.57,
+       "end": 17.84
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 18.15,
-       "end": 38.31
+       "start": 18.37,
+       "end": 37.7
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 38.81,
-       "end": 42.37
+       "start": 38.24,
+       "end": 42.09
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 44.36,
-       "end": 51.42
+       "start": 44.22,
+       "end": 51.34
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 52.15,
-       "end": 65.95
+       "start": 52.11,
+       "end": 65.69
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 66.45,
-       "end": 78.34
+       "start": 66.22,
+       "end": 78.31
       }
      ]
     },
     {
      "index": 3,
      "hash": "0fef0793",
-     "file": "d465.lec.sheets-validation/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-validation/3-bf_lily.mp3",
      "duration": 27.65,
      "words": 69,
-     "rawWpm": 118.9,
-     "tempo": 1.2611,
+     "rawWpm": 134.3,
+     "tempo": 1.1165,
+     "synthSpeed": 1.15,
      "measuredWpm": 149.7,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.64
+       "end": 0.75
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.2,
-       "end": 3.78
+       "start": 1.37,
+       "end": 4.0
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.21,
-       "end": 8.86
+       "start": 4.49,
+       "end": 9.03
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 9.29,
-       "end": 13.9
+       "start": 9.52,
+       "end": 13.73
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 14.34,
-       "end": 18.14
+       "start": 14.22,
+       "end": 18.01
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 18.57,
-       "end": 22.81
+       "start": 18.51,
+       "end": 22.51
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 23.25,
-       "end": 27.21
+       "start": 23.0,
+       "end": 27.15
       }
      ]
     }
@@ -1457,126 +1514,130 @@
     {
      "index": 0,
      "hash": "c1876b95",
-     "file": "d465.lec.review.m2/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m2/0-bf_lily.mp3",
      "duration": 70.44,
      "words": 176,
-     "rawWpm": 119.1,
-     "tempo": 1.2593,
+     "rawWpm": 136.2,
+     "tempo": 1.1011,
+     "synthSpeed": 1.136,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 4.37
+       "end": 4.26
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.93,
-       "end": 8.03
+       "start": 4.9,
+       "end": 8.1
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 8.47,
-       "end": 16.32
+       "start": 8.6,
+       "end": 16.33
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 16.75,
-       "end": 22.67
+       "start": 16.83,
+       "end": 22.59
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 23.11,
-       "end": 28.72
+       "start": 23.09,
+       "end": 28.36
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 29.15,
-       "end": 34.16
+       "start": 28.86,
+       "end": 33.94
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 35.9,
-       "end": 37.48
+       "start": 35.94,
+       "end": 37.71
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 38.12,
-       "end": 48.66
+       "start": 38.43,
+       "end": 48.42
       },
       {
        "para": 6,
        "kind": "para",
-       "start": 49.1,
-       "end": 51.98
+       "start": 48.92,
+       "end": 51.94
       },
       {
        "para": 7,
        "kind": "para",
-       "start": 52.41,
-       "end": 59.21
+       "start": 52.44,
+       "end": 58.82
       },
       {
        "para": 8,
        "kind": "prompt",
-       "start": 59.65,
-       "end": 64.29
+       "start": 59.32,
+       "end": 63.99
       },
       {
        "para": 8,
        "kind": "answer",
-       "start": 66.04,
-       "end": 69.8
+       "start": 65.99,
+       "end": 69.71
       }
      ]
     },
     {
      "index": 1,
      "hash": "875527f7",
-     "file": "d465.lec.review.m2/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m2/1-bf_lily.mp3",
      "duration": 18.84,
      "words": 47,
-     "rawWpm": 110.3,
-     "tempo": 1.3594,
+     "rawWpm": 129.1,
+     "tempo": 1.1619,
+     "synthSpeed": 1.2,
      "measuredWpm": 149.7,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.6
+       "end": 0.66
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.11,
-       "end": 3.72
+       "start": 1.27,
+       "end": 3.97
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.13,
-       "end": 8.09
+       "start": 4.45,
+       "end": 8.33
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 8.5,
-       "end": 13.37
+       "start": 8.8,
+       "end": 13.36
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 13.78,
-       "end": 18.43
+       "start": 13.84,
+       "end": 18.37
       }
      ]
     }
@@ -1588,167 +1649,175 @@
     {
      "index": 0,
      "hash": "9a7f27aa",
-     "file": "d465.lec.sheets-lookup/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-lookup/0-bf_lily.mp3",
      "duration": 44.04,
      "words": 110,
-     "rawWpm": 164.9,
-     "tempo": 0.9098,
+     "rawWpm": 139.1,
+     "tempo": 1.0785,
+     "synthSpeed": 0.77,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.96
+       "end": 6.3
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 6.73,
-       "end": 26.38
+       "start": 6.95,
+       "end": 26.31
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 26.98,
-       "end": 43.43
+       "start": 26.82,
+       "end": 43.53
       }
      ]
     },
     {
      "index": 1,
      "hash": "1e000dab",
-     "file": "d465.lec.sheets-lookup/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-lookup/1-bf_lily.mp3",
      "duration": 107.23,
      "words": 268,
-     "rawWpm": 148.9,
-     "tempo": 1.0076,
+     "rawWpm": 152.6,
+     "tempo": 0.983,
+     "synthSpeed": 0.803,
      "measuredWpm": 150.0,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.99
+       "end": 3.78
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.68,
-       "end": 22.13
+       "start": 4.49,
+       "end": 23.16
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 22.67,
-       "end": 53.1
+       "start": 23.72,
+       "end": 50.42
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 53.65,
-       "end": 88.37
+       "start": 50.98,
+       "end": 86.82
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 88.92,
-       "end": 96.61
+       "start": 87.38,
+       "end": 95.84
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 98.79,
-       "end": 106.44
+       "start": 98.08,
+       "end": 106.42
       }
      ]
     },
     {
      "index": 2,
      "hash": "06f1e080",
-     "file": "d465.lec.sheets-lookup/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-lookup/2-bf_lily.mp3",
      "duration": 100.03,
      "words": 250,
-     "rawWpm": 157.1,
-     "tempo": 0.955,
+     "rawWpm": 152.2,
+     "tempo": 0.9857,
+     "synthSpeed": 0.808,
      "measuredWpm": 150.0,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.49
+       "end": 4.05
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.22,
-       "end": 30.07
+       "start": 4.76,
+       "end": 29.33
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 30.65,
-       "end": 45.71
+       "start": 29.89,
+       "end": 45.78
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 46.29,
-       "end": 53.04
+       "start": 46.34,
+       "end": 53.46
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 55.34,
-       "end": 64.19
+       "start": 55.69,
+       "end": 64.79
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 65.03,
-       "end": 99.46
+       "start": 65.6,
+       "end": 99.47
       }
      ]
     },
     {
      "index": 3,
      "hash": "65870abc",
-     "file": "d465.lec.sheets-lookup/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-lookup/3-bf_lily.mp3",
      "duration": 70.03,
      "words": 175,
-     "rawWpm": 152.6,
-     "tempo": 0.9831,
+     "rawWpm": 152.1,
+     "tempo": 0.9865,
+     "synthSpeed": 0.831,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.67
+       "end": 3.92
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.38,
+       "start": 4.63,
        "end": 17.04
       },
       {
        "para": 1,
        "kind": "para",
        "start": 17.6,
-       "end": 35.16
+       "end": 34.91
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 35.72,
-       "end": 56.13
+       "start": 35.47,
+       "end": 56.09
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 56.69,
+       "start": 56.64,
        "end": 69.47
       }
      ]
@@ -1756,53 +1825,55 @@
     {
      "index": 4,
      "hash": "89750a41",
-     "file": "d465.lec.sheets-lookup/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-lookup/4-bf_lily.mp3",
      "duration": 33.65,
      "words": 84,
-     "rawWpm": 146.1,
-     "tempo": 1.027,
+     "rawWpm": 145.6,
+     "tempo": 1.0302,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.79
+       "end": 1.0
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.47,
-       "end": 5.26
+       "start": 1.68,
+       "end": 5.51
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 5.8,
-       "end": 12.16
+       "start": 6.05,
+       "end": 12.31
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 12.7,
-       "end": 16.17
+       "start": 12.84,
+       "end": 16.64
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 16.71,
-       "end": 22.28
+       "start": 17.17,
+       "end": 22.63
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 22.82,
-       "end": 27.92
+       "start": 23.16,
+       "end": 27.85
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 28.45,
+       "start": 28.38,
        "end": 33.11
       }
      ]
@@ -1815,222 +1886,232 @@
     {
      "index": 0,
      "hash": "206f100c",
-     "file": "d465.lec.sql-joins/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-joins/0-bf_lily.mp3",
      "duration": 66.05,
      "words": 165,
-     "rawWpm": 148.7,
-     "tempo": 1.0089,
+     "rawWpm": 153.9,
+     "tempo": 0.9746,
+     "synthSpeed": 0.84,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.84
+       "end": 6.26
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 6.53,
-       "end": 19.72
+       "start": 6.98,
+       "end": 20.81
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 20.26,
-       "end": 40.24
+       "start": 21.37,
+       "end": 41.28
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 40.79,
-       "end": 65.5
+       "start": 41.85,
+       "end": 65.48
       }
      ]
     },
     {
      "index": 1,
      "hash": "c1ae4338",
-     "file": "d465.lec.sql-joins/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-joins/1-bf_lily.mp3",
      "duration": 80.04,
      "words": 200,
-     "rawWpm": 147.3,
-     "tempo": 1.018,
+     "rawWpm": 157.6,
+     "tempo": 0.9516,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.6
+       "end": 3.05
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.29,
-       "end": 17.5
+       "start": 3.79,
+       "end": 18.19
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 18.04,
-       "end": 35.91
+       "start": 18.76,
+       "end": 36.06
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 36.45,
-       "end": 47.58
+       "start": 36.64,
+       "end": 47.92
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 48.12,
-       "end": 61.14
+       "start": 48.5,
+       "end": 60.72
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 61.68,
-       "end": 69.42
+       "start": 61.3,
+       "end": 69.15
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 71.58,
-       "end": 79.25
+       "start": 71.46,
+       "end": 79.2
       }
      ]
     },
     {
      "index": 2,
      "hash": "148e6324",
-     "file": "d465.lec.sql-joins/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-joins/2-bf_lily.mp3",
      "duration": 68.83,
      "words": 172,
-     "rawWpm": 150.2,
-     "tempo": 0.9984,
+     "rawWpm": 154.1,
+     "tempo": 0.9733,
+     "synthSpeed": 0.836,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.27
+       "end": 2.74
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 2.97,
-       "end": 22.06
+       "start": 3.46,
+       "end": 22.45
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 22.61,
-       "end": 48.3
+       "start": 23.02,
+       "end": 47.51
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 48.85,
-       "end": 57.92
+       "start": 48.07,
+       "end": 57.57
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 60.12,
-       "end": 68.03
+       "start": 59.83,
+       "end": 68.01
       }
      ]
     },
     {
      "index": 3,
      "hash": "c24a023f",
-     "file": "d465.lec.sql-joins/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-joins/3-bf_lily.mp3",
      "duration": 58.03,
      "words": 145,
-     "rawWpm": 156.5,
-     "tempo": 0.9586,
+     "rawWpm": 152.4,
+     "tempo": 0.984,
+     "synthSpeed": 0.822,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.83
+       "end": 3.51
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.56,
-       "end": 18.41
+       "start": 4.23,
+       "end": 18.76
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 18.98,
-       "end": 40.81
+       "start": 19.32,
+       "end": 40.82
       },
       {
        "para": 2,
        "kind": "para",
        "start": 41.38,
-       "end": 57.46
+       "end": 57.47
       }
      ]
     },
     {
      "index": 4,
      "hash": "afb86753",
-     "file": "d465.lec.sql-joins/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-joins/4-bf_lily.mp3",
      "duration": 34.85,
      "words": 87,
-     "rawWpm": 143.5,
-     "tempo": 1.0455,
+     "rawWpm": 140.6,
+     "tempo": 1.067,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.78
+       "end": 0.96
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.45,
-       "end": 4.35
+       "start": 1.62,
+       "end": 4.74
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.88,
-       "end": 11.17
+       "start": 5.26,
+       "end": 11.14
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 11.7,
-       "end": 18.4
+       "start": 11.66,
+       "end": 18.11
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 18.92,
-       "end": 22.34
+       "start": 18.62,
+       "end": 22.29
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 22.86,
-       "end": 28.83
+       "start": 22.8,
+       "end": 28.93
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 29.36,
-       "end": 34.32
+       "start": 29.45,
+       "end": 34.33
       }
      ]
     }
@@ -2042,126 +2123,130 @@
     {
      "index": 0,
      "hash": "7f89640b",
-     "file": "d465.lec.review.m3/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m3/0-bf_lily.mp3",
      "duration": 76.44,
      "words": 191,
-     "rawWpm": 139.5,
-     "tempo": 1.0752,
+     "rawWpm": 144.1,
+     "tempo": 1.0411,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 4.33
+       "end": 4.41
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.98,
-       "end": 7.86
+       "start": 5.08,
+       "end": 8.28
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 8.37,
-       "end": 17.16
+       "start": 8.81,
+       "end": 17.36
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 17.68,
-       "end": 24.43
+       "start": 17.88,
+       "end": 24.59
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 24.94,
-       "end": 34.09
+       "start": 25.12,
+       "end": 33.3
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 34.6,
-       "end": 39.25
+       "start": 33.83,
+       "end": 38.62
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 41.29,
-       "end": 44.91
+       "start": 40.74,
+       "end": 44.55
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 45.65,
-       "end": 54.01
+       "start": 45.32,
+       "end": 53.38
       },
       {
        "para": 6,
        "kind": "para",
-       "start": 54.52,
-       "end": 57.76
+       "start": 53.91,
+       "end": 57.12
       },
       {
        "para": 7,
        "kind": "para",
-       "start": 58.27,
-       "end": 62.63
+       "start": 57.65,
+       "end": 62.43
       },
       {
        "para": 8,
        "kind": "prompt",
-       "start": 63.15,
-       "end": 70.49
+       "start": 62.96,
+       "end": 70.22
       },
       {
        "para": 8,
        "kind": "answer",
-       "start": 72.54,
-       "end": 75.7
+       "start": 72.33,
+       "end": 75.67
       }
      ]
     },
     {
      "index": 1,
      "hash": "39597804",
-     "file": "d465.lec.review.m3/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m3/1-bf_lily.mp3",
      "duration": 16.85,
      "words": 42,
-     "rawWpm": 122.7,
-     "tempo": 1.2228,
+     "rawWpm": 135.8,
+     "tempo": 1.1047,
+     "synthSpeed": 1.141,
      "measuredWpm": 149.6,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.66
+       "end": 0.77
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.24,
-       "end": 3.53
+       "start": 1.41,
+       "end": 3.83
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 3.98,
+       "start": 4.33,
        "end": 8.67
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 9.12,
-       "end": 14.27
+       "start": 9.17,
+       "end": 13.84
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 14.72,
-       "end": 16.4
+       "start": 14.33,
+       "end": 16.35
       }
      ]
     }
@@ -2173,1241 +2258,101 @@
     {
      "index": 0,
      "hash": "1207dfa4",
-     "file": "d465.lec.sheets-conditional-agg/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-conditional-agg/0-bf_lily.mp3",
      "duration": 44.45,
      "words": 111,
-     "rawWpm": 139.2,
-     "tempo": 1.0774,
+     "rawWpm": 151.6,
+     "tempo": 0.9895,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 6.6
+       "end": 6.97
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 7.25,
-       "end": 27.49
+       "start": 7.68,
+       "end": 27.34
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 28.0,
-       "end": 43.94
+       "start": 27.9,
+       "end": 43.89
       }
      ]
     },
     {
      "index": 1,
      "hash": "4923419d",
-     "file": "d465.lec.sheets-conditional-agg/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-conditional-agg/1-bf_lily.mp3",
      "duration": 107.64,
      "words": 269,
-     "rawWpm": 147.8,
-     "tempo": 1.015,
+     "rawWpm": 153.4,
+     "tempo": 0.9776,
+     "synthSpeed": 0.843,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.97
+       "end": 4.45
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.66,
-       "end": 25.46
+       "start": 5.17,
+       "end": 25.19
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 26.0,
-       "end": 51.08
+       "start": 25.75,
+       "end": 50.27
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 51.62,
-       "end": 75.4
+       "start": 50.83,
+       "end": 74.1
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 75.95,
-       "end": 79.0
+       "start": 74.67,
+       "end": 78.22
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 81.16,
-       "end": 85.66
+       "start": 80.48,
+       "end": 85.56
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 86.45,
-       "end": 107.1
+       "start": 86.38,
+       "end": 107.08
       }
      ]
     },
     {
      "index": 2,
      "hash": "9a8cadaf",
-     "file": "d465.lec.sheets-conditional-agg/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-conditional-agg/2-bf_lily.mp3",
      "duration": 54.43,
      "words": 136,
-     "rawWpm": 136.9,
-     "tempo": 1.0953,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 1.72
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.35,
-       "end": 24.05
-      },
-      {
-       "para": 1,
-       "kind": "prompt",
-       "start": 24.55,
-       "end": 29.36
-      },
-      {
-       "para": 1,
-       "kind": "answer",
-       "start": 31.37,
-       "end": 38.89
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 39.62,
-       "end": 53.93
-      }
-     ]
-    },
-    {
-     "index": 3,
-     "hash": "6e5700f2",
-     "file": "d465.lec.sheets-conditional-agg/3.mp3",
-     "duration": 30.84,
-     "words": 77,
-     "rawWpm": 123.5,
-     "tempo": 1.2145,
-     "measuredWpm": 149.8,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.67
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.25,
-       "end": 5.19
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 5.64,
-       "end": 9.09
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 9.54,
-       "end": 14.36
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 14.81,
-       "end": 19.38
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 19.84,
-       "end": 23.83
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 24.28,
-       "end": 30.39
-      }
-     ]
-    }
-   ],
-   "duration": 237.36
-  },
-  "d465.lec.sheets-pivot": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "c6e094f5",
-     "file": "d465.lec.sheets-pivot/0.mp3",
-     "duration": 64.44,
-     "words": 161,
-     "rawWpm": 147.1,
-     "tempo": 1.02,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 4.9
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 5.58,
-       "end": 25.91
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 26.45,
-       "end": 48.11
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 48.65,
-       "end": 54.13
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 56.29,
-       "end": 63.66
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "a8560120",
-     "file": "d465.lec.sheets-pivot/1.mp3",
-     "duration": 58.85,
-     "words": 147,
-     "rawWpm": 154.8,
-     "tempo": 0.9688,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.45
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.17,
-       "end": 31.51
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 32.08,
-       "end": 44.14
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 44.7,
-       "end": 58.28
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "ea3e499a",
-     "file": "d465.lec.sheets-pivot/2.mp3",
-     "duration": 93.65,
-     "words": 234,
-     "rawWpm": 148.6,
-     "tempo": 1.0091,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 4.1
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 4.8,
-       "end": 17.34
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 17.89,
-       "end": 43.31
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 43.85,
-       "end": 60.86
-      },
-      {
-       "para": 3,
-       "kind": "prompt",
-       "start": 61.41,
-       "end": 67.71
-      },
-      {
-       "para": 3,
-       "kind": "answer",
-       "start": 69.89,
-       "end": 78.94
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 79.74,
-       "end": 93.1
-      }
-     ]
-    },
-    {
-     "index": 3,
-     "hash": "3c05bf73",
-     "file": "d465.lec.sheets-pivot/3.mp3",
-     "duration": 32.86,
-     "words": 82,
-     "rawWpm": 123.8,
-     "tempo": 1.212,
-     "measuredWpm": 149.7,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.67
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.25,
-       "end": 3.75
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 4.21,
-       "end": 10.62
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 11.08,
-       "end": 16.32
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 16.77,
-       "end": 20.07
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 20.52,
-       "end": 26.62
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 27.08,
-       "end": 32.4
-      }
-     ]
-    }
-   ],
-   "duration": 249.8
-  },
-  "d465.lec.sql-aggregate": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "011adfe3",
-     "file": "d465.lec.sql-aggregate/0.mp3",
-     "duration": 60.43,
-     "words": 151,
      "rawWpm": 145.2,
-     "tempo": 1.0328,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 5.79
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 6.46,
-       "end": 26.35
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 26.88,
-       "end": 41.76
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 42.29,
-       "end": 59.9
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "c3cfa4db",
-     "file": "d465.lec.sql-aggregate/1.mp3",
-     "duration": 63.65,
-     "words": 159,
-     "rawWpm": 142.6,
-     "tempo": 1.0522,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 1.99
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.65,
-       "end": 17.57
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 18.09,
-       "end": 34.18
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 34.7,
-       "end": 41.77
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 43.86,
-       "end": 46.07
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 46.83,
-       "end": 63.12
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "3afe2254",
-     "file": "d465.lec.sql-aggregate/2.mp3",
-     "duration": 85.63,
-     "words": 214,
-     "rawWpm": 141.2,
-     "tempo": 1.062,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 1.97
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.63,
-       "end": 10.39
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 10.9,
-       "end": 28.53
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 29.04,
-       "end": 37.36
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 37.88,
-       "end": 50.52
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 51.04,
-       "end": 64.95
-      },
-      {
-       "para": 6,
-       "kind": "prompt",
-       "start": 65.46,
-       "end": 72.94
-      },
-      {
-       "para": 6,
-       "kind": "answer",
-       "start": 75.01,
-       "end": 84.88
-      }
-     ]
-    },
-    {
-     "index": 3,
-     "hash": "5c2d00c4",
-     "file": "d465.lec.sql-aggregate/3.mp3",
-     "duration": 28.44,
-     "words": 71,
-     "rawWpm": 128.5,
-     "tempo": 1.1677,
-     "measuredWpm": 149.8,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.7
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.3,
-       "end": 4.28
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 4.75,
-       "end": 7.97
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 8.44,
-       "end": 11.4
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 11.88,
-       "end": 18.54
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 19.01,
-       "end": 22.79
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 23.27,
-       "end": 27.97
-      }
-     ]
-    }
-   ],
-   "duration": 238.15
-  },
-  "d465.lec.sql-subqueries-calcs": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "c02e5a44",
-     "file": "d465.lec.sql-subqueries-calcs/0.mp3",
-     "duration": 76.06,
-     "words": 190,
-     "rawWpm": 127.5,
-     "tempo": 1.1769,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 5.68
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 6.27,
-       "end": 22.65
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 23.12,
-       "end": 43.26
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 43.72,
-       "end": 63.79
-      },
-      {
-       "para": 3,
-       "kind": "prompt",
-       "start": 64.25,
-       "end": 67.97
-      },
-      {
-       "para": 3,
-       "kind": "answer",
-       "start": 69.84,
-       "end": 75.38
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "ac39db86",
-     "file": "d465.lec.sql-subqueries-calcs/1.mp3",
-     "duration": 72.43,
-     "words": 181,
-     "rawWpm": 138.4,
-     "tempo": 1.0839,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 1.67
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.32,
-       "end": 33.74
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 34.25,
-       "end": 45.22
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 45.72,
-       "end": 57.64
-      },
-      {
-       "para": 3,
-       "kind": "prompt",
-       "start": 58.14,
-       "end": 61.81
-      },
-      {
-       "para": 3,
-       "kind": "answer",
-       "start": 63.84,
-       "end": 71.69
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "8337d0f2",
-     "file": "d465.lec.sql-subqueries-calcs/2.mp3",
-     "duration": 78.05,
-     "words": 195,
-     "rawWpm": 154.2,
-     "tempo": 0.9728,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 3.12
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.84,
-       "end": 36.61
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 37.18,
-       "end": 49.14
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 49.7,
-       "end": 77.48
-      }
-     ]
-    },
-    {
-     "index": 3,
-     "hash": "464b8c47",
-     "file": "d465.lec.sql-subqueries-calcs/3.mp3",
-     "duration": 30.84,
-     "words": 77,
-     "rawWpm": 123.4,
-     "tempo": 1.2159,
-     "measuredWpm": 149.8,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.67
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.24,
-       "end": 4.83
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 5.28,
-       "end": 8.44
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 8.9,
-       "end": 14.68
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 15.13,
-       "end": 19.36
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 19.82,
-       "end": 25.0
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 25.45,
-       "end": 30.39
-      }
-     ]
-    }
-   ],
-   "duration": 257.38
-  },
-  "d465.lec.interpret-results": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "c9de108f",
-     "file": "d465.lec.interpret-results/0.mp3",
-     "duration": 42.43,
-     "words": 106,
-     "rawWpm": 153.4,
-     "tempo": 0.9778,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 5.31
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 6.02,
-       "end": 17.92
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 18.48,
-       "end": 41.87
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "d6301ff5",
-     "file": "d465.lec.interpret-results/1.mp3",
-     "duration": 61.63,
-     "words": 154,
-     "rawWpm": 144.5,
-     "tempo": 1.0379,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.69
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.37,
-       "end": 25.64
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 26.17,
-       "end": 46.82
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 47.35,
-       "end": 51.83
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 53.95,
-       "end": 60.86
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "26657713",
-     "file": "d465.lec.interpret-results/2.mp3",
-     "duration": 98.04,
-     "words": 245,
-     "rawWpm": 142.1,
-     "tempo": 1.0557,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.97
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.64,
-       "end": 24.4
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 24.92,
-       "end": 42.3
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 42.83,
-       "end": 53.01
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 55.1,
-       "end": 59.91
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 60.67,
-       "end": 83.84
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 84.36,
-       "end": 97.52
-      }
-     ]
-    },
-    {
-     "index": 3,
-     "hash": "4e623e2f",
-     "file": "d465.lec.interpret-results/3.mp3",
-     "duration": 41.23,
-     "words": 103,
-     "rawWpm": 141.8,
-     "tempo": 1.0575,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.42
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.09,
-       "end": 21.52
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 22.04,
-       "end": 40.71
-      }
-     ]
-    },
-    {
-     "index": 4,
-     "hash": "06126ccd",
-     "file": "d465.lec.interpret-results/4.mp3",
-     "duration": 25.66,
-     "words": 64,
-     "rawWpm": 114.7,
-     "tempo": 1.3079,
-     "measuredWpm": 149.7,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.62
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.16,
-       "end": 3.2
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 3.62,
-       "end": 8.08
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 8.51,
-       "end": 13.28
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 13.7,
-       "end": 15.89
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 16.31,
-       "end": 19.61
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 20.04,
-       "end": 25.23
-      }
-     ]
-    }
-   ],
-   "duration": 268.99
-  },
-  "d465.lec.review.m4": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "d9783e44",
-     "file": "d465.lec.review.m4/0.mp3",
-     "duration": 48.43,
-     "words": 121,
-     "rawWpm": 122.2,
-     "tempo": 1.2273,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 3.79
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 4.36,
-       "end": 6.82
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 7.26,
-       "end": 16.4
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 16.84,
-       "end": 21.54
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 21.99,
-       "end": 25.1
-      },
-      {
-       "para": 4,
-       "kind": "prompt",
-       "start": 25.55,
-       "end": 29.1
-      },
-      {
-       "para": 4,
-       "kind": "answer",
-       "start": 30.89,
-       "end": 35.9
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 36.56,
-       "end": 47.98
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "3ff92c21",
-     "file": "d465.lec.review.m4/1.mp3",
-     "duration": 46.06,
-     "words": 115,
-     "rawWpm": 119.8,
-     "tempo": 1.252,
-     "measuredWpm": 149.8,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.13
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.69,
-       "end": 8.92
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 9.36,
-       "end": 16.01
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 16.45,
-       "end": 19.47
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 21.23,
-       "end": 26.81
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 27.45,
-       "end": 36.48
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 36.92,
-       "end": 45.62
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "e556f551",
-     "file": "d465.lec.review.m4/2.mp3",
-     "duration": 19.25,
-     "words": 48,
-     "rawWpm": 115.6,
-     "tempo": 1.2977,
-     "measuredWpm": 149.6,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.63
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.17,
-       "end": 3.82
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 4.25,
-       "end": 8.17
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 8.59,
-       "end": 12.38
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 12.81,
-       "end": 18.82
-      }
-     ]
-    }
-   ],
-   "duration": 113.74
-  },
-  "d465.lec.prog-languages": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "359d1e0a",
-     "file": "d465.lec.prog-languages/0.mp3",
-     "duration": 61.25,
-     "words": 153,
-     "rawWpm": 150.1,
-     "tempo": 0.9994,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 5.08
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 5.79,
-       "end": 23.17
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 23.73,
-       "end": 48.1
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 48.65,
-       "end": 50.38
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 52.59,
-       "end": 60.45
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "510fbc45",
-     "file": "d465.lec.prog-languages/1.mp3",
-     "duration": 67.25,
-     "words": 168,
-     "rawWpm": 151.5,
-     "tempo": 0.9898,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.37
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.08,
-       "end": 8.15
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 8.7,
-       "end": 32.32
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 32.88,
-       "end": 50.39
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 50.95,
-       "end": 66.69
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "d138abb5",
-     "file": "d465.lec.prog-languages/2.mp3",
-     "duration": 100.85,
-     "words": 252,
-     "rawWpm": 131.3,
-     "tempo": 1.1425,
+     "tempo": 1.0329,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
@@ -3419,92 +2364,1288 @@
       {
        "para": 0,
        "kind": "para",
-       "start": 2.71,
-       "end": 16.72
+       "start": 2.77,
+       "end": 23.12
       },
       {
        "para": 1,
-       "kind": "para",
-       "start": 17.2,
-       "end": 41.56
+       "kind": "prompt",
+       "start": 23.65,
+       "end": 28.55
+      },
+      {
+       "para": 1,
+       "kind": "answer",
+       "start": 30.68,
+       "end": 38.16
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 42.04,
-       "end": 71.7
-      },
-      {
-       "para": 3,
-       "kind": "prompt",
-       "start": 72.18,
-       "end": 79.17
-      },
-      {
-       "para": 3,
-       "kind": "answer",
-       "start": 81.1,
-       "end": 87.58
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 88.28,
-       "end": 100.37
+       "start": 38.94,
+       "end": 53.9
       }
      ]
     },
     {
      "index": 3,
-     "hash": "58c00fc6",
-     "file": "d465.lec.prog-languages/3.mp3",
-     "duration": 32.45,
-     "words": 81,
-     "rawWpm": 124.0,
-     "tempo": 1.2092,
+     "hash": "6e5700f2",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-conditional-agg/3-bf_lily.mp3",
+     "duration": 30.84,
+     "words": 77,
+     "rawWpm": 135.8,
+     "tempo": 1.1044,
+     "synthSpeed": 1.136,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.67
+       "end": 0.77
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.25,
-       "end": 3.64
+       "start": 1.41,
+       "end": 5.26
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.09,
-       "end": 9.11
+       "start": 5.76,
+       "end": 9.39
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 9.57,
-       "end": 14.64
+       "start": 9.89,
+       "end": 14.49
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 15.09,
-       "end": 21.49
+       "start": 14.99,
+       "end": 19.65
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 21.94,
-       "end": 26.24
+       "start": 20.15,
+       "end": 24.16
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 26.69,
-       "end": 31.99
+       "start": 24.65,
+       "end": 30.34
+      }
+     ]
+    }
+   ],
+   "duration": 237.36
+  },
+  "d465.lec.sheets-pivot": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "c6e094f5",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-pivot/0-bf_lily.mp3",
+     "duration": 64.44,
+     "words": 161,
+     "rawWpm": 157.9,
+     "tempo": 0.9497,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 5.19
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 5.93,
+       "end": 26.18
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 26.76,
+       "end": 47.21
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 47.79,
+       "end": 53.68
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 56.0,
+       "end": 63.6
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "a8560120",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-pivot/1-bf_lily.mp3",
+     "duration": 58.85,
+     "words": 147,
+     "rawWpm": 154.1,
+     "tempo": 0.9735,
+     "synthSpeed": 0.823,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.2
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.92,
+       "end": 30.09
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 30.65,
+       "end": 43.61
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 44.18,
+       "end": 58.28
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "ea3e499a",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-pivot/2-bf_lily.mp3",
+     "duration": 93.65,
+     "words": 234,
+     "rawWpm": 160.1,
+     "tempo": 0.9369,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 4.47
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 5.21,
+       "end": 17.72
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 18.31,
+       "end": 42.3
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 42.88,
+       "end": 60.4
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 60.99,
+       "end": 67.33
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 69.67,
+       "end": 78.9
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 79.76,
+       "end": 93.06
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "hash": "3c05bf73",
+     "voice": "bf_lily",
+     "file": "d465.lec.sheets-pivot/3-bf_lily.mp3",
+     "duration": 32.83,
+     "words": 82,
+     "rawWpm": 137.6,
+     "tempo": 1.0904,
+     "synthSpeed": 1.118,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.8
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.45,
+       "end": 4.13
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 4.63,
+       "end": 10.68
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 11.19,
+       "end": 16.24
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 16.75,
+       "end": 20.19
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 20.7,
+       "end": 26.61
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 27.12,
+       "end": 32.33
+      }
+     ]
+    }
+   ],
+   "duration": 249.77
+  },
+  "d465.lec.sql-aggregate": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "011adfe3",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-aggregate/0-bf_lily.mp3",
+     "duration": 60.43,
+     "words": 151,
+     "rawWpm": 159.9,
+     "tempo": 0.9378,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 6.12
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 6.87,
+       "end": 26.31
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 26.89,
+       "end": 41.76
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 42.34,
+       "end": 59.85
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "c3cfa4db",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-aggregate/1-bf_lily.mp3",
+     "duration": 63.65,
+     "words": 159,
+     "rawWpm": 155.6,
+     "tempo": 0.964,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.52
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.25,
+       "end": 17.69
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 18.26,
+       "end": 33.88
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 34.45,
+       "end": 41.2
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 43.49,
+       "end": 46.1
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 46.93,
+       "end": 63.08
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "3afe2254",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-aggregate/2-bf_lily.mp3",
+     "duration": 85.63,
+     "words": 214,
+     "rawWpm": 151.7,
+     "tempo": 0.9887,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.42
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.13,
+       "end": 11.15
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 11.71,
+       "end": 27.83
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 28.39,
+       "end": 36.46
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 37.02,
+       "end": 49.93
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 50.48,
+       "end": 64.34
+      },
+      {
+       "para": 6,
+       "kind": "prompt",
+       "start": 64.9,
+       "end": 72.71
+      },
+      {
+       "para": 6,
+       "kind": "answer",
+       "start": 74.94,
+       "end": 84.82
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "hash": "5c2d00c4",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-aggregate/3-bf_lily.mp3",
+     "duration": 28.44,
+     "words": 71,
+     "rawWpm": 140.0,
+     "tempo": 1.0715,
+     "synthSpeed": 1.056,
+     "measuredWpm": 149.8,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.84
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.49,
+       "end": 4.6
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 5.12,
+       "end": 8.35
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 8.86,
+       "end": 11.89
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 12.4,
+       "end": 18.62
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 19.14,
+       "end": 22.75
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 23.26,
+       "end": 27.93
+      }
+     ]
+    }
+   ],
+   "duration": 238.15
+  },
+  "d465.lec.sql-subqueries-calcs": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "c02e5a44",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-subqueries-calcs/0-bf_lily.mp3",
+     "duration": 76.03,
+     "words": 190,
+     "rawWpm": 140.2,
+     "tempo": 1.0697,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 5.77
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 6.42,
+       "end": 22.36
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 22.88,
+       "end": 43.03
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 43.54,
+       "end": 62.78
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 63.29,
+       "end": 67.12
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 69.18,
+       "end": 75.28
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "ac39db86",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-subqueries-calcs/1-bf_lily.mp3",
+     "duration": 72.43,
+     "words": 181,
+     "rawWpm": 146.1,
+     "tempo": 1.0267,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.1
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 2.78,
+       "end": 33.48
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 34.01,
+       "end": 44.84
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 45.38,
+       "end": 56.9
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 57.43,
+       "end": 61.63
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 63.77,
+       "end": 71.65
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "8337d0f2",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-subqueries-calcs/2-bf_lily.mp3",
+     "duration": 78.05,
+     "words": 195,
+     "rawWpm": 154.0,
+     "tempo": 0.9742,
+     "synthSpeed": 0.815,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.66
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 4.38,
+       "end": 37.79
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 38.35,
+       "end": 50.51
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 51.08,
+       "end": 77.48
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "hash": "464b8c47",
+     "voice": "bf_lily",
+     "file": "d465.lec.sql-subqueries-calcs/3-bf_lily.mp3",
+     "duration": 30.84,
+     "words": 77,
+     "rawWpm": 135.3,
+     "tempo": 1.1086,
+     "synthSpeed": 1.107,
+     "measuredWpm": 149.8,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.79
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.42,
+       "end": 5.01
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 5.5,
+       "end": 8.82
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 9.31,
+       "end": 14.9
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 15.4,
+       "end": 19.68
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 20.17,
+       "end": 25.01
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 25.51,
+       "end": 30.34
+      }
+     ]
+    }
+   ],
+   "duration": 257.35
+  },
+  "d465.lec.interpret-results": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "c9de108f",
+     "voice": "bf_lily",
+     "file": "d465.lec.interpret-results/0-bf_lily.mp3",
+     "duration": 42.43,
+     "words": 106,
+     "rawWpm": 153.4,
+     "tempo": 0.9778,
+     "synthSpeed": 0.829,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 5.72
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 6.44,
+       "end": 18.55
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 19.12,
+       "end": 41.87
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "d6301ff5",
+     "voice": "bf_lily",
+     "file": "d465.lec.interpret-results/1-bf_lily.mp3",
+     "duration": 61.63,
+     "words": 154,
+     "rawWpm": 155.5,
+     "tempo": 0.9648,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.16
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.89,
+       "end": 25.3
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 25.87,
+       "end": 45.87
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 46.44,
+       "end": 51.2
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 53.48,
+       "end": 60.8
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "26657713",
+     "voice": "bf_lily",
+     "file": "d465.lec.interpret-results/2-bf_lily.mp3",
+     "duration": 98.04,
+     "words": 245,
+     "rawWpm": 154.4,
+     "tempo": 0.9712,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.25
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.97,
+       "end": 24.15
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 24.71,
+       "end": 42.2
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 42.77,
+       "end": 53.34
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 55.61,
+       "end": 60.59
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 61.42,
+       "end": 83.44
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 84.0,
+       "end": 97.47
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "hash": "4e623e2f",
+     "voice": "bf_lily",
+     "file": "d465.lec.interpret-results/3-bf_lily.mp3",
+     "duration": 41.23,
+     "words": 103,
+     "rawWpm": 154.5,
+     "tempo": 0.9711,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.92
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.65,
+       "end": 21.85
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 22.42,
+       "end": 40.67
+      }
+     ]
+    },
+    {
+     "index": 4,
+     "hash": "06126ccd",
+     "voice": "bf_lily",
+     "file": "d465.lec.interpret-results/4-bf_lily.mp3",
+     "duration": 25.63,
+     "words": 64,
+     "rawWpm": 132.9,
+     "tempo": 1.1287,
+     "synthSpeed": 1.2,
+     "measuredWpm": 149.8,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.68
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.3,
+       "end": 3.63
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 4.12,
+       "end": 8.3
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 8.79,
+       "end": 13.25
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 13.74,
+       "end": 16.14
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 16.63,
+       "end": 19.76
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 20.24,
+       "end": 25.14
+      }
+     ]
+    }
+   ],
+   "duration": 268.96
+  },
+  "d465.lec.review.m4": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "d9783e44",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m4/0-bf_lily.mp3",
+     "duration": 48.43,
+     "words": 121,
+     "rawWpm": 139.1,
+     "tempo": 1.0787,
+     "synthSpeed": 1.08,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.72
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 4.37,
+       "end": 7.2
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 7.71,
+       "end": 16.26
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 16.77,
+       "end": 21.68
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 22.19,
+       "end": 25.47
+      },
+      {
+       "para": 4,
+       "kind": "prompt",
+       "start": 25.98,
+       "end": 29.51
+      },
+      {
+       "para": 4,
+       "kind": "answer",
+       "start": 31.55,
+       "end": 36.45
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 37.2,
+       "end": 47.92
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "3ff92c21",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m4/1-bf_lily.mp3",
+     "duration": 46.03,
+     "words": 115,
+     "rawWpm": 137.5,
+     "tempo": 1.0906,
+     "synthSpeed": 1.093,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.29
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 2.93,
+       "end": 9.12
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 9.62,
+       "end": 16.14
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 16.65,
+       "end": 20.07
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 22.09,
+       "end": 27.57
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 28.31,
+       "end": 36.96
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 37.46,
+       "end": 45.53
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "e556f551",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.m4/2-bf_lily.mp3",
+     "duration": 19.25,
+     "words": 48,
+     "rawWpm": 133.9,
+     "tempo": 1.1199,
+     "synthSpeed": 1.178,
+     "measuredWpm": 149.6,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.71
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.33,
+       "end": 4.08
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 4.58,
+       "end": 8.39
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 8.89,
+       "end": 12.53
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 13.03,
+       "end": 18.76
+      }
+     ]
+    }
+   ],
+   "duration": 113.71
+  },
+  "d465.lec.prog-languages": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "359d1e0a",
+     "voice": "bf_lily",
+     "file": "d465.lec.prog-languages/0-bf_lily.mp3",
+     "duration": 61.25,
+     "words": 153,
+     "rawWpm": 153.1,
+     "tempo": 0.9795,
+     "synthSpeed": 0.846,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 5.47
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 6.19,
+       "end": 22.77
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 23.34,
+       "end": 47.18
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 47.74,
+       "end": 50.01
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 52.26,
+       "end": 60.43
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "510fbc45",
+     "voice": "bf_lily",
+     "file": "d465.lec.prog-languages/1-bf_lily.mp3",
+     "duration": 67.25,
+     "words": 168,
+     "rawWpm": 152.9,
+     "tempo": 0.9813,
+     "synthSpeed": 0.847,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.98
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.69,
+       "end": 9.07
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 9.63,
+       "end": 32.54
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 33.1,
+       "end": 50.48
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 51.04,
+       "end": 66.69
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "d138abb5",
+     "voice": "bf_lily",
+     "file": "d465.lec.prog-languages/2-bf_lily.mp3",
+     "duration": 100.85,
+     "words": 252,
+     "rawWpm": 143.7,
+     "tempo": 1.0439,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.54
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.21,
+       "end": 17.68
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 18.21,
+       "end": 40.86
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 41.39,
+       "end": 71.16
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 71.68,
+       "end": 78.82
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 80.93,
+       "end": 87.45
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 88.22,
+       "end": 100.32
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "hash": "58c00fc6",
+     "voice": "bf_lily",
+     "file": "d465.lec.prog-languages/3-bf_lily.mp3",
+     "duration": 32.45,
+     "words": 81,
+     "rawWpm": 135.9,
+     "tempo": 1.1039,
+     "synthSpeed": 1.119,
+     "measuredWpm": 149.8,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.79
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.43,
+       "end": 4.08
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 4.58,
+       "end": 9.57
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 10.07,
+       "end": 15.03
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 15.53,
+       "end": 21.29
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 21.79,
+       "end": 26.2
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 26.7,
+       "end": 31.95
       }
      ]
     }
@@ -3516,268 +3657,69 @@
     {
      "index": 0,
      "hash": "ec3ea187",
-     "file": "d465.lec.rstudio-env/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.rstudio-env/0-bf_lily.mp3",
      "duration": 94.85,
      "words": 237,
-     "rawWpm": 150.0,
-     "tempo": 0.9997,
+     "rawWpm": 153.2,
+     "tempo": 0.9788,
+     "synthSpeed": 0.84,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.53
+       "end": 6.08
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 6.23,
-       "end": 26.75
+       "start": 6.8,
+       "end": 26.73
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 27.3,
-       "end": 49.2
+       "start": 27.29,
+       "end": 48.42
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 49.75,
-       "end": 69.33
+       "start": 48.99,
+       "end": 68.37
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 69.88,
-       "end": 75.01
+       "start": 68.93,
+       "end": 74.65
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 77.21,
-       "end": 82.22
+       "start": 76.9,
+       "end": 82.28
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 83.02,
-       "end": 94.3
+       "start": 83.1,
+       "end": 94.29
       }
      ]
     },
     {
      "index": 1,
      "hash": "4204317a",
-     "file": "d465.lec.rstudio-env/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.rstudio-env/1-bf_lily.mp3",
      "duration": 79.25,
      "words": 198,
-     "rawWpm": 131.9,
-     "tempo": 1.1371,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.63
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.24,
-       "end": 31.19
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 31.67,
-       "end": 61.25
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 61.74,
-       "end": 78.76
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "b670cbab",
-     "file": "d465.lec.rstudio-env/2.mp3",
-     "duration": 92.83,
-     "words": 232,
-     "rawWpm": 140.2,
-     "tempo": 1.0698,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.35
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.01,
-       "end": 10.79
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 11.3,
-       "end": 32.61
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 33.12,
-       "end": 51.36
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 51.87,
-       "end": 75.85
-      },
-      {
-       "para": 4,
-       "kind": "prompt",
-       "start": 76.36,
-       "end": 82.25
-      },
-      {
-       "para": 4,
-       "kind": "answer",
-       "start": 84.3,
-       "end": 92.08
-      }
-     ]
-    },
-    {
-     "index": 3,
-     "hash": "73b90c94",
-     "file": "d465.lec.rstudio-env/3.mp3",
-     "duration": 36.05,
-     "words": 90,
-     "rawWpm": 116.3,
-     "tempo": 1.2898,
-     "measuredWpm": 149.8,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.63
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.17,
-       "end": 3.99
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 4.42,
-       "end": 12.65
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 13.07,
-       "end": 17.03
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 17.46,
-       "end": 21.5
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 21.93,
-       "end": 29.65
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 30.07,
-       "end": 35.62
-      }
-     ]
-    }
-   ],
-   "duration": 302.98
-  },
-  "d465.lec.r-basics": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "c500d60e",
-     "file": "d465.lec.r-basics/0.mp3",
-     "duration": 97.25,
-     "words": 243,
-     "rawWpm": 149.0,
-     "tempo": 1.0064,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 7.02
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 7.72,
-       "end": 22.03
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 22.58,
-       "end": 40.18
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 40.73,
-       "end": 67.57
-      },
-      {
-       "para": 3,
-       "kind": "prompt",
-       "start": 68.12,
-       "end": 71.51
-      },
-      {
-       "para": 3,
-       "kind": "answer",
-       "start": 73.7,
-       "end": 78.35
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 79.14,
-       "end": 96.7
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "3d7b7aa7",
-     "file": "d465.lec.r-basics/1.mp3",
-     "duration": 87.65,
-     "words": 219,
-     "rawWpm": 144.2,
-     "tempo": 1.0405,
+     "rawWpm": 151.0,
+     "tempo": 0.9934,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
@@ -3789,188 +3731,405 @@
       {
        "para": 0,
        "kind": "para",
-       "start": 3.91,
-       "end": 21.95
+       "start": 3.95,
+       "end": 28.62
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 22.48,
-       "end": 30.66
+       "start": 29.17,
+       "end": 60.69
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 31.19,
-       "end": 49.75
-      },
-      {
-       "para": 3,
-       "kind": "prompt",
-       "start": 50.28,
-       "end": 52.95
-      },
-      {
-       "para": 3,
-       "kind": "answer",
-       "start": 55.07,
-       "end": 61.3
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 62.07,
-       "end": 87.12
+       "start": 61.25,
+       "end": 78.69
       }
      ]
     },
     {
      "index": 2,
-     "hash": "87b3daa3",
-     "file": "d465.lec.r-basics/2.mp3",
-     "duration": 88.44,
-     "words": 221,
-     "rawWpm": 144.9,
-     "tempo": 1.0355,
+     "hash": "b670cbab",
+     "voice": "bf_lily",
+     "file": "d465.lec.rstudio-env/2-bf_lily.mp3",
+     "duration": 92.83,
+     "words": 232,
+     "rawWpm": 151.5,
+     "tempo": 0.9902,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.5
+       "end": 2.78
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.18,
-       "end": 28.93
+       "start": 3.49,
+       "end": 11.94
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 29.47,
-       "end": 47.6
+       "start": 12.49,
+       "end": 32.96
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 48.14,
-       "end": 72.21
+       "start": 33.52,
+       "end": 51.67
       },
       {
        "para": 3,
+       "kind": "para",
+       "start": 52.22,
+       "end": 74.89
+      },
+      {
+       "para": 4,
        "kind": "prompt",
-       "start": 72.74,
-       "end": 77.42
+       "start": 75.45,
+       "end": 81.44
       },
       {
-       "para": 3,
+       "para": 4,
        "kind": "answer",
-       "start": 79.55,
-       "end": 87.67
+       "start": 83.66,
+       "end": 92.02
       }
      ]
     },
     {
      "index": 3,
-     "hash": "8bf7bb12",
-     "file": "d465.lec.r-basics/3.mp3",
-     "duration": 82.44,
-     "words": 206,
-     "rawWpm": 137.8,
-     "tempo": 1.0889,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.72
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.37,
-       "end": 19.81
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 20.32,
-       "end": 45.74
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 46.25,
-       "end": 52.11
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 54.13,
-       "end": 58.81
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 59.55,
-       "end": 81.93
-      }
-     ]
-    },
-    {
-     "index": 4,
-     "hash": "f8c2231e",
-     "file": "d465.lec.r-basics/4.mp3",
-     "duration": 29.64,
-     "words": 74,
-     "rawWpm": 118.4,
-     "tempo": 1.2674,
+     "hash": "73b90c94",
+     "voice": "bf_lily",
+     "file": "d465.lec.rstudio-env/3-bf_lily.mp3",
+     "duration": 36.05,
+     "words": 90,
+     "rawWpm": 135.8,
+     "tempo": 1.1049,
+     "synthSpeed": 1.152,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.64
+       "end": 0.75
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.19,
-       "end": 4.56
+       "start": 1.39,
+       "end": 4.37
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 5.0,
-       "end": 8.45
+       "start": 4.86,
+       "end": 12.46
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 8.89,
-       "end": 13.05
+       "start": 12.96,
+       "end": 16.96
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 13.49,
-       "end": 17.85
+       "start": 17.46,
+       "end": 21.66
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 18.29,
-       "end": 22.48
+       "start": 22.16,
+       "end": 29.42
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 22.92,
-       "end": 29.21
+       "start": 29.92,
+       "end": 35.55
+      }
+     ]
+    }
+   ],
+   "duration": 302.98
+  },
+  "d465.lec.r-basics": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "c500d60e",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-basics/0-bf_lily.mp3",
+     "duration": 97.25,
+     "words": 243,
+     "rawWpm": 153.5,
+     "tempo": 0.9772,
+     "synthSpeed": 0.833,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 7.43
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 8.14,
+       "end": 22.75
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 23.32,
+       "end": 40.81
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 41.37,
+       "end": 66.14
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 66.71,
+       "end": 70.59
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 72.85,
+       "end": 77.93
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 78.75,
+       "end": 96.68
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "3d7b7aa7",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-basics/1-bf_lily.mp3",
+     "duration": 87.65,
+     "words": 219,
+     "rawWpm": 156.4,
+     "tempo": 0.9589,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.67
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 4.4,
+       "end": 21.83
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 22.41,
+       "end": 30.82
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 31.39,
+       "end": 49.27
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 49.84,
+       "end": 53.11
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 55.41,
+       "end": 61.91
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 62.74,
+       "end": 87.07
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "87b3daa3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-basics/2-bf_lily.mp3",
+     "duration": 88.44,
+     "words": 221,
+     "rawWpm": 160.1,
+     "tempo": 0.9368,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.99
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 4.73,
+       "end": 28.25
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 28.83,
+       "end": 47.7
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 48.29,
+       "end": 71.05
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 71.63,
+       "end": 76.78
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 79.13,
+       "end": 87.59
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "hash": "8bf7bb12",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-basics/3-bf_lily.mp3",
+     "duration": 82.44,
+     "words": 206,
+     "rawWpm": 151.5,
+     "tempo": 0.99,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.06
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.77,
+       "end": 20.11
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 20.67,
+       "end": 44.32
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 44.87,
+       "end": 51.32
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 53.54,
+       "end": 59.11
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 59.91,
+       "end": 81.88
+      }
+     ]
+    },
+    {
+     "index": 4,
+     "hash": "f8c2231e",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-basics/4-bf_lily.mp3",
+     "duration": 29.64,
+     "words": 74,
+     "rawWpm": 135.2,
+     "tempo": 1.1095,
+     "synthSpeed": 1.157,
+     "measuredWpm": 149.8,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.75
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.38,
+       "end": 4.71
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 5.21,
+       "end": 8.58
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 9.08,
+       "end": 13.2
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 13.69,
+       "end": 18.06
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 18.56,
+       "end": 22.54
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 23.04,
+       "end": 29.14
       }
      ]
     }
@@ -3982,132 +4141,136 @@
     {
      "index": 0,
      "hash": "13972acf",
-     "file": "d465.lec.review.r1r2/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.r1r2/0-bf_lily.mp3",
      "duration": 69.24,
      "words": 173,
-     "rawWpm": 108.9,
-     "tempo": 1.3769,
+     "rawWpm": 132.5,
+     "tempo": 1.1318,
+     "synthSpeed": 1.2,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 4.23
+       "end": 4.15
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.74,
-       "end": 6.51
+       "start": 4.77,
+       "end": 6.8
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 6.91,
-       "end": 10.77
+       "start": 7.29,
+       "end": 11.27
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 11.17,
-       "end": 20.83
+       "start": 11.76,
+       "end": 20.96
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 21.23,
-       "end": 27.78
+       "start": 21.45,
+       "end": 27.5
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 28.18,
-       "end": 29.3
+       "start": 27.99,
+       "end": 29.27
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 30.9,
-       "end": 37.16
+       "start": 31.21,
+       "end": 37.21
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 37.74,
-       "end": 44.25
+       "start": 37.92,
+       "end": 43.97
       },
       {
        "para": 6,
        "kind": "para",
-       "start": 44.65,
-       "end": 48.11
+       "start": 44.46,
+       "end": 47.85
       },
       {
        "para": 7,
        "kind": "para",
-       "start": 48.51,
-       "end": 55.7
+       "start": 48.34,
+       "end": 54.94
       },
       {
        "para": 8,
        "kind": "prompt",
-       "start": 56.1,
-       "end": 59.99
+       "start": 55.43,
+       "end": 59.52
       },
       {
        "para": 8,
        "kind": "answer",
-       "start": 61.59,
-       "end": 62.85
+       "start": 61.46,
+       "end": 62.95
       },
       {
        "para": 9,
        "kind": "para",
-       "start": 63.43,
-       "end": 68.84
+       "start": 63.66,
+       "end": 68.75
       }
      ]
     },
     {
      "index": 1,
      "hash": "a1d5fc6b",
-     "file": "d465.lec.review.r1r2/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.r1r2/1-bf_lily.mp3",
      "duration": 19.25,
      "words": 48,
-     "rawWpm": 116.0,
-     "tempo": 1.2933,
+     "rawWpm": 132.4,
+     "tempo": 1.1333,
+     "synthSpeed": 1.148,
      "measuredWpm": 149.6,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.63
+       "end": 0.74
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.17,
-       "end": 4.2
+       "start": 1.36,
+       "end": 4.43
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.62,
-       "end": 10.21
+       "start": 4.92,
+       "end": 10.28
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 10.64,
-       "end": 13.33
+       "start": 10.76,
+       "end": 13.46
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 13.76,
-       "end": 18.82
+       "start": 13.95,
+       "end": 18.76
       }
      ]
     }
@@ -4119,216 +4282,226 @@
     {
      "index": 0,
      "hash": "f0cdcb31",
-     "file": "d465.lec.r-dataframes/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dataframes/0-bf_lily.mp3",
      "duration": 78.05,
      "words": 195,
-     "rawWpm": 158.5,
-     "tempo": 0.9461,
+     "rawWpm": 138.9,
+     "tempo": 1.0801,
+     "synthSpeed": 0.779,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.23
+       "end": 5.85
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 5.97,
-       "end": 30.03
+       "start": 6.5,
+       "end": 30.51
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 30.61,
-       "end": 52.09
+       "start": 31.02,
+       "end": 51.97
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 52.67,
-       "end": 77.47
+       "start": 52.48,
+       "end": 77.54
       }
      ]
     },
     {
      "index": 1,
      "hash": "60adebca",
-     "file": "d465.lec.r-dataframes/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dataframes/1-bf_lily.mp3",
      "duration": 39.65,
      "words": 99,
-     "rawWpm": 133.6,
-     "tempo": 1.1224,
+     "rawWpm": 148.1,
+     "tempo": 1.013,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 1.75
+       "end": 2.26
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 2.38,
-       "end": 27.84
+       "start": 2.95,
+       "end": 27.24
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 28.33,
-       "end": 39.16
+       "start": 27.78,
+       "end": 39.1
       }
      ]
     },
     {
      "index": 2,
      "hash": "20f55687",
-     "file": "d465.lec.r-dataframes/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dataframes/2-bf_lily.mp3",
      "duration": 80.45,
      "words": 201,
-     "rawWpm": 148.2,
-     "tempo": 1.0119,
+     "rawWpm": 158.2,
+     "tempo": 0.9479,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.51
+       "end": 3.02
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.2,
-       "end": 34.9
+       "start": 3.76,
+       "end": 34.58
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 35.45,
-       "end": 46.25
+       "start": 35.16,
+       "end": 45.99
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 46.79,
-       "end": 53.52
+       "start": 46.57,
+       "end": 53.46
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 55.7,
-       "end": 61.1
+       "start": 55.78,
+       "end": 61.35
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 61.89,
-       "end": 79.9
+       "start": 62.19,
+       "end": 79.87
       }
      ]
     },
     {
      "index": 3,
      "hash": "24a23275",
-     "file": "d465.lec.r-dataframes/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dataframes/3-bf_lily.mp3",
      "duration": 70.85,
      "words": 177,
-     "rawWpm": 145.7,
-     "tempo": 1.0295,
+     "rawWpm": 158.4,
+     "tempo": 0.9467,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.55
+       "end": 3.02
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.23,
-       "end": 20.17
+       "start": 3.76,
+       "end": 20.52
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 20.71,
-       "end": 40.01
+       "start": 21.1,
+       "end": 39.39
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 40.55,
-       "end": 45.19
+       "start": 39.97,
+       "end": 44.59
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 47.33,
-       "end": 53.22
+       "start": 46.92,
+       "end": 52.87
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 53.99,
-       "end": 70.31
+       "start": 53.71,
+       "end": 70.27
       }
      ]
     },
     {
      "index": 4,
      "hash": "e238c05a",
-     "file": "d465.lec.r-dataframes/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dataframes/4-bf_lily.mp3",
      "duration": 34.44,
      "words": 86,
-     "rawWpm": 122.6,
-     "tempo": 1.2239,
+     "rawWpm": 137.1,
+     "tempo": 1.0943,
+     "synthSpeed": 1.096,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.66
+       "end": 0.8
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.24,
-       "end": 3.82
+       "start": 1.44,
+       "end": 4.45
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.27,
-       "end": 10.15
+       "start": 4.95,
+       "end": 10.9
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 10.6,
-       "end": 17.48
+       "start": 11.41,
+       "end": 18.16
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 17.93,
-       "end": 23.44
+       "start": 18.66,
+       "end": 23.83
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 23.89,
-       "end": 30.54
+       "start": 24.34,
+       "end": 30.21
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 30.99,
-       "end": 33.99
+       "start": 30.72,
+       "end": 33.94
       }
      ]
     }
@@ -4340,83 +4513,87 @@
     {
      "index": 0,
      "hash": "c8bd2f12",
-     "file": "d465.lec.r-dplyr-verbs/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dplyr-verbs/0-bf_lily.mp3",
      "duration": 56.45,
      "words": 141,
-     "rawWpm": 144.2,
-     "tempo": 1.0401,
+     "rawWpm": 150.9,
+     "tempo": 0.9943,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 4.99
+       "end": 5.24
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 5.66,
-       "end": 14.61
+       "start": 5.94,
+       "end": 14.94
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 15.14,
-       "end": 32.84
+       "start": 15.49,
+       "end": 32.39
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 33.37,
-       "end": 44.02
+       "start": 32.95,
+       "end": 43.58
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 44.55,
-       "end": 49.31
+       "start": 44.13,
+       "end": 48.96
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 51.43,
-       "end": 55.68
+       "start": 51.18,
+       "end": 55.64
       }
      ]
     },
     {
      "index": 1,
      "hash": "cf950c8b",
-     "file": "d465.lec.r-dplyr-verbs/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dplyr-verbs/1-bf_lily.mp3",
      "duration": 73.63,
      "words": 184,
-     "rawWpm": 152.7,
-     "tempo": 0.9821,
+     "rawWpm": 152.9,
+     "tempo": 0.9812,
+     "synthSpeed": 0.806,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.85
+       "end": 3.55
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.56,
-       "end": 28.6
+       "start": 4.26,
+       "end": 29.01
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 29.16,
-       "end": 56.82
+       "start": 29.57,
+       "end": 55.96
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 57.38,
+       "start": 56.52,
        "end": 73.07
       }
      ]
@@ -4424,143 +4601,149 @@
     {
      "index": 2,
      "hash": "70e5b53c",
-     "file": "d465.lec.r-dplyr-verbs/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dplyr-verbs/2-bf_lily.mp3",
      "duration": 67.63,
      "words": 169,
-     "rawWpm": 147.8,
-     "tempo": 1.0149,
+     "rawWpm": 159.7,
+     "tempo": 0.9392,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.61
+       "end": 2.89
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.3,
-       "end": 17.09
+       "start": 3.63,
+       "end": 17.36
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 17.64,
-       "end": 34.17
+       "start": 17.94,
+       "end": 34.49
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 34.71,
-       "end": 56.87
+       "start": 35.08,
+       "end": 56.62
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 57.42,
-       "end": 67.09
+       "start": 57.21,
+       "end": 67.05
       }
      ]
     },
     {
      "index": 3,
      "hash": "db1fac56",
-     "file": "d465.lec.r-dplyr-verbs/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dplyr-verbs/3-bf_lily.mp3",
      "duration": 79.25,
      "words": 198,
-     "rawWpm": 157.0,
-     "tempo": 0.9554,
+     "rawWpm": 153.5,
+     "tempo": 0.9772,
+     "synthSpeed": 0.822,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 1.63
+       "end": 2.12
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 2.36,
-       "end": 26.65
+       "start": 2.84,
+       "end": 26.3
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 27.23,
-       "end": 47.0
+       "start": 26.86,
+       "end": 46.48
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 47.58,
-       "end": 50.88
+       "start": 47.04,
+       "end": 50.82
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 53.19,
-       "end": 60.47
+       "start": 53.07,
+       "end": 60.67
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 61.31,
-       "end": 78.67
+       "start": 61.49,
+       "end": 78.68
       }
      ]
     },
     {
      "index": 4,
      "hash": "5c5c37c9",
-     "file": "d465.lec.r-dplyr-verbs/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-dplyr-verbs/4-bf_lily.mp3",
      "duration": 34.44,
      "words": 86,
-     "rawWpm": 140.5,
-     "tempo": 1.0676,
+     "rawWpm": 141.0,
+     "tempo": 1.0639,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.76
+       "end": 0.96
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.42,
-       "end": 3.6
+       "start": 1.62,
+       "end": 4.23
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.11,
-       "end": 10.71
+       "start": 4.75,
+       "end": 10.95
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 11.23,
-       "end": 17.31
+       "start": 11.47,
+       "end": 17.21
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 17.83,
-       "end": 23.97
+       "start": 17.73,
+       "end": 23.73
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 24.49,
-       "end": 29.83
+       "start": 24.25,
+       "end": 29.61
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 30.34,
+       "start": 30.13,
        "end": 33.92
       }
      ]
@@ -4573,192 +4756,200 @@
     {
      "index": 0,
      "hash": "23d4f632",
-     "file": "d465.lec.r-grouped-summaries/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-grouped-summaries/0-bf_lily.mp3",
      "duration": 66.05,
      "words": 165,
-     "rawWpm": 144.0,
-     "tempo": 1.0418,
+     "rawWpm": 159.8,
+     "tempo": 0.9384,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 5.06
+       "end": 5.46
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 5.73,
-       "end": 25.36
+       "start": 6.21,
+       "end": 25.79
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 25.89,
-       "end": 46.12
+       "start": 26.38,
+       "end": 46.29
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 46.65,
-       "end": 65.52
+       "start": 46.87,
+       "end": 65.46
       }
      ]
     },
     {
      "index": 1,
      "hash": "9a80526f",
-     "file": "d465.lec.r-grouped-summaries/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-grouped-summaries/1-bf_lily.mp3",
      "duration": 66.84,
      "words": 167,
-     "rawWpm": 146.0,
-     "tempo": 1.0276,
+     "rawWpm": 154.5,
+     "tempo": 0.971,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.02
+       "end": 2.44
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 2.7,
-       "end": 21.81
+       "start": 3.16,
+       "end": 21.08
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 22.34,
-       "end": 31.34
+       "start": 21.64,
+       "end": 30.53
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 31.87,
-       "end": 43.13
+       "start": 31.09,
+       "end": 42.06
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 43.67,
-       "end": 47.7
+       "start": 42.63,
+       "end": 46.83
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 49.84,
-       "end": 53.75
+       "start": 49.09,
+       "end": 53.29
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 54.53,
-       "end": 66.3
+       "start": 54.12,
+       "end": 66.27
       }
      ]
     },
     {
      "index": 2,
      "hash": "81b37584",
-     "file": "d465.lec.r-grouped-summaries/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-grouped-summaries/2-bf_lily.mp3",
      "duration": 84.05,
      "words": 210,
-     "rawWpm": 144.5,
-     "tempo": 1.0379,
+     "rawWpm": 159.8,
+     "tempo": 0.9389,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.29
+       "end": 3.66
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.97,
-       "end": 28.48
+       "start": 4.41,
+       "end": 28.23
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 29.01,
-       "end": 55.4
+       "start": 28.82,
+       "end": 53.62
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 55.93,
-       "end": 72.28
+       "start": 54.21,
+       "end": 70.92
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 72.81,
-       "end": 78.42
+       "start": 71.51,
+       "end": 77.74
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 80.54,
-       "end": 83.28
+       "start": 80.08,
+       "end": 83.2
       }
      ]
     },
     {
      "index": 3,
      "hash": "6d56978c",
-     "file": "d465.lec.r-grouped-summaries/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-grouped-summaries/3-bf_lily.mp3",
      "duration": 31.63,
      "words": 79,
-     "rawWpm": 137.6,
-     "tempo": 1.09,
+     "rawWpm": 141.7,
+     "tempo": 1.0589,
+     "synthSpeed": 1.026,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.74
+       "end": 0.89
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.39,
-       "end": 4.27
+       "start": 1.55,
+       "end": 4.63
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.77,
-       "end": 8.89
+       "start": 5.15,
+       "end": 9.25
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 9.39,
-       "end": 15.5
+       "start": 9.77,
+       "end": 15.29
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 16.01,
-       "end": 20.58
+       "start": 15.81,
+       "end": 20.55
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 21.08,
-       "end": 25.88
+       "start": 21.07,
+       "end": 25.91
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 26.39,
-       "end": 31.13
+       "start": 26.43,
+       "end": 31.11
       }
      ]
     }
@@ -4770,222 +4961,232 @@
     {
      "index": 0,
      "hash": "dd46b518",
-     "file": "d465.lec.r-tidy-clean/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-tidy-clean/0-bf_lily.mp3",
      "duration": 50.04,
      "words": 125,
-     "rawWpm": 151.3,
-     "tempo": 0.9917,
+     "rawWpm": 154.2,
+     "tempo": 0.973,
+     "synthSpeed": 0.826,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 6.8
+       "end": 7.18
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 7.51,
-       "end": 25.46
+       "start": 7.9,
+       "end": 25.93
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 26.02,
-       "end": 49.48
+       "start": 26.5,
+       "end": 49.47
       }
      ]
     },
     {
      "index": 1,
      "hash": "34b1d43d",
-     "file": "d465.lec.r-tidy-clean/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-tidy-clean/1-bf_lily.mp3",
      "duration": 78.84,
      "words": 197,
-     "rawWpm": 141.9,
-     "tempo": 1.0571,
+     "rawWpm": 154.9,
+     "tempo": 0.9686,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.73
+       "end": 3.2
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.39,
-       "end": 23.22
+       "start": 3.92,
+       "end": 23.53
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 23.74,
-       "end": 46.01
+       "start": 24.1,
+       "end": 45.05
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 46.53,
-       "end": 50.44
+       "start": 45.62,
+       "end": 49.74
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 52.53,
-       "end": 60.93
+       "start": 52.02,
+       "end": 60.61
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 61.68,
-       "end": 78.32
+       "start": 61.44,
+       "end": 78.27
       }
      ]
     },
     {
      "index": 2,
      "hash": "6045adb0",
-     "file": "d465.lec.r-tidy-clean/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-tidy-clean/2-bf_lily.mp3",
      "duration": 38.45,
      "words": 96,
-     "rawWpm": 137.9,
-     "tempo": 1.0879,
+     "rawWpm": 150.1,
+     "tempo": 0.9995,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.67
+       "end": 3.16
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.31,
-       "end": 19.96
+       "start": 3.86,
+       "end": 20.23
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 20.47,
-       "end": 30.07
+       "start": 20.78,
+       "end": 30.02
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 30.58,
-       "end": 37.94
+       "start": 30.57,
+       "end": 37.9
       }
      ]
     },
     {
      "index": 3,
      "hash": "70a8576b",
-     "file": "d465.lec.r-tidy-clean/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-tidy-clean/3-bf_lily.mp3",
      "duration": 78.05,
      "words": 195,
-     "rawWpm": 144.2,
-     "tempo": 1.0406,
+     "rawWpm": 157.5,
+     "tempo": 0.9522,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.81
+       "end": 2.91
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 3.48,
-       "end": 27.67
+       "start": 3.65,
+       "end": 26.49
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 28.2,
-       "end": 42.97
+       "start": 27.07,
+       "end": 41.53
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 43.5,
-       "end": 50.76
+       "start": 42.11,
+       "end": 49.51
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 52.88,
-       "end": 56.47
+       "start": 51.82,
+       "end": 55.7
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 57.23,
-       "end": 67.51
+       "start": 56.54,
+       "end": 67.41
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 68.04,
-       "end": 77.52
+       "start": 67.99,
+       "end": 77.47
       }
      ]
     },
     {
      "index": 4,
      "hash": "6f0ac669",
-     "file": "d465.lec.r-tidy-clean/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-tidy-clean/4-bf_lily.mp3",
      "duration": 32.45,
      "words": 81,
-     "rawWpm": 128.2,
-     "tempo": 1.1704,
+     "rawWpm": 140.4,
+     "tempo": 1.0683,
+     "synthSpeed": 1.042,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.69
+       "end": 0.88
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.29,
-       "end": 5.49
+       "start": 1.54,
+       "end": 5.58
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 5.96,
-       "end": 10.69
+       "start": 6.09,
+       "end": 10.59
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 11.16,
-       "end": 16.56
+       "start": 11.11,
+       "end": 16.47
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 17.03,
-       "end": 20.21
+       "start": 16.98,
+       "end": 20.3
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 20.68,
-       "end": 25.98
+       "start": 20.82,
+       "end": 26.04
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 26.45,
-       "end": 31.98
+       "start": 26.55,
+       "end": 31.93
       }
      ]
     }
@@ -4997,126 +5198,130 @@
     {
      "index": 0,
      "hash": "a8ef3afc",
-     "file": "d465.lec.review.r3/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.r3/0-bf_lily.mp3",
      "duration": 74.04,
      "words": 185,
-     "rawWpm": 126.8,
-     "tempo": 1.183,
+     "rawWpm": 141.8,
+     "tempo": 1.0579,
+     "synthSpeed": 1.037,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 4.33
+       "end": 4.28
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.92,
-       "end": 6.78
+       "start": 4.94,
+       "end": 7.4
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 7.25,
-       "end": 14.01
+       "start": 7.92,
+       "end": 14.52
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 14.48,
-       "end": 22.76
+       "start": 15.04,
+       "end": 22.55
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 23.22,
-       "end": 34.09
+       "start": 23.07,
+       "end": 33.07
       },
       {
        "para": 4,
        "kind": "prompt",
-       "start": 34.55,
-       "end": 37.47
+       "start": 33.59,
+       "end": 36.58
       },
       {
        "para": 4,
        "kind": "answer",
-       "start": 39.33,
-       "end": 42.91
+       "start": 38.66,
+       "end": 42.37
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 43.58,
-       "end": 51.32
+       "start": 43.13,
+       "end": 50.98
       },
       {
        "para": 6,
        "kind": "para",
-       "start": 51.79,
-       "end": 54.95
+       "start": 51.5,
+       "end": 54.87
       },
       {
        "para": 7,
        "kind": "para",
-       "start": 55.41,
-       "end": 63.5
+       "start": 55.39,
+       "end": 63.0
       },
       {
        "para": 8,
        "kind": "prompt",
-       "start": 63.96,
-       "end": 69.7
+       "start": 63.52,
+       "end": 69.1
       },
       {
        "para": 8,
        "kind": "answer",
-       "start": 71.56,
-       "end": 73.36
+       "start": 71.18,
+       "end": 73.28
       }
      ]
     },
     {
      "index": 1,
      "hash": "8459b9ec",
-     "file": "d465.lec.review.r3/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.r3/1-bf_lily.mp3",
      "duration": 18.43,
      "words": 46,
-     "rawWpm": 129.3,
-     "tempo": 1.1605,
+     "rawWpm": 139.0,
+     "tempo": 1.0793,
+     "synthSpeed": 1.062,
      "measuredWpm": 149.7,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.7
+       "end": 0.81
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.3,
-       "end": 3.99
+       "start": 1.46,
+       "end": 4.29
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.47,
-       "end": 8.19
+       "start": 4.8,
+       "end": 8.43
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 8.66,
-       "end": 13.16
+       "start": 8.94,
+       "end": 13.37
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 13.63,
-       "end": 17.96
+       "start": 13.88,
+       "end": 17.92
       }
      ]
     }
@@ -5128,258 +5333,268 @@
     {
      "index": 0,
      "hash": "6e9329c0",
-     "file": "d465.lec.r-ggplot/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-ggplot/0-bf_lily.mp3",
      "duration": 74.04,
      "words": 185,
-     "rawWpm": 141.7,
-     "tempo": 1.0589,
+     "rawWpm": 154.1,
+     "tempo": 0.9735,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 4.64
+       "end": 4.85
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 5.3,
-       "end": 21.38
+       "start": 5.56,
+       "end": 21.5
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 21.9,
-       "end": 39.18
+       "start": 22.07,
+       "end": 38.73
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 39.7,
-       "end": 57.28
+       "start": 39.3,
+       "end": 56.95
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 57.8,
-       "end": 73.52
+       "start": 57.51,
+       "end": 73.47
       }
      ]
     },
     {
      "index": 1,
      "hash": "00f39ce8",
-     "file": "d465.lec.r-ggplot/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-ggplot/1-bf_lily.mp3",
      "duration": 87.24,
      "words": 218,
-     "rawWpm": 140.9,
-     "tempo": 1.0646,
+     "rawWpm": 151.5,
+     "tempo": 0.99,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 2.15
+       "end": 2.65
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 2.8,
-       "end": 17.34
+       "start": 3.36,
+       "end": 17.61
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 17.85,
-       "end": 38.68
+       "start": 18.17,
+       "end": 38.88
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 39.2,
-       "end": 63.78
+       "start": 39.44,
+       "end": 62.01
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 64.3,
-       "end": 70.09
+       "start": 62.57,
+       "end": 68.95
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 72.16,
-       "end": 80.62
+       "start": 71.17,
+       "end": 79.99
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 81.37,
-       "end": 86.72
+       "start": 80.8,
+       "end": 86.68
       }
      ]
     },
     {
      "index": 2,
      "hash": "802f2942",
-     "file": "d465.lec.r-ggplot/2.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-ggplot/2-bf_lily.mp3",
      "duration": 86.45,
      "words": 216,
-     "rawWpm": 139.8,
-     "tempo": 1.073,
+     "rawWpm": 149.5,
+     "tempo": 1.0033,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 1.87
+       "end": 2.34
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 2.52,
-       "end": 19.69
+       "start": 3.04,
+       "end": 20.14
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 20.2,
-       "end": 39.82
+       "start": 20.69,
+       "end": 39.77
       },
       {
        "para": 2,
        "kind": "prompt",
-       "start": 40.33,
-       "end": 46.06
+       "start": 40.32,
+       "end": 46.34
       },
       {
        "para": 2,
        "kind": "answer",
-       "start": 48.11,
-       "end": 51.93
+       "start": 48.54,
+       "end": 52.51
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 52.68,
-       "end": 77.39
+       "start": 53.31,
+       "end": 77.31
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 77.9,
-       "end": 85.94
+       "start": 77.86,
+       "end": 85.9
       }
      ]
     },
     {
      "index": 3,
      "hash": "ada12b74",
-     "file": "d465.lec.r-ggplot/3.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-ggplot/3-bf_lily.mp3",
      "duration": 88.85,
      "words": 222,
-     "rawWpm": 140.7,
-     "tempo": 1.0658,
+     "rawWpm": 151.1,
+     "tempo": 0.9926,
+     "synthSpeed": 0.92,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 3.5
+       "end": 3.59
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.16,
-       "end": 20.32
+       "start": 4.3,
+       "end": 20.68
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 20.84,
-       "end": 42.13
+       "start": 21.24,
+       "end": 41.84
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 42.64,
-       "end": 60.91
+       "start": 42.39,
+       "end": 60.16
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 61.42,
-       "end": 74.96
+       "start": 60.71,
+       "end": 74.15
       },
       {
        "para": 5,
        "kind": "prompt",
-       "start": 75.48,
-       "end": 80.56
+       "start": 74.71,
+       "end": 80.15
       },
       {
        "para": 5,
        "kind": "answer",
-       "start": 82.63,
-       "end": 88.1
+       "start": 82.36,
+       "end": 88.04
       }
      ]
     },
     {
      "index": 4,
      "hash": "cded2b2e",
-     "file": "d465.lec.r-ggplot/4.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-ggplot/4-bf_lily.mp3",
      "duration": 42.05,
      "words": 105,
-     "rawWpm": 130.6,
-     "tempo": 1.1482,
+     "rawWpm": 141.7,
+     "tempo": 1.0588,
+     "synthSpeed": 1.03,
      "measuredWpm": 149.8,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.71
+       "end": 0.89
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.32,
-       "end": 3.7
+       "start": 1.55,
+       "end": 4.37
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.18,
-       "end": 10.67
+       "start": 4.89,
+       "end": 11.43
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 11.15,
-       "end": 19.09
+       "start": 11.95,
+       "end": 19.61
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 19.57,
-       "end": 28.13
+       "start": 20.13,
+       "end": 28.06
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 28.61,
-       "end": 34.34
+       "start": 28.58,
+       "end": 34.25
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 34.82,
-       "end": 41.57
+       "start": 34.77,
+       "end": 41.53
       }
      ]
     }
@@ -5391,11 +5606,13 @@
     {
      "index": 0,
      "hash": "4ed9de53",
-     "file": "d465.lec.review.r4/0.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.r4/0-bf_lily.mp3",
      "duration": 48.43,
      "words": 121,
-     "rawWpm": 123.0,
-     "tempo": 1.2197,
+     "rawWpm": 137.8,
+     "tempo": 1.0883,
+     "synthSpeed": 1.107,
      "measuredWpm": 149.9,
      "segments": [
       {
@@ -5407,485 +5624,63 @@
       {
        "para": 0,
        "kind": "para",
-       "start": 4.39,
-       "end": 6.0
+       "start": 4.47,
+       "end": 6.49
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 6.45,
-       "end": 11.21
+       "start": 6.99,
+       "end": 11.76
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 11.66,
-       "end": 19.99
+       "start": 12.27,
+       "end": 20.33
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 20.45,
-       "end": 23.67
+       "start": 20.83,
+       "end": 23.87
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 25.47,
-       "end": 29.44
+       "start": 25.9,
+       "end": 29.66
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 30.1,
-       "end": 35.04
+       "start": 30.4,
+       "end": 35.17
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 35.49,
-       "end": 39.32
+       "start": 35.67,
+       "end": 39.61
       },
       {
        "para": 6,
        "kind": "para",
-       "start": 39.77,
-       "end": 47.98
+       "start": 40.12,
+       "end": 47.93
       }
      ]
     },
     {
      "index": 1,
      "hash": "1b3ca346",
-     "file": "d465.lec.review.r4/1.mp3",
-     "duration": 14.86,
+     "voice": "bf_lily",
+     "file": "d465.lec.review.r4/1-bf_lily.mp3",
+     "duration": 14.83,
      "words": 37,
-     "rawWpm": 109.4,
-     "tempo": 1.3707,
-     "measuredWpm": 149.4,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.59
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.11,
-       "end": 3.23
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 3.63,
-       "end": 5.66
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 6.07,
-       "end": 9.94
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 10.34,
-       "end": 14.45
-      }
-     ]
-    }
-   ],
-   "duration": 63.29
-  },
-  "d465.lec.r-markdown": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "0b7173e0",
-     "file": "d465.lec.r-markdown/0.mp3",
-     "duration": 46.85,
-     "words": 117,
-     "rawWpm": 160.3,
-     "tempo": 0.9356,
-     "measuredWpm": 149.8,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 5.75
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 6.5,
-       "end": 29.76
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 30.35,
-       "end": 46.26
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "e232d236",
-     "file": "d465.lec.r-markdown/1.mp3",
-     "duration": 84.05,
-     "words": 210,
-     "rawWpm": 151.0,
-     "tempo": 0.9932,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.08
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.79,
-       "end": 20.37
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 20.92,
-       "end": 42.14
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 42.69,
-       "end": 69.79
-      },
-      {
-       "para": 3,
-       "kind": "prompt",
-       "start": 70.34,
-       "end": 73.93
-      },
-      {
-       "para": 3,
-       "kind": "answer",
-       "start": 76.15,
-       "end": 83.24
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "a73e81ca",
-     "file": "d465.lec.r-markdown/2.mp3",
-     "duration": 75.24,
-     "words": 188,
-     "rawWpm": 151.8,
-     "tempo": 0.9885,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 1.88
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.59,
-       "end": 12.37
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 12.93,
-       "end": 20.89
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 21.45,
-       "end": 35.79
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 36.35,
-       "end": 44.05
-      },
-      {
-       "para": 4,
-       "kind": "prompt",
-       "start": 44.61,
-       "end": 49.86
-      },
-      {
-       "para": 4,
-       "kind": "answer",
-       "start": 52.09,
-       "end": 60.66
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 61.47,
-       "end": 74.68
-      }
-     ]
-    },
-    {
-     "index": 3,
-     "hash": "8a9b477f",
-     "file": "d465.lec.r-markdown/3.mp3",
-     "duration": 76.03,
-     "words": 190,
-     "rawWpm": 149.6,
-     "tempo": 1.0029,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.28
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.98,
-       "end": 21.57
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 22.12,
-       "end": 44.98
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 45.53,
-       "end": 52.64
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 54.83,
-       "end": 64.17
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 64.97,
-       "end": 75.48
-      }
-     ]
-    },
-    {
-     "index": 4,
-     "hash": "4a0ec7cc",
-     "file": "d465.lec.r-markdown/4.mp3",
-     "duration": 36.43,
-     "words": 91,
-     "rawWpm": 133.9,
-     "tempo": 1.1203,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 0.72
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 1.35,
-       "end": 3.29
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 3.79,
-       "end": 9.46
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 9.96,
-       "end": 17.27
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 17.77,
-       "end": 26.27
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 26.76,
-       "end": 29.73
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 30.22,
-       "end": 35.94
-      }
-     ]
-    }
-   ],
-   "duration": 318.6
-  },
-  "d465.lec.rmd-outputs": {
-   "chapters": [
-    {
-     "index": 0,
-     "hash": "cd518936",
-     "file": "d465.lec.rmd-outputs/0.mp3",
-     "duration": 56.45,
-     "words": 141,
-     "rawWpm": 118.3,
-     "tempo": 1.2674,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 4.53
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 5.08,
-       "end": 14.25
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 14.68,
-       "end": 31.29
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 31.73,
-       "end": 45.46
-      },
-      {
-       "para": 3,
-       "kind": "prompt",
-       "start": 45.89,
-       "end": 49.13
-      },
-      {
-       "para": 3,
-       "kind": "answer",
-       "start": 50.86,
-       "end": 55.82
-      }
-     ]
-    },
-    {
-     "index": 1,
-     "hash": "b2675d5c",
-     "file": "d465.lec.rmd-outputs/1.mp3",
-     "duration": 56.04,
-     "words": 140,
-     "rawWpm": 138.4,
-     "tempo": 1.0835,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.13
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 2.77,
-       "end": 18.79
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 19.3,
-       "end": 42.53
-      },
-      {
-       "para": 2,
-       "kind": "para",
-       "start": 43.04,
-       "end": 55.53
-      }
-     ]
-    },
-    {
-     "index": 2,
-     "hash": "e42d83d0",
-     "file": "d465.lec.rmd-outputs/2.mp3",
-     "duration": 77.64,
-     "words": 194,
-     "rawWpm": 148.1,
-     "tempo": 1.013,
-     "measuredWpm": 149.9,
-     "segments": [
-      {
-       "para": -1,
-       "kind": "title",
-       "start": 0.0,
-       "end": 2.61
-      },
-      {
-       "para": 0,
-       "kind": "para",
-       "start": 3.3,
-       "end": 22.23
-      },
-      {
-       "para": 1,
-       "kind": "para",
-       "start": 22.77,
-       "end": 45.97
-      },
-      {
-       "para": 2,
-       "kind": "prompt",
-       "start": 46.51,
-       "end": 51.34
-      },
-      {
-       "para": 2,
-       "kind": "answer",
-       "start": 53.51,
-       "end": 61.37
-      },
-      {
-       "para": 3,
-       "kind": "para",
-       "start": 62.16,
-       "end": 77.1
-      }
-     ]
-    },
-    {
-     "index": 3,
-     "hash": "62f9d795",
-     "file": "d465.lec.rmd-outputs/3.mp3",
-     "duration": 31.66,
-     "words": 79,
-     "rawWpm": 117.8,
-     "tempo": 1.2736,
+     "rawWpm": 125.4,
+     "tempo": 1.1963,
+     "synthSpeed": 1.2,
      "measuredWpm": 149.7,
      "segments": [
       {
@@ -5897,150 +5692,597 @@
       {
        "para": 0,
        "kind": "para",
-       "start": 1.19,
-       "end": 3.82
+       "start": 1.23,
+       "end": 3.36
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.26,
-       "end": 10.6
+       "start": 3.82,
+       "end": 5.93
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 11.03,
-       "end": 17.34
+       "start": 6.39,
+       "end": 10.1
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 17.77,
-       "end": 21.92
-      },
-      {
-       "para": 4,
-       "kind": "para",
-       "start": 22.35,
-       "end": 25.61
-      },
-      {
-       "para": 5,
-       "kind": "para",
-       "start": 26.04,
-       "end": 31.22
+       "start": 10.56,
+       "end": 14.37
       }
      ]
     }
    ],
-   "duration": 221.79
+   "duration": 63.26
   },
-  "d465.lec.review.r5": {
+  "d465.lec.r-markdown": {
    "chapters": [
     {
      "index": 0,
-     "hash": "2a0bfcbb",
-     "file": "d465.lec.review.r5/0.mp3",
-     "duration": 56.04,
-     "words": 140,
-     "rawWpm": 119.5,
-     "tempo": 1.2558,
+     "hash": "0b7173e0",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-markdown/0-bf_lily.mp3",
+     "duration": 46.85,
+     "words": 117,
+     "rawWpm": 139.5,
+     "tempo": 1.0755,
+     "synthSpeed": 0.791,
+     "measuredWpm": 149.8,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 6.0
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 6.65,
+       "end": 29.15
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 29.66,
+       "end": 46.34
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "e232d236",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-markdown/1-bf_lily.mp3",
+     "duration": 84.05,
+     "words": 210,
+     "rawWpm": 153.6,
+     "tempo": 0.9767,
+     "synthSpeed": 0.84,
      "measuredWpm": 149.9,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 4.39
+       "end": 2.75
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 4.94,
-       "end": 6.3
+       "start": 3.47,
+       "end": 21.33
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 6.74,
-       "end": 16.57
+       "start": 21.89,
+       "end": 42.8
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 17.01,
-       "end": 24.3
+       "start": 43.37,
+       "end": 68.81
       },
       {
        "para": 3,
        "kind": "prompt",
-       "start": 24.74,
-       "end": 28.55
+       "start": 69.37,
+       "end": 73.43
       },
       {
        "para": 3,
        "kind": "answer",
-       "start": 30.3,
-       "end": 35.64
+       "start": 75.69,
+       "end": 83.23
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "a73e81ca",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-markdown/2-bf_lily.mp3",
+     "duration": 75.24,
+     "words": 188,
+     "rawWpm": 156.8,
+     "tempo": 0.9564,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.3
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.03,
+       "end": 12.52
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 13.09,
+       "end": 20.9
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 21.48,
+       "end": 35.78
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 36.36,
+       "end": 43.97
+      },
+      {
+       "para": 4,
+       "kind": "prompt",
+       "start": 44.54,
+       "end": 49.72
+      },
+      {
+       "para": 4,
+       "kind": "answer",
+       "start": 52.02,
+       "end": 60.73
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 61.56,
+       "end": 74.66
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "hash": "8a9b477f",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-markdown/3-bf_lily.mp3",
+     "duration": 76.03,
+     "words": 190,
+     "rawWpm": 160.2,
+     "tempo": 0.9361,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.87
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.62,
+       "end": 22.18
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 22.77,
+       "end": 44.75
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 45.33,
+       "end": 52.36
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 54.71,
+       "end": 64.03
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 64.89,
+       "end": 75.44
+      }
+     ]
+    },
+    {
+     "index": 4,
+     "hash": "4a0ec7cc",
+     "voice": "bf_lily",
+     "file": "d465.lec.r-markdown/4-bf_lily.mp3",
+     "duration": 36.43,
+     "words": 91,
+     "rawWpm": 142.0,
+     "tempo": 1.0564,
+     "synthSpeed": 1.032,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.89
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.55,
+       "end": 3.82
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 4.34,
+       "end": 9.79
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 10.32,
+       "end": 17.37
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 17.89,
+       "end": 26.16
       },
       {
        "para": 4,
        "kind": "para",
-       "start": 36.28,
+       "start": 26.68,
+       "end": 29.89
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 30.41,
+       "end": 35.91
+      }
+     ]
+    }
+   ],
+   "duration": 318.6
+  },
+  "d465.lec.rmd-outputs": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "cd518936",
+     "voice": "bf_lily",
+     "file": "d465.lec.rmd-outputs/0-bf_lily.mp3",
+     "duration": 56.45,
+     "words": 141,
+     "rawWpm": 139.2,
+     "tempo": 1.0779,
+     "synthSpeed": 1.084,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 4.34
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 4.99,
+       "end": 14.26
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 14.77,
+       "end": 30.63
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 31.15,
+       "end": 44.5
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 45.01,
+       "end": 48.67
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 50.71,
+       "end": 55.71
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "hash": "b2675d5c",
+     "voice": "bf_lily",
+     "file": "d465.lec.rmd-outputs/1-bf_lily.mp3",
+     "duration": 56.04,
+     "words": 140,
+     "rawWpm": 153.3,
+     "tempo": 0.9783,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 2.64
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.36,
+       "end": 19.26
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 19.83,
+       "end": 42.41
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 42.97,
+       "end": 55.48
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "hash": "e42d83d0",
+     "voice": "bf_lily",
+     "file": "d465.lec.rmd-outputs/2-bf_lily.mp3",
+     "duration": 77.64,
+     "words": 194,
+     "rawWpm": 160.4,
+     "tempo": 0.9349,
+     "synthSpeed": 0.92,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 3.15
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 3.9,
+       "end": 22.37
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 22.96,
+       "end": 45.63
+      },
+      {
+       "para": 2,
+       "kind": "prompt",
+       "start": 46.22,
+       "end": 51.31
+      },
+      {
+       "para": 2,
+       "kind": "answer",
+       "start": 53.66,
+       "end": 61.36
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 62.21,
+       "end": 77.05
+      }
+     ]
+    },
+    {
+     "index": 3,
+     "hash": "62f9d795",
+     "voice": "bf_lily",
+     "file": "d465.lec.rmd-outputs/3-bf_lily.mp3",
+     "duration": 31.63,
+     "words": 79,
+     "rawWpm": 134.1,
+     "tempo": 1.1183,
+     "synthSpeed": 1.148,
+     "measuredWpm": 149.8,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 0.74
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 1.37,
+       "end": 4.18
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 4.67,
+       "end": 10.65
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 11.14,
+       "end": 17.16
+      },
+      {
+       "para": 3,
+       "kind": "para",
+       "start": 17.65,
+       "end": 21.87
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 22.36,
+       "end": 25.61
+      },
+      {
+       "para": 5,
+       "kind": "para",
+       "start": 26.1,
+       "end": 31.14
+      }
+     ]
+    }
+   ],
+   "duration": 221.76
+  },
+  "d465.lec.review.r5": {
+   "chapters": [
+    {
+     "index": 0,
+     "hash": "2a0bfcbb",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.r5/0-bf_lily.mp3",
+     "duration": 56.04,
+     "words": 140,
+     "rawWpm": 137.4,
+     "tempo": 1.0919,
+     "synthSpeed": 1.1,
+     "measuredWpm": 149.9,
+     "segments": [
+      {
+       "para": -1,
+       "kind": "title",
+       "start": 0.0,
+       "end": 4.34
+      },
+      {
+       "para": 0,
+       "kind": "para",
+       "start": 4.98,
+       "end": 6.78
+      },
+      {
+       "para": 1,
+       "kind": "para",
+       "start": 7.28,
+       "end": 16.55
+      },
+      {
+       "para": 2,
+       "kind": "para",
+       "start": 17.06,
+       "end": 24.54
+      },
+      {
+       "para": 3,
+       "kind": "prompt",
+       "start": 25.05,
+       "end": 28.9
+      },
+      {
+       "para": 3,
+       "kind": "answer",
+       "start": 30.92,
+       "end": 36.49
+      },
+      {
+       "para": 4,
+       "kind": "para",
+       "start": 37.22,
        "end": 48.33
       },
       {
        "para": 5,
        "kind": "para",
-       "start": 48.77,
-       "end": 55.6
+       "start": 48.83,
+       "end": 55.54
       }
      ]
     },
     {
      "index": 1,
      "hash": "899648c3",
-     "file": "d465.lec.review.r5/1.mp3",
+     "voice": "bf_lily",
+     "file": "d465.lec.review.r5/1-bf_lily.mp3",
      "duration": 14.83,
      "words": 37,
-     "rawWpm": 114.0,
-     "tempo": 1.3159,
+     "rawWpm": 130.3,
+     "tempo": 1.1516,
+     "synthSpeed": 1.2,
      "measuredWpm": 149.7,
      "segments": [
       {
        "para": -1,
        "kind": "title",
        "start": 0.0,
-       "end": 0.62
+       "end": 0.67
       },
       {
        "para": 0,
        "kind": "para",
-       "start": 1.15,
-       "end": 3.88
+       "start": 1.28,
+       "end": 3.9
       },
       {
        "para": 1,
        "kind": "para",
-       "start": 4.3,
-       "end": 8.57
+       "start": 4.37,
+       "end": 8.2
       },
       {
        "para": 2,
        "kind": "para",
-       "start": 8.99,
-       "end": 10.27
+       "start": 8.68,
+       "end": 10.33
       },
       {
        "para": 3,
        "kind": "para",
-       "start": 10.69,
-       "end": 14.41
+       "start": 10.81,
+       "end": 14.35
       }
      ]
     }
    ],
    "duration": 70.87
   }
- }
+ },
+ "lang": "en-gb"
 }
