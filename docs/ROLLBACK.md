@@ -8,7 +8,7 @@
 | v2.0.0 | the merge commit of the v2 pull request on `main` | see CHANGELOG | The multi-course platform |
 | v2.2.0 (before Lecture Mode) | `main` before pull request #8 | `649ea65` | Revert `2c764b4` (`git revert -m 1 2c764b4`) to remove Lecture Mode (2.3.0) |
 | v2.3.0 (before the 2.4.0 usability release) | `main` before the 2.4.0 pull request | `2c764b4` | Revert the 2.4.0 merge commit `8d532bd` (`git revert -m 1 8d532bd`); 2.4.0 adds no new stored fields, so 2.3.0 reads its data unchanged |
-| v2.4.0 (before the 2.5.0 audit release) | `main` before the 2.5.0 pull request | `f6e0b5c` | Revert the 2.5.0 merge commit (`git revert -m 1 <merge>`; the SHA is in CHANGELOG). This also restores the Heart (`af_heart`) audio |
+| v2.4.0 (before the 2.5.0 audit release) | `main` before the 2.5.0 pull request | `f6e0b5c` | Revert the 2.5.0 merge commit `0f1cb4e` (`git revert -m 1 0f1cb4e`). This also restores the Heart (`af_heart`) audio |
 
 A tag `v1.0.0-d361-baseline` is recommended, but it could not be pushed from the automated session, where tags are blocked. Create it once:
 
