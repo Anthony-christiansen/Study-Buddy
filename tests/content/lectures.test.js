@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import course from "../../courses/d465/course.js";
 import collection from "../../courses/d465/lectures/index.js";
 import heldout from "../../courses/d465/assessment.js";
-import { listenChapters, chapterHash, lectureWords, retrievalPrompts, chapterSegments } from "../../src/lecture/text.js";
+import { listenChapters, chapterHash, lectureWords, retrievalPrompts, chapterSegments, narratorOf, compileLexicon, speakable } from "../../src/lecture/text.js";
 
 const L = collection.lectures;
 const conceptIds = new Set(course.concepts.map(c => c.id));
@@ -102,5 +102,35 @@ test("shipped audio matches the current transcripts and the 150 WPM calibration"
       assert.ok(existsSync(new URL(`../../courses/d465/lectures/audio/${c.file}`, import.meta.url)), `${c.file} missing`);
       assert.equal(c.segments.length, chapterSegments(lec, c.index).length, `${id} ch${c.index} segment timings`);
     }
+  }
+});
+
+test("every lecture is recorded by the collection's narrator (Lily), and every chapter is present", () => {
+  const p = new URL("../../courses/d465/lectures/audio/manifest.json", import.meta.url);
+  if (!existsSync(p)) return;
+  const m = JSON.parse(readFileSync(p, "utf8"));
+  const want = narratorOf(collection);
+  assert.equal(want.voice, "bf_lily");
+  assert.equal(m.voice, want.voice);
+  assert.equal(m.lang, want.lang);
+  assert.equal(Object.keys(m.lectures).length, L.length, "every lecture has audio");
+  for (const [id, entry] of Object.entries(m.lectures)) for (const c of entry.chapters) {
+    assert.equal(c.voice, want.voice, `${id} ch${c.index} recorded by ${c.voice}`);
+    assert.match(c.file, new RegExp(`/${c.index}-${want.voice}\\.mp3$`), "voice in the file name, so a cached recording of another voice is never served");
+  }
+  // previous narrator's timings are kept for mapping saved places, and match its chapters
+  for (const [v, rel] of Object.entries(collection.audioPrevious || {})) {
+    const t = JSON.parse(readFileSync(new URL(`../../courses/d465/lectures/${rel.replace("./", "")}`, import.meta.url), "utf8"));
+    assert.equal(t.voice, v);
+    assert.equal(Object.keys(t.lectures).length, L.length);
+  }
+});
+
+test("spoken text has no tokens known to be mispronounced by the narrator", () => {
+  // Found by checking the phonemes of every spoken token in British English (2.5.0).
+  const lex = compileLexicon(collection.pronounce);
+  for (const l of L) for (const t of spokenText(l)) {
+    const sp = speakable(t, lex);
+    assert.doesNotMatch(sp, /\b(NULLs|IDs|CSVs|NAs|D465|LaTeX|tidyverse|N\/A)\b|install\.packages/, `${l.id}: ${sp.slice(0, 80)}`);
   }
 });
