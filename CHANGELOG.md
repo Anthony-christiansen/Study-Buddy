@@ -83,6 +83,12 @@ A reliability release in response to an independent audit of v2.4.0 (findings SB
   - lectures marked complete part-way through their last chapter;
   - a lecture chapter whose old recording was wrongly kept by the build script.
 
+### Release record
+- **Merged:** pull request #12 as merge commit `0f1cb4e` (`0f1cb4ebec2a5415920106d739a2e53f6a673f8c`), on 2026-12-09.
+- **Deployed:** GitHub Pages deployed it. The live site's files (index, scripts, the audio manifest, an mp3 and the old-voice timings) were compared by hash with the commit, and all match.
+- **Against production (Chromium):** core 83/83, Lecture Mode 36/36, usability 53/53, audit 15/15, accessibility 12/12.
+- **Rollback:** `git revert -m 1 0f1cb4e` on a `claude/*` branch, then open and merge a PR. See `docs/ROLLBACK.md`.
+
 ### Not changed, and limitations
 - **SB24-09 (assessment independence).** No new defect was found. Readiness and boss battles were already independent of practice since 2.2.0 and are covered by tests.
 - **SB24-11 (content accuracy and question depth).** These were not reviewed in this release, because the audit's specific items were not available. Pronunciation was addressed as above.
