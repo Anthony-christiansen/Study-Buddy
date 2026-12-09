@@ -69,10 +69,11 @@ const chapterEvents = (d, lec, ch) => d.listening.events.filter(e => e.lecId ===
   check("SB24-02: 40% heard twice plus the last 15% is not a heard chapter", ended && chapterEvents(d, NEXT, 0) === 0, `chapter events ${chapterEvents(d, NEXT, 0)}`);
 
   // ---- SB24-03: chapter navigation across lectures resumes saved places ----
-  await page.evaluate(([A, B]) => { const app = window.__studyBuddy; const d = app.data("d465"); d.listening.perLecture[B] = { ch: 1, t: 20, seg: 0, ts: Date.now() }; app.save("d465", d); }, [LEC, NEXT]);
   const lastCh = await page.evaluate(L => window.__studyBuddy.lectureCache.get("d465").byId.get(L).chapterCount - 1, LEC);
   await startAt(page, LEC, { ch: lastCh, t: 3, seg: 0 });
   await waitFor(page, () => window.__studyBuddy.player.state.playing);
+  // seed the next lecture's place only now: starting LEC saves whatever lecture was loaded before it
+  await page.evaluate(B => { const app = window.__studyBuddy; const d = app.data("d465"); d.listening.perLecture[B] = { ch: 1, t: 20, seg: 0, ts: Date.now() }; app.save("d465", d); }, NEXT);
   await page.evaluate(() => window.__studyBuddy.player.nextChapter());
   await waitFor(page, B => window.__studyBuddy.player.state.lecture.id === B, NEXT, 8000);
   await page.waitForTimeout(500);
@@ -105,7 +106,9 @@ const chapterEvents = (d, lec, ch) => d.listening.events.filter(e => e.lecId ===
   await startAt(page, LEC, { ch: 0, t: 0, seg: 0 }); await page.evaluate(() => window.__studyBuddy.player.pause()); // starting saves the loaded lecture, so load another one before seeding
   await page.evaluate(L => { const app = window.__studyBuddy; const d = app.data("d465"); d.listening.perLecture[L] = { ch: 0, t: 99999, seg: 0, ts: Date.now() }; app.save("d465", d); }, NEXT);
   await startAt(page, NEXT, "resume");
-  await page.waitForTimeout(1200);
+  // the place is one second before the chapter's end, so read it as soon as the seek has landed
+  await waitFor(page, () => { const s = window.__studyBuddy.player.state; return s.chapterT > 1 || s.ch > 0; }, null, 8000);
+  await page.evaluate(() => window.__studyBuddy.player.pause());
   s = await S(page);
   check("SB24-06: a saved time past the chapter's end resumes near its end, in the same chapter", s.lec === NEXT && s.ch === 0 && s.t <= s.dur && s.t > s.dur - 3, JSON.stringify(s));
   await page.evaluate(() => window.__studyBuddy.player.pause());
@@ -148,8 +151,7 @@ const chapterEvents = (d, lec, ch) => d.listening.events.filter(e => e.lecId ===
     await p5.evaluate(() => window.__studyBuddy.player.setEngine("speech"));
     const L5 = await p5.evaluate(() => { const cat = window.__studyBuddy.lectureCache.get("d465"); return cat.lectures.find(l => /spreadsheet/i.test(JSON.stringify(l.chapters[0]))).id; });
     await startAt(p5, L5, { ch: 0, t: 0, seg: 0 });
-    await waitFor(p5, () => (window.__badTries || 0) >= 1, null, 20000);
-    await p5.waitForTimeout(1500);
+    await waitFor(p5, () => !!window.__studyBuddy.player.state.notice, null, 20000);
     const r5 = await p5.evaluate(() => ({ tries: window.__badTries || 0, notice: window.__studyBuddy.player.state.notice || null, spoken: window.__spoken }));
     check("SB24-05: a sentence the device voice fails is retried, then skipped with a visible notice", r5.tries >= 2 && !!r5.notice, JSON.stringify(r5));
     await p5.evaluate(() => { window.__studyBuddy.player.pause(); window.__studyBuddy.player.setEngine("auto"); });
