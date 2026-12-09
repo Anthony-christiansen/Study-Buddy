@@ -2,6 +2,95 @@
 
 All notable changes to Study Buddy. Versions follow [Semantic Versioning](https://semver.org/). The in-app release history lives in `data/releases.json`.
 
+## [2.5.0] — 2026-12-09 — Audit fixes: reliable listening credit and resume, and a new narrator (Lily)
+
+A reliability release in response to an independent audit of v2.4.0 (findings SB24-01 to SB24-12). The audit document itself was not available in this session, so each finding was validated from its title against the code of `main` at `f6e0b5c`. Where practical, the defect was reproduced on the live 2.4.0 site before it was fixed, using the new `tests/e2e/audit.mjs`. The voice change was requested at the same time. Nothing was redesigned or removed.
+
+### Listening credit (SB24-01, SB24-02)
+- **Interrupted listening now adds up.**
+  - Reproduced on 2.4.0: 45% of a chapter, then closing the app, then the rest earned no credit, because played time lived only in memory.
+  - Now the parts of each chapter you have actually heard are saved with your place (100 slices per chapter), so listening before and after a pause, a reload or a restart adds up.
+- **Replays no longer inflate credit.**
+  - Reproduced on 2.4.0: playing the first 40% twice, then the last 15%, counted as a heard chapter.
+  - Now hearing the same part again adds nothing; seeking and skipping add nothing.
+- A chapter is recorded as heard as soon as 60% of it has been heard, even if you stop before its end, and once per pass.
+- A lecture still completes only when it reaches its end with every chapter heard, as in 2.4.0.
+- Completing a lecture clears its coverage, so a re-listen must cover it again, as before.
+- With the device voice, only sentences actually spoken count.
+
+### Resume and navigation (SB24-03, SB24-04, SB24-06)
+- **Chapter navigation keeps saved places (SB24-03).**
+  - Reproduced on 2.4.0: Next chapter on a lecture's last chapter, and Previous chapter at the start of its first, opened the neighbouring lecture at 0:00.
+  - Both now go through the same path as Next lecture and Previous lecture, so the neighbouring lecture resumes at its saved place.
+- **Rapid navigation (SB24-04).** This could not be reproduced in Chromium on 2.4.0. It was hardened anyway:
+  - each play request carries a generation number, and a superseded or aborted play is ignored instead of reported as a failure;
+  - the pause the browser fires while a seek settles is no longer treated as the user pausing;
+  - the think-pause timer after a chapter no longer fires into a lecture or chapter you have already left.
+- **Resume edge cases (SB24-06).**
+  - Reproduced on 2.4.0: a saved chapter number beyond the lecture's last chapter (possible after a content update) kept its old time in a different chapter.
+  - Reproduced on 2.4.0: a saved time at or past the chapter's end skipped straight to the next chapter.
+  - An out-of-range chapter now starts the lecture at its beginning. A time past the end is placed one second before the end of that chapter.
+
+### Device voice (SB24-05)
+- Reproduced on 2.4.0 with a simulated voice: a sentence that failed or stalled was skipped silently.
+- Now a failed sentence is retried once. If it fails again it is skipped, and a notice names the chapter, says that a sentence was skipped and suggests the recorded audio or another voice. The notice stays up when playback moves to the next chapter.
+- A skipped sentence does not count as heard.
+
+### Progress and remaining time (SB24-07)
+- Reproduced on 2.4.0: the time left for the course and for the current lecture were worked out in different ways and disagreed (the course total showed 2 h 05 where the lecture-by-lecture total was 1 h 59).
+- Both now come from the same calculation, based on your saved place and the measured length of the recorded audio at your speed. The course total also updates as audio plays.
+
+### Data (SB24-08, SB24-12)
+- Saved data from 2.4.0 opens unchanged. The new fields (coverage and narrator) are checked on load and on import; malformed values are dropped, never trusted.
+- Importing or merging two copies keeps the newer place and combines the parts of each chapter heard in either copy.
+- **Save failures are now shown (SB24-12).** If the browser refuses to save (for example, storage is full or blocked), a notice appears straight away, at most once a minute. Previously this was silent.
+
+### Accessibility and mobile (SB24-10)
+- New automated accessibility scan (axe-core) of six pages on desktop and an iPhone 13 viewport. It found two issues, both fixed:
+  - the playlist's play buttons had a spoken name that did not include their visible text (WCAG 2.5.3);
+  - code and transcript blocks that scroll could not be reached by keyboard.
+- Testing on a real iPhone was not possible from this environment.
+
+### New narrator: Lily
+- **The default narrator is now Lily** (`bf_lily`, British English, Kokoro-82M), replacing **Heart** (`af_heart`, American English). The request said the previous voice was Emma; it was Heart.
+- All 31 D465 lectures (122 chapters) were regenerated with Lily at 150 WPM; 187.5 and 225 WPM are the same files played at 1.25× and 1.5×, as before.
+- **Natural delivery.** Each chapter is synthesized at a natural speaking pace and then adjusted to 150 WPM. Where the adjustment would be large, the chapter is synthesized again at a closer pace and the better result is kept.
+  - 88 of 122 chapters needed an adjustment of 7% or less.
+  - The other 34 needed up to 20% (×0.93 to ×1.20). They are mostly short chapters, whose fixed pauses are a larger share of the time.
+  - Every chapter measures 149.6–150.0 WPM.
+- **Pronunciation.** Technical terms were checked by Kokoro's own phoneme output, since speech-recognition models could not be downloaded here. Fixes:
+  - the letter "A" read as "uh" in mid-sentence (column A, N A, A E S);
+  - plurals such as NULLs, IDs and CSVs losing their "s";
+  - D465, LaTeX, install.packages, tidyverse, N/A, CO and UT.
+
+  A content test now fails if any of these return.
+- **Your listening is kept.**
+  - History, completions and speeds are unchanged.
+  - Saved places are moved to the matching point in Lily's audio, sentence by sentence, using the timings of the old audio (kept in `audio/timings-af_heart.json`). This happens once, the first time 2.5.0 opens the lectures.
+- **Cache validation.** Each audio file name and manifest entry now carries the narrator. A chapter is played only if both its text and its narrator match; otherwise the device voice reads it.
+- **Configurable.** Lily is the default for every future course. A course can set another narrator in `lectures/index.js`, and the build script accepts `--voice` and `--lang`.
+
+### Tests
+- New `tests/e2e/audit.mjs`: one check per reproducible finding, plus the narrator and the place mapping. It was run against the live 2.4.0 site first to confirm the defects.
+- New `tests/e2e/a11y.mjs` (axe-core).
+- New unit tests in `tests/unit/audit-2.5.test.js`. The content tests now check the narrator in the manifest and for mispronounced tokens.
+- Both new E2E suites run in CI in all three browsers.
+- Results:
+  - **Local (Chromium):** unit and content 131/131; core E2E 83/83; Lecture Mode 36/36; usability 53/53; audit 15/15; accessibility 12/12.
+  - **CI run 48412968944:** Chromium 153, Firefox 155 and WebKit 26.6 each passed 83 + 36 + 53 + 15 + 12 checks; unit 131/131.
+- **Found while testing, fixed before release:**
+  - a missing variable in the chapter-end code;
+  - lectures marked complete part-way through their last chapter;
+  - a lecture chapter whose old recording was wrongly kept by the build script.
+
+### Not changed, and limitations
+- **SB24-09 (assessment independence).** No new defect was found. Readiness and boss battles were already independent of practice since 2.2.0 and are covered by tests.
+- **SB24-11 (content accuracy and question depth).** These were not reviewed in this release, because the audit's specific items were not available. Pronunciation was addressed as above.
+- **Not verified here:**
+  - a real iPhone, a screen reader and background playback with the screen locked;
+  - listening to the full narration by ear.
+- **After deploy, a browser holding cached copies** can take up to about 10 minutes to pick up the new audio and scripts. Until then it may use the device voice for a chapter.
+
 ## [2.4.0] — 2026-12-08 — Lecture Mode usability
 
 Released in response to learner reports: it was hard to find where you left off in a lecture, and hard to skip between sections.
