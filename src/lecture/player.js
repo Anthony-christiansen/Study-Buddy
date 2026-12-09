@@ -130,10 +130,16 @@ export function createPlayer(app) {
     if (!lec || !st.cov || !covHeard(st.cov, app.config)) return;
     const d = app.data(st.courseId);
     if (heardSinceComplete(lec.id, d.listening).has(ch)) return;
-    const L = record("chapter", { ch, sec: Math.round(covShare(st.cov) * chapterSeconds(ch)), rate: rate(), engine: st.engine, share: Math.round(covShare(st.cov) * 100) / 100 });
+    record("chapter", { ch, sec: Math.round(covShare(st.cov) * chapterSeconds(ch)), rate: rate(), engine: st.engine, share: Math.round(covShare(st.cov) * 100) / 100 });
     savePos(true);
     emit("chapter");
-    if (completesNow(lec, L)) {
+  }
+  // A lecture completes when it reaches its end with every chapter heard in this pass (as in 2.4.0:
+  // never part-way through the last chapter, so finishing still clears the place and moves on).
+  function maybeComplete() {
+    const lec = st.lec;
+    if (!lec) return;
+    if (completesNow(lec, app.data(st.courseId).listening)) {
       record("complete"); st.completedNow = lec.id;
       // a new pass must be heard again in full: clear the coverage of every chapter
       const d2 = app.data(st.courseId); const per = d2.listening.perLecture[lec.id];
@@ -145,10 +151,11 @@ export function createPlayer(app) {
 
   // ---------- chapter end / completion ----------
   function finishChapter() {
-    const lec = st.lec;
+    const lec = st.lec, ch = st.ch;
     if (st.engine === "audio" && st.lastT != null) credit(st.lastT / chapterSeconds(st.ch), 1);
     st.played = 0;
-    if (ch + 1 < chapters().length) { openChapter(ch + 1, 0, true); return; }
+    if (ch + 1 < chapters().length) { openChapter(ch + 1, 0, true); return; } // a skip notice stays up into the next chapter
+    maybeComplete();
     // Lecture finished: forget its resume point (replaying starts from the top, as audiobook apps do)
     // and point "Continue listening" at the next lecture in the queue.
     clearLecturePos(lec.id);
@@ -324,7 +331,7 @@ export function createPlayer(app) {
     try { synth.cancel(); } catch { /* ignore */ }
     if (sp.retried !== sp.si) { sp.retried = sp.si; sp.stalled = false; setTimeout(() => { if (st.speech === sp && st.playing) speakNext(); }, 120); return; }
     sp.skipped = (sp.skipped || 0) + 1;
-    st.notice = `The device voice could not read ${sp.skipped === 1 ? "a sentence" : `${sp.skipped} sentences`} in this chapter, so ${sp.skipped === 1 ? "it was" : "they were"} skipped and not counted as heard. Recorded audio, or another voice in Settings, may read it.`;
+    st.notice = `The device voice could not read ${sp.skipped === 1 ? "a sentence" : `${sp.skipped} sentences`} in chapter ${st.ch + 1}, so ${sp.skipped === 1 ? "it was" : "they were"} skipped and not counted as heard. Recorded audio, or another voice in Settings, may read it.`;
     sp.si++; emit(); setTimeout(() => { if (st.speech === sp && st.playing) speakNext(); }, 50);
   }
   function startWatchdog() {
@@ -347,11 +354,12 @@ export function createPlayer(app) {
     if (!st.lec) { st.error = "Lecture not found."; emit(); return; }
     const resume = from === "resume" ? app.data(st.courseId).listening.perLecture[st.lec.id] : from;
     const ok = resume && Number.isInteger(resume.ch) && resume.ch < chapters().length; // a place in a chapter that no longer exists restarts the lecture
+    st.notice = null;
     openChapter(ok ? resume.ch : 0, ok ? (resume.t || 0) : 0, autoplay, ok ? resume.seg : 0);
   }
   function openChapter(ch, t, autoplay, seg = 0) {
     stopSpeech();
-    st.ch = ch; st.played = 0; st.lastT = null; st.thinking = false; st.notice = null;
+    st.ch = ch; st.played = 0; st.lastT = null; st.thinking = false;
     st.t = Math.max(0, Math.min(Number(t) || 0, Math.max(0, chapterSeconds(ch) - 1))); // never resume past the end of the chapter
     st.cov = loadCov(st.lec.id, ch);
     st.engine = pickEngine(ch);
