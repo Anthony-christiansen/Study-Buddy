@@ -117,7 +117,7 @@ def main():
             dest = os.path.join(a.out, rel)
             prev = old.get(ch["index"])
             natural = NATURAL[0] <= prev.get("tempo", 1) <= NATURAL[1] if prev else True
-            if prev and prev.get("hash") == ch["hash"] and prev.get("voice", manifest_voice_before) == a.voice and os.path.exists(dest) and (natural or not a.retune):
+            if prev and prev.get("hash") == ch["hash"] and prev.get("voice", manifest_voice_before) == a.voice and prev.get("file") == rel and os.path.exists(dest) and (natural or not a.retune):
                 chapters.append(prev); continue
             t0 = time.time()
             info = build_chapter(k, ch, a.voice, a.speed, a.lang, dest)
