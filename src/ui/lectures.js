@@ -121,8 +121,9 @@ function courseTree(app, id, cat) {
       const lmark = h("span", { class: "lec-mark", "aria-hidden": "true" });
       const label = h("span", { class: "lec-status-label" });
       const dur = h("span", { class: "lec-dur" });
+      const hint = h("span", { class: "sr-only" });
       const main = h("button", { type: "button", class: "lec-rowplay", onclick: () => playLecture(l) }, lmark,
-        h("span", { class: "lec-rowtext" }, h("span", { class: "lec-rowtitle" }, l.title), h("span", { class: "small muted lec-rowmeta" }, `${KIND[l.kind]} · `, dur, " · ", label)));
+        h("span", { class: "lec-rowtext" }, h("span", { class: "lec-rowtitle" }, l.title), h("span", { class: "small muted lec-rowmeta" }, `${KIND[l.kind]} · `, dur, " · ", label, hint)));
       const chList = h("ol", { class: "lec-chlist", id: `chl-${l.id}`, hidden: true, "aria-label": `Chapters of ${l.title}` });
       const toggle = h("button", { type: "button", class: "lec-expand", "aria-expanded": "false", "aria-controls": `chl-${l.id}`, "aria-label": `Show chapters of ${l.title}`, onclick: () => setOpen(l.id, chList.hidden) }, "▾");
       const chRows = listenChapters(l).map((c, i) => {
@@ -136,7 +137,7 @@ function courseTree(app, id, cat) {
       const li = h("li", { class: "lec-row", "data-lec": l.id },
         h("div", { class: "lec-row-head" }, main, h("a", { class: "lec-open small", href: `${base}/lecture/${l.id}`, "aria-label": `Open ${l.title} (transcript)` }, "Open"), toggle), chList);
       ol.append(li);
-      rows.set(l.id, { li, main, mark: lmark, label, dur, chList, toggle, chRows });
+      rows.set(l.id, { li, main, mark: lmark, label, dur, chList, toggle, chRows, hint });
     }
   }
   // Scroll inside the tree so the lecture row sits just under its module header (sticky) with its
@@ -173,7 +174,7 @@ function courseTree(app, id, cat) {
       if (st === "now") R.li.setAttribute("aria-current", "true"); else R.li.removeAttribute("aria-current");
       const pl = placeOf(app, id, cat, l);
       R.dur.textContent = st === "now" || (st === "part" && pl.saved) ? `${fmtDuration((pl.total - pl.elapsed) / rate)} left` : fmtDuration(pl.total / rate);
-      R.main.setAttribute("aria-label", `${l.title}. ${lab}. ${st === "now" && s.playing ? "Tap to pause" : st === "now" || st === "part" ? "Tap to resume" : "Tap to play"}`);
+      R.hint.textContent = ` (${st === "now" && s.playing ? "tap to pause" : st === "now" || st === "part" ? "tap to resume" : "tap to play"})`;
       R.chRows.forEach((c, i) => {
         const cs = chapterStatus(app, id, p, l, i);
         c.b.dataset.status = cs; c.cm.textContent = ICON2[cs]; c.cm.className = `lec-mark ${cs}`;
@@ -240,9 +241,10 @@ function progressBlock(app, id, cat) {
       lecBar.firstChild.style.width = `${Math.round(pl.frac * 1000) / 10}%`; lecBar.setAttribute("aria-label", `This lecture ${Math.round(pl.frac * 100)} percent`);
       lecText.textContent = `${Math.round(pl.frac * 100)}% · ${fmtDuration((pl.total - pl.elapsed) / rate)} left`;
     }
-    if (!stats || type !== "time") {
+    if (!stats || type !== "time" || (lec && app.player.state.loaded && app.player.state.lecture?.id === lec.id)) {
       const prog = progress(cat, app.data(id).listening);
-      stats = courseStats(cat, prog, rate);
+      const ps = app.player.state;
+      stats = courseStats(cat, prog, rate, ps.loaded && ps.courseId === id && !ps.ended ? { lecId: ps.lecture.id, ch: ps.ch, t: ps.chapterT } : null);
       courseBar.firstChild.style.width = `${Math.round(stats.completion * 1000) / 10}%`; courseBar.setAttribute("aria-label", `Course ${Math.round(stats.completion * 100)} percent of lectures completed`);
       courseText.textContent = `${stats.done} of ${stats.lectures} lectures · ${fmtDuration(stats.remaining)} left`;
     }
@@ -500,7 +502,7 @@ export async function lecturePage(app, id, lecId) {
         if (typeof b === "string") return h(ch.summary && bi > 0 ? "li" : "p", { "data-ch": String(ci), "data-para": String(bi) }, b);
         if (b.prompt) return h("div", { class: "lec-prompt", "data-ch": String(ci), "data-para": String(bi) },
           h("p", {}, h("strong", {}, "Quick check: "), b.prompt), h("details", {}, h("summary", {}, "Answer"), h("p", {}, b.answer)));
-        if (b.code) return h("pre", { class: "lec-code", "aria-label": "Code shown in the transcript only (not read aloud)" }, h("code", {}, b.code));
+        if (b.code) return h("pre", { class: "lec-code", tabindex: "0", "aria-label": "Code shown in the transcript only (not read aloud)" }, h("code", {}, b.code));
         return null;
       }))));
   transcript.querySelectorAll("section").forEach(sec => { const lis = sec.querySelectorAll(":scope > li"); if (lis.length) { const ul = h("ul", {}); lis[0].before(ul); lis.forEach(li => ul.append(li)); } });
@@ -538,7 +540,7 @@ export async function lecturePage(app, id, lecId) {
     }
     const sp = speedFor(r);
     wpm.textContent = `${sp.rate}× · target ${sp.wpm} WPM${mine && s.measuredWpm ? ` · measured ${Math.round(s.measuredWpm)} WPM (${s.engine === "audio" ? "recording" : "device voice"})` : ""}`;
-    status.textContent = mine ? (s.error || (s.thinking ? "Thinking pause… answer in your head." : s.ended ? "Lecture finished." : "")) : (s.loaded && !s.ended ? `Now playing elsewhere: ${s.lecture.title}. Press play to switch to this lecture.` : pl.elapsed > 0 ? `Saved place: chapter ${pl.ch + 1}, ${fmtClock(pl.t / r)}.` : "");
+    status.textContent = mine ? (s.error || s.notice || (s.thinking ? "Thinking pause… answer in your head." : s.ended ? "Lecture finished." : "")) : (s.loaded && !s.ended ? `Now playing elsewhere: ${s.lecture.title}. Press play to switch to this lecture.` : pl.elapsed > 0 ? `Saved place: chapter ${pl.ch + 1}, ${fmtClock(pl.t / r)}.` : "");
     prg.update(lec, type);
     if (type === "complete" && mine) toast(`Lecture completed · +XP (engagement only)`);
     // highlight the spoken paragraph

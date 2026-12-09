@@ -108,7 +108,7 @@ function runBoss(app, id, mod) {
         h("tbody", {}, ...Object.entries(res.byConcept).map(([cid, b]) => h("tr", {}, h("td", {}, h("a", { href: `#/c/${id}/concept/${cid}` }, (mod.course.concepts.find(c => c.id === cid) || {}).title || cid)), h("td", {}, `${b.correct}/${b.total}${b.correct < b.total ? " · review" : ""}`))))))),
       h("section", { class: "card stack" }, h("h2", {}, "Item review"), h("p", { class: "small muted" }, `${weakConcepts.length} concept(s) had misses. Corrective feedback is shown below.`),
         ...items.map((it, i) => { const r = res.results[i]; return h("details", { class: "card raised" }, h("summary", {}, `${r.correct ? "✔" : "✖"} Item ${i + 1}: ${it.stem.slice(0, 90)}${it.stem.length > 90 ? "…" : ""}`),
-          it.code ? h("pre", { class: "code" }, h("code", {}, it.code)) : null,
+          it.code ? h("pre", { class: "code", tabindex: "0" }, h("code", {}, it.code)) : null,
           h("p", {}, h("strong", {}, "Correct answer: "), correctAnswerText(it)),
           h("p", {}, h("strong", {}, "Your answer: "), responses[it.id] === undefined ? "(blank)" : Array.isArray(responses[it.id]) ? responses[it.id].map(x => (it.options.find(o => o.id === x) || {}).text).join("; ") : it.options ? (it.options.find(o => o.id === responses[it.id]) || {}).text : String(responses[it.id])),
           h("p", {}, it.explanation),
