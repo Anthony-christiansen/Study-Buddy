@@ -50,22 +50,40 @@ export function sanitizeListening(l) {
   if (isObj(l.perLecture)) for (const [k, v] of Object.entries(l.perLecture)) if (validPos({ ...v, lecId: k })) out.perLecture[k] = cleanPlace(v);
   return out;
 }
+// Time of a lecture's latest completion in a list of events (0 if never completed).
+export function lastCompleteTs(lecId, events) {
+  let ts = 0;
+  for (const e of events || []) if (e.lecId === lecId && e.kind === "complete" && e.ts > ts) ts = e.ts;
+  return ts;
+}
 // Merge two listening records (cross-device import): union of events, newer position wins, and
 // listening coverage is combined (what was heard on either device counts once).
+// A completion closes a listening pass: a place or coverage saved at or before the lecture's latest
+// completion (in either copy) belongs to that finished pass, so it is dropped rather than brought
+// back (SB25-02: importing an older backup must not resurrect coverage of a completed lecture).
 export function mergeListening(a, b) {
   const A = sanitizeListening(a), B = sanitizeListening(b);
   const ids = new Set(A.events.map(e => e.id));
   const events = A.events.concat(B.events.filter(e => !ids.has(e.id))).sort((x, y) => x.ts - y.ts).slice(-MAX_EVENTS);
-  const pos = !A.pos ? B.pos : !B.pos ? A.pos : (B.pos.ts > A.pos.ts ? B.pos : A.pos);
-  const perLecture = { ...A.perLecture };
-  for (const [k, v] of Object.entries(B.perLecture)) {
+  const done = new Map();
+  for (const e of events) if (e.kind === "complete" && e.ts > (done.get(e.lecId) || 0)) done.set(e.lecId, e.ts);
+  const live = (lecId, p) => p && p.ts > (done.get(lecId) || 0);
+  const perLecture = {};
+  for (const src of [A.perLecture, B.perLecture]) for (const [k, v] of Object.entries(src)) {
+    if (!live(k, v)) continue;
     const cur = perLecture[k];
     if (!cur) { perLecture[k] = v; continue; }
     const newer = v.ts > cur.ts ? v : cur, older = newer === v ? cur : v;
     const cov = { ...(older.cov || {}) };
     for (const [ch, hex] of Object.entries(newer.cov || {})) cov[ch] = cov[ch] ? covEncode(covUnion(covDecode(cov[ch]), covDecode(hex))) : hex;
-    perLecture[k] = { ...newer, ...(Object.keys(cov).length ? { cov } : {}) };
+    const out = { ...newer }; delete out.cov;
+    perLecture[k] = Object.keys(cov).length ? { ...out, cov } : out;
   }
+  // "Continue listening": the newest place that is still part of a live pass; if neither is, the newer one.
+  const newest = ps => ps.reduce((x, y) => (y.ts > x.ts ? y : x));
+  const both = [A.pos, B.pos].filter(Boolean);
+  const livePos = both.filter(p => live(p.lecId, p));
+  const pos = livePos.length ? newest(livePos) : both.length ? newest(both) : null;
   return { events, pos, perLecture };
 }
 
@@ -105,6 +123,23 @@ export function heardSinceComplete(lecId, listening) {
   return new Set(evs.slice(lastDone + 1).filter(e => e.kind === "chapter").map(e => e.ch));
 }
 
+// First chapter not yet heard in the current pass (or -1 if every chapter is heard).
+export function firstUnheard(lec, listening) {
+  const heard = heardSinceComplete(lec.id, listening);
+  const n = listenChapters(lec).length;
+  for (let i = 0; i < n; i++) if (!heard.has(i)) return i;
+  return -1;
+}
+// Where an unfinished lecture should resume after the player reached its end without completing it
+// (SB25-01): the first chapter still to hear, keeping the coverage already earned in every chapter.
+export function incompleteEndPlace(lec, listening, prev, now, voice) {
+  const ch = Math.max(0, firstUnheard(lec, listening));
+  const place = { ch, t: 0, seg: 0, ts: now };
+  if (voice) place.v = voice;
+  if (prev?.cov && Object.keys(prev.cov).length) place.cov = { ...prev.cov };
+  return place;
+}
+
 // ---------- recorded audio ----------
 // The manifest entry for a chapter, only if it matches the current transcript AND was recorded by
 // the collection's narrator; otherwise null (the player then uses the device voice).
@@ -139,15 +174,24 @@ export function mapTime(t, from, to) {
 // Bring saved places recorded against an older narrator onto the current recordings. `legacy` is
 // that narrator's timings file ({voice, lectures: {id: {ch: {hash, seg: [[s, e]]}}}}). Places whose
 // chapter text changed are moved to the start of their segment. Returns the number of places mapped.
-export function migratePlaces(listening, cat, legacy) {
+// `legacy` may be one timings file or a map {voice: timings}, so places from several earlier
+// narrators are each mapped with their own timings (SB25-05). `opts.declared` lists voices that have
+// a timings file: if one of those could not be loaded (offline), its places are left untouched for a
+// later load instead of being stamped with the new voice after a coarse, segment-start mapping.
+export function migratePlaces(listening, cat, legacy, opts = {}) {
   const cur = narratorOf(cat.collection).voice;
+  const byVoice = !legacy ? {} : legacy.voice && legacy.lectures ? { [legacy.voice]: legacy } : legacy;
+  const declared = new Set(opts.declared || []);
   let n = 0;
   const fix = (lecId, p) => {
     if (!p || (p.v || "af_heart") === cur) return;
     const lec = cat.byId.get(lecId);
     const now = lec && audioChapter(cat, lec, p.ch);
     if (!now) return; // no current recording for it: leave the place as it is
-    const old = legacy && (p.v || "af_heart") === legacy.voice ? legacy.lectures?.[lecId]?.[String(p.ch)] : null;
+    const pv = p.v || "af_heart";
+    if (declared.has(pv) && !byVoice[pv]) return; // timings exist but did not load: retry on a later load
+    const legacyFor = byVoice[pv];
+    const old = legacyFor ? legacyFor.lectures?.[lecId]?.[String(p.ch)] : null;
     const to = now.segments.map(x => [x.start, x.end]);
     let t = old && old.hash === now.hash ? mapTime(p.t || 0, old.seg, to) : null;
     if (t == null) t = to[Math.min(p.seg || 0, to.length - 1)]?.[0] ?? 0;
@@ -311,7 +355,10 @@ export function playlist(cat, mode, ctx = {}) {
   }
 }
 
-export const playlistSeconds = (cat, ids, rate = 1) => ids.reduce((s, id) => s + secondsFor(cat.byId.get(id)?.words || 0, rate), 0);
+// Playlist length and time left use the same rule as every other duration (SB25-07): recorded
+// lengths where the audio is current, saved places for time left, nothing left once completed.
+export const playlistSeconds = (cat, ids, rate = 1) => ids.reduce((s, id) => { const l = cat.byId.get(id); return s + (l ? lectureSeconds(cat, l, rate) : 0); }, 0);
+export const playlistRemaining = (cat, ids, prog, rate = 1, live = null) => ids.reduce((s, id) => { const l = cat.byId.get(id); return s + (l ? remainingSeconds(l, prog, rate, cat, live && live.lecId === id ? live : null) : 0); }, 0);
 
 // ---------- engagement XP ----------
 // Modest XP for completed lectures, with anti-farming rules: a first completion earns

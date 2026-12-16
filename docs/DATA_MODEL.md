@@ -22,8 +22,8 @@ All data is stored in the browser's `localStorage` for this site's origin. Nothi
                               // keys are competency ids; levels saved under pre-2.1.0 codes (C1–C6) are kept
                               // but ignored, and the dashboard asks the learner to re-enter them (2.2.0)
   notes: [{ attemptId, text, ts }],   // self-explanations
-  activeSession: null | Plan, // for resume after reload
-  activeBoss: null | BossForm,
+  activeSession: null | Plan, // for resume after reload (2.6.0: validated on load; malformed → null)
+  activeBoss: null | BossForm, // 2.6.0: validated on load; BossForm.shown = item ids displayed so far
   labs: {},                  // reserved for lab state
   completion: null,          // reserved; completions are recorded in platform data (completions[courseId])
   plan: { examDate: "YYYY-MM-DD" | null, accelerated: boolean },  // 2.2.0, validated on load
@@ -43,6 +43,12 @@ All data is stored in the browser's `localStorage` for this site's origin. Nothi
   rulesVersion: 2,            // engine rules in force when it was taken (RULES_VERSION in config.js)
   contentVersion: "0.3.0" }   // course content version of the held-out bank used
 ```
+**2.6.0 additions:** `shown: [itemId]`, the items displayed so far, written as each item is shown (before submission), and `abandonedAt` when the learner abandons the battle. Items in `shown` of a battle that was never submitted count as seen: later forms draw unseen items first, and readiness treats them as reused (SB25-09).
+
+**Lecture check session (2.6.0):** `{ id, kind: "lecture", lecture: lecId, concept: null, ... }`. Its attempts have `mode: "lecture"` and are ordinary practice evidence.
+
+**Validation on load (2.6.0):** baseline levels must be one of the five values; `overall`, `takenOn`, `notes` and `updatedAt` are type-checked; `notes` entries need `attemptId`, `text` and `ts`; `labs` entries must be objects; `activeSession` needs `id`, `kind`, `items` (strings) and an integer `index`; `activeBoss` needs `id`, `items`, `responses`, `startedAt` and an `index` inside `items`. Anything malformed is dropped, never trusted.
+
 Whether a battle counts toward readiness is **derived, never stored** (`readiness.evaluateBossSessions`): from its own item record (boss attempts with that `sessionId`), the items of all earlier battles, and the problem families of the passes already counted. Battles taken before 2.2.0 have no version stamps and are evaluated under the current rules; the dashboard explains this once.
 ```
 

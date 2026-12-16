@@ -127,9 +127,11 @@ export function interleave(list, rand) {
 }
 
 // Held-out boss form: stratified by concept, preferring items never seen in earlier bosses.
-export function buildBossForm(bank, attempts, size, seed) {
+// `sessions` (optional): items shown in earlier boss battles that were never submitted count as seen (SB25-09).
+export function buildBossForm(bank, attempts, size, seed, sessions = []) {
   const rand = rng(seed);
   const seen = new Set(attempts.filter(a => a.mode === "boss").map(a => a.itemId));
+  for (const s of sessions || []) if (s && s.kind === "boss" && Array.isArray(s.shown)) for (const i of s.shown) seen.add(i);
   const byConcept = new Map();
   for (const it of shuffle(bank, rand)) {
     if (!byConcept.has(it.concept)) byConcept.set(it.concept, []);

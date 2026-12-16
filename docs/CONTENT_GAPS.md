@@ -18,6 +18,8 @@ Status: D465 content version **0.3.0** (2026-12-08). Earlier status: 0.2.0 (2026
 
 ## 3. Item bank depth
 
+**Next (release 2.7.0, agreed 2026-12-15):** the v2.5.0 audit's SB25-10 targets: about 330 practice and up to 120 held-out questions where held-out independence needs them, generators for the six concepts without one where they add real variety (spreadsheet sorting and filtering, programming languages for data work, RStudio and coding practices, ggplot2, R Markdown documents, R Markdown outputs), and up to 12 labs. Priority goes to concepts with the least variety, with more scenario, free-recall, debugging and code-interpretation items, each answer checked by execution where possible. 2.6.0 adds no items.
+
 Content version **0.4.0** (release 2.3.0, 2026-12-08). 0.4.0 adds 4 held-out items (one each for data validation, RStudio, ggplot2 and R Markdown outputs) and the lecture collection (section 3a); practice items are unchanged from 0.3.0. The 0.2.0 figures are kept below for history.
 
 | Module | Concept | Practice | Held-out | Generators | Labs |

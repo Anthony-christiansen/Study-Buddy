@@ -29,7 +29,17 @@ export function validAttempt(a) {
     && typeof a.assisted === "boolean" && (a.confidence == null || [1, 2, 3].includes(a.confidence));
 }
 export function validSession(s) {
-  return s && isStr(s.id) && isStr(s.kind) && isNum(s.startedAt);
+  return s && isStr(s.id) && isStr(s.kind) && isNum(s.startedAt)
+    && (s.shown == null || (Array.isArray(s.shown) && s.shown.every(isStr)));
+}
+const BASE_LEVELS = new Set(["unknown", "weak", "approaching", "competent", "strong"]);
+const strArr = v => Array.isArray(v) && v.every(isStr);
+export function validActiveSession(a) {
+  return isObj(a) && isStr(a.id) && isStr(a.kind) && strArr(a.items) && Number.isInteger(a.index) && a.index >= 0 && (a.slots == null || Array.isArray(a.slots));
+}
+export function validActiveBoss(a) {
+  return isObj(a) && isStr(a.id) && strArr(a.items) && a.items.length > 0 && isObj(a.responses) && (a.flags == null || isObj(a.flags))
+    && Number.isInteger(a.index) && a.index >= 0 && a.index < a.items.length && isNum(a.startedAt) && (a.shown == null || strArr(a.shown));
 }
 
 export function createStore(ls) {
@@ -81,6 +91,18 @@ export function createStore(ls) {
     out.journalResolved = Array.isArray(d.journalResolved) ? d.journalResolved.filter(isStr).slice(0, 5000) : [];
     // v2.3.0: Lecture Mode listening record (exposure only; validated, never trusted).
     out.listening = sanitizeListening(d.listening);
+    // v2.6.0 (SB25-08): every other stored field is checked too. A malformed value is set aside
+    // (never trusted), so a damaged record or a hand-edited import cannot break a page.
+    const bl = isObj(d.baseline) ? d.baseline : {};
+    out.baseline = {
+      levels: Object.fromEntries(Object.entries(isObj(bl.levels) ? bl.levels : {}).filter(([k, v]) => /^[a-z0-9.-]{1,60}$/i.test(k) && BASE_LEVELS.has(v))),
+      overall: isStr(bl.overall) ? bl.overall.slice(0, 200) : "", takenOn: isStr(bl.takenOn) && /^\d{4}-\d{2}-\d{2}$/.test(bl.takenOn) ? bl.takenOn : "",
+      notes: isStr(bl.notes) ? bl.notes.slice(0, 5000) : "", updatedAt: isNum(bl.updatedAt) ? bl.updatedAt : 0
+    };
+    out.notes = Array.isArray(d.notes) ? d.notes.filter(n => isObj(n) && isStr(n.attemptId) && isStr(n.text) && isNum(n.ts)).map(n => ({ attemptId: n.attemptId, text: n.text.slice(0, 1000), ts: n.ts })) : [];
+    out.labs = isObj(d.labs) ? Object.fromEntries(Object.entries(d.labs).filter(([k, v]) => isStr(k) && isObj(v))) : {};
+    out.activeSession = validActiveSession(d.activeSession) ? d.activeSession : null;
+    out.activeBoss = validActiveBoss(d.activeBoss) ? d.activeBoss : null;
     out.courseId = id; // isolation: data under a course key always belongs to that course
     return out;
   }

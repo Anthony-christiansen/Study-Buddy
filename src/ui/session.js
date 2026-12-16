@@ -2,16 +2,16 @@
 import { h, announce, toast, uid, pct, statusChip } from "./dom.js";
 import { renderItem, correctAnswerText } from "./item.js";
 import { practicePool } from "../core/content.js";
-import { buildSession, pickItem } from "../engine/selector.js";
+import { buildSession, pickItem, rankConcepts, targetDifficulty } from "../engine/selector.js";
 import { studyPlan } from "../engine/plan.js";
 import { allConceptStates, STATUS, STATUS_LABEL } from "../engine/model.js";
 import { checkAnswer } from "../engine/scoring.js";
 import { deriveXp } from "../engine/xp.js";
 import { rng } from "../engine/rng.js";
 
-const KIND_LABEL = { quest: "Daily quest", quick: "Quick mission", focus: "Focused practice", testout: "Test-out check", diagnostic: "Diagnostic" };
+const KIND_LABEL = { quest: "Daily quest", quick: "Quick mission", focus: "Focused practice", testout: "Test-out check", diagnostic: "Diagnostic", lecture: "Lecture check" };
 // Checks measure what you already know: no hints, so every answer is independent evidence.
-const NO_HINTS = new Set(["testout", "diagnostic"]);
+const NO_HINTS = new Set(["testout", "diagnostic", "lecture"]); // a lecture check is closed-book recall
 
 export async function runSession(app, id, kind, conceptId) {
   const entry = app.course(id);
@@ -25,17 +25,23 @@ export async function runSession(app, id, kind, conceptId) {
   } else {
     if (!KIND_LABEL[kind]) return h("div", { class: "card" }, h("h1", {}, "Unknown session type"));
     if (kind === "focus" && !course.concepts.some(c => c.id === conceptId)) return h("div", { class: "card" }, h("h1", {}, "Unknown concept"));
-    const plan = planSession(app, mod, data, kind, conceptId);
+    let lecture = null;
+    if (kind === "lecture") {
+      const cat = await app.lectures(id).catch(() => null);
+      lecture = cat?.byId.get(conceptId) || null;
+      if (!lecture) return h("div", { class: "card" }, h("h1", {}, "Unknown lecture"), h("p", {}, h("a", { href: `#/c/${id}/lectures` }, "Back to the lectures")));
+    }
+    const plan = planSession(app, mod, data, kind, kind === "lecture" ? null : conceptId, lecture);
     if (!plan.items.length) return h("div", { class: "card stack" }, h("h1", {}, KIND_LABEL[kind]), h("p", {}, plan.empty || "No items are available for this session."), h("a", { class: "btn", href: `#/c/${id}` }, "Back"));
     data.activeSession = plan;
-    data.sessions.push({ id: plan.id, courseId: id, kind: plan.kind, startedAt: app.now(), day: app.today(), planned: plan.items.length, answered: 0, correct: 0, concept: conceptId || null });
+    data.sessions.push({ id: plan.id, courseId: id, kind: plan.kind, startedAt: app.now(), day: app.today(), planned: plan.items.length, answered: 0, correct: 0, concept: kind === "lecture" ? null : conceptId || null, ...(lecture ? { lecture: lecture.id } : {}) });
     app.save(id, data);
     history.replaceState(null, "", `#/c/${id}/session/resume`);
   }
   return runner(app, id, mod);
 }
 
-function planSession(app, mod, data, kind, conceptId) {
+function planSession(app, mod, data, kind, conceptId, lecture = null) {
   const cfg = app.config; const course = mod.course; const today = app.today();
   const sid = uid();
   const pool = practicePool(mod, sid);
@@ -62,6 +68,27 @@ function planSession(app, mod, data, kind, conceptId) {
       .sort((a, b) => (order[baseline[a.competency] || "unknown"] - order[baseline[b.competency] || "unknown"]) || a.order - b.order);
     for (const c of targets) { const it = pickItem(pool.filter(p => !p.generator), c.id, ctx, rand, { targetDifficulty: 2 }); if (it) { picked.push({ item: it, slot: "diagnostic" }); ctx.usedFamilies.add(it.family); } }
     if (!targets.length) empty = "Every concept outside your Strong areas already has evidence, so there is nothing left to diagnose. Use the daily quest.";
+  } else if (kind === "lecture") {
+    // SB25-11: retrieval right after listening. 3–5 practice items on the lecture's concepts, closed
+    // book. Concepts practice already shows as mastered are skipped (unless that is all of them), the
+    // weakest concept by baseline and evidence comes first, and difficulty follows the evidence.
+    const rand = rng(sid);
+    const ctx = { usedFamilies: new Set(), seenVariants: new Set(data.attempts.map(a => a.variantKey)), recentCorrect: new Set() };
+    const ranked = rankConcepts(course.concepts, states, baseline, cfg).map(r => r.concept.id).filter(cid => lecture.concepts.includes(cid));
+    const open = ranked.filter(cid => states[cid].status !== STATUS.MASTERED);
+    const targets = open.length ? open : ranked;
+    const want = Math.min(5, Math.max(3, targets.length * 2));
+    let progressMade = true;
+    while (picked.length < want && progressMade) {
+      progressMade = false;
+      for (const cid of targets) {
+        if (picked.length >= want) break;
+        const it = pickItem(pool, cid, ctx, rand, { targetDifficulty: targetDifficulty(states[cid]) });
+        if (it) { picked.push({ item: it, slot: "lecture" }); ctx.usedFamilies.add(it.family); ctx.seenVariants.add(it.variantKey); progressMade = true; }
+      }
+    }
+    if (!targets.length) empty = "This lecture has no concepts with practice questions.";
+    else if (!picked.length) empty = "No practice questions are left for this lecture's concepts right now.";
   } else {
     const plan = data.plan || {};
     let count = kind === "quest" ? Math.max(5, Math.round(cfg.quest.minutes * cfg.quest.itemsPerMinute)) : 5;
@@ -72,7 +99,7 @@ function planSession(app, mod, data, kind, conceptId) {
     }
     picked = buildSession({ concepts: course.concepts, states, baseline, pool, attempts: data.attempts, config: cfg, seed: sid, count, today, focusConcept: kind === "focus" ? conceptId : null });
   }
-  return { id: sid, kind, concept: conceptId || null, items: picked.map(p => p.item.variantKey), slots: picked.map(p => p.slot), index: 0, startedAt: app.now(), empty };
+  return { id: sid, kind, concept: conceptId || null, ...(lecture ? { lecture: lecture.id } : {}), items: picked.map(p => p.item.variantKey), slots: picked.map(p => p.slot), index: 0, startedAt: app.now(), empty };
 }
 
 function runner(app, id, mod) {

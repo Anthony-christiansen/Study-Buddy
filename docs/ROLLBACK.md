@@ -8,6 +8,7 @@
 | v2.0.0 | the merge commit of the v2 pull request on `main` | see CHANGELOG | The multi-course platform |
 | v2.2.0 (before Lecture Mode) | `main` before pull request #8 | `649ea65` | Revert `2c764b4` (`git revert -m 1 2c764b4`) to remove Lecture Mode (2.3.0) |
 | v2.3.0 (before the 2.4.0 usability release) | `main` before the 2.4.0 pull request | `2c764b4` | Revert the 2.4.0 merge commit `8d532bd` (`git revert -m 1 8d532bd`); 2.4.0 adds no new stored fields, so 2.3.0 reads its data unchanged |
+| v2.5.0 (before the 2.6.0 audit release) | `main` before the 2.6.0 pull request | `b121992` | Revert the 2.6.0 merge commit (`git revert -m 1 <merge>`, recorded in CHANGELOG). 2.6.0 adds no audio |
 | v2.4.0 (before the 2.5.0 audit release) | `main` before the 2.5.0 pull request | `f6e0b5c` | Revert the 2.5.0 merge commit `0f1cb4e` (`git revert -m 1 0f1cb4e`). This also restores the Heart (`af_heart`) audio |
 
 A tag `v1.0.0-d361-baseline` is recommended, but it could not be pushed from the automated session, where tags are blocked. Create it once:
@@ -23,6 +24,7 @@ git tag v1.0.0-d361-baseline d7b420d && git push origin v1.0.0-d361-baseline
 - Neither version deletes the other's data.
 - 2.3.0 adds a `listening` field inside each course record and `settings.listen` in the platform record. 2.2.0 ignores both, so reverting 2.3.0 loses no attempts, mastery or readiness data; listening history reappears if 2.3.0 is restored.
 - 2.4.0 uses the same `listening` record as 2.3.0 and adds no fields. Reverting it keeps every saved place and completion.
+- 2.6.0 adds `shown` and `abandonedAt` to boss sessions and a `lecture` session kind. 2.5.0 ignores all three: it keeps the sessions, treats an abandoned battle as never finished, and shows lecture-check attempts as ordinary practice. 2.6.0 also drops malformed stored values on load; 2.5.0 would have kept them.
 - 2.5.0 adds two fields inside `listening`: `cov` (the heard parts of each chapter) and `v` (the narrator a place was saved against). 2.4.0 drops both on load and keeps history, completions, speeds and places.
   - After a revert, places that 2.5.0 moved to Lily's timings are used as-is against the Heart audio, so they can be a few seconds off.
   - A partly heard chapter loses its coverage, so the listener re-earns that chapter's credit.

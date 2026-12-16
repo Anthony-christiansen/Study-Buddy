@@ -5,7 +5,8 @@ import { dayNumber } from "./dates.js";
 
 // Evaluate every completed boss battle for independence (rules v2). A pass counts only if:
 //  - its score is at or above the target and the form was large enough;
-//  - few of its items were already seen in any EARLIER boss battle (exposure, not just passes);
+//  - few of its items were already seen in any EARLIER boss battle (exposure, not just passes),
+//    including battles that were started and left unfinished: an item shown is an item seen (SB25-09);
 //  - it shares few problem families with each pass already counted;
 //  - it falls on a later day than the previous counted pass (minDaysBetweenPasses).
 // Items come from the boss attempts themselves, so older sessions are re-evaluated too.
@@ -17,12 +18,15 @@ export function evaluateBossSessions({ sessions, attempts, config }) {
     if (!bySession.has(a.sessionId)) bySession.set(a.sessionId, []);
     bySession.get(a.sessionId).push(a);
   }
+  // Items shown in boss battles that were never submitted (abandoned or still open).
+  const unfinished = (sessions || []).filter(s => s.kind === "boss" && !s.completedAt && Array.isArray(s.shown) && s.shown.length);
   const seen = new Set();
   const counted = [];
   const out = [];
   for (const s of done) {
     const list = bySession.get(s.id) || [];
     const items = [...new Set(list.map(a => a.itemId))];
+    for (const u of unfinished) if (u.id !== s.id && u.startedAt < s.completedAt) for (const i of u.shown) seen.add(i);
     const fams = new Set(list.map(a => a.family || a.itemId));
     const reused = items.filter(i => seen.has(i)).length;
     const reusedShare = items.length ? reused / items.length : 1;
