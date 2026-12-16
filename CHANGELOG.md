@@ -59,7 +59,9 @@ A reliability and assessment-validity release in response to the independent aud
 ### Tests
 - New `tests/unit/audit-2.6.test.js` (13 tests) and `tests/e2e/audit-2.6.mjs` (19 checks), the latter run first against unchanged 2.5.0.
 - CI runs the new E2E suite in Chromium, Firefox and WebKit.
-- Results (local, Chromium): unit and content 144/144; core E2E 82/83 (the one failure is the archived D361 page loading Google Fonts, which this sandbox blocks; it passes in CI); Lecture Mode 36/36; usability 53/53; 2.5.0 audit 15/15; 2.6.0 audit 19/19; accessibility 16/16. Firefox and WebKit run in CI.
+- Results:
+  - **Local (Chromium):** unit and content 144/144; core E2E 82/83 (the one failure is the archived D361 page loading Google Fonts, which this sandbox blocks; it passes in CI); Lecture Mode 36/36; usability 53/53; 2.5.0 audit 15/15; 2.6.0 audit 19/19; accessibility 16/16.
+  - **CI run 49707767486 on `8826773`:** unit 144/144; spreadsheet verifier 133/133; Chromium 153, Firefox 155 and WebKit 26.6 each passed core 83/83, Lecture Mode 36/36, usability 53/53, 2.5.0 audit 15/15, 2.6.0 audit 19/19 and accessibility 16/16.
 
 ### Not in this release
 - **SB25-10 (question bank depth and answer validation)** moves to 2.7.0, as agreed: about 330 practice and 120 held-out questions, generators for the six concepts without one, and up to 12 labs, each answer checked by execution where possible.
