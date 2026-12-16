@@ -2,6 +2,70 @@
 
 All notable changes to Study Buddy. Versions follow [Semantic Versioning](https://semver.org/). The in-app release history lives in `data/releases.json`.
 
+## [2.6.0] — 2026-12-15 — Audit fixes: listening credit, places, battle exposure, and a lecture check
+
+A reliability and assessment-validity release in response to the independent audit of v2.5.0 (findings SB25-01 to SB25-12). As for 2.5.0, the audit's six-page document was not available in this session; only its summary was. Each finding was checked against the code of `main` at `b121992`, and every player-level finding was reproduced against unchanged 2.5.0 in a browser before it was fixed, with the new `tests/e2e/audit-2.6.mjs` (13 of 19 checks failed on 2.5.0; all 19 pass on 2.6.0). As agreed with the owner, the new questions and labs (SB25-10) are a separate release, 2.7.0. This release is for D465 Data Applications; the archived D361 guide is unchanged.
+
+### Listening credit (SB25-01, SB25-02, SB25-03)
+- **Reaching the end of a lecture with chapters skipped no longer erases what you heard (SB25-01).**
+  - Reproduced on 2.5.0: hear chapter 1, skip to the last chapter and finish it. The lecture's place and the coverage of every chapter were deleted.
+  - Now, if a lecture reaches its end without every chapter heard, the coverage is kept, the lecture resumes at the first chapter still to hear, and a notice says so. A lecture that is complete clears its place as before.
+- **An older backup can no longer bring back coverage of a lecture you have since completed (SB25-02).**
+  - Reproduced on 2.5.0: importing a backup from before a lecture was completed restored that finished pass's place and coverage.
+  - Now a completion closes a pass: places and coverage saved at or before a lecture's latest completion, in either copy, are dropped when merging. A new pass after the completion is merged as before.
+- **Listening is credited from what the browser actually played (SB25-03).**
+  - Reproduced on 2.5.0, with updates held back to one every 10 seconds (as phones do in the background): a chapter played to the end earned no credit, because gaps over 3 seconds were treated as seeks.
+  - Now credit comes from the audio element's own record of played time (`audio.played`), which is complete however often the page is updated and never includes time skipped by a seek. Coverage is still 100 slices per chapter, and replays still add nothing.
+
+### Places (SB25-04, SB25-05, SB25-06)
+- **Switching between the recording and the device voice keeps your place (SB25-04).**
+  - Reproduced on 2.5.0: switching from the device voice back to the recording restarted the chapter at 0:00, and the device voice kept its own estimated clock.
+  - Now both engines use one position on the recording's timeline, by segment. The recorded segments and the device voice's segments are the same list, so a place converts exactly: the recording resumes at the paragraph the device voice was reading, and the device voice starts at the paragraph the recording was playing.
+- **Narrator migration edge cases (SB25-05).**
+  - Reproduced on 2.5.0: places in an imported pre-Lily backup were not mapped to Lily's recordings until the page was reloaded.
+  - Now an import or a restore maps imported places straight away.
+  - Places from more than one earlier narrator are each mapped with their own timings.
+  - If an earlier narrator's timings cannot be loaded (for example offline), its places are left for a later load instead of being moved to the start of a paragraph and marked done.
+  - A paused lecture re-reads its saved place after an import, so its older in-memory place is not written back over the imported one.
+- **Rapid navigation (SB25-06).** As in the 2.5.0 audit, this did not reproduce: three bursts of 25 random taps (chapter and lecture navigation, skips, seeks, play/pause and engine switches) left the player, the audio element and the saved place agreeing on 2.5.0 and on 2.6.0. The burst test now also switches engines, and it runs in CI in all three browsers.
+
+### Durations (SB25-07)
+- Reproduced on 2.5.0: playlist lengths, the lecture page and the concept page used a 150 WPM estimate while the course totals used the recordings' real lengths (the full course showed 7,569 s in one place and 7,574 s in another).
+- Now every duration uses one rule. Playlists also show their time left.
+
+### Saved data and two open tabs (SB25-08)
+- **Every stored field is validated.** Baseline levels, notes, labs, an open practice session and an open boss battle are now checked on load, like attempts and listening. A malformed value is set aside instead of breaking a page (an open battle with an item index past its end, for example).
+- **Settings changed in one tab are no longer overwritten by another.** Reproduced on 2.5.0: changing the speed in one tab while another was playing was undone within seconds by the playing tab's autosave. Tabs now pick up each other's settings as they change.
+- **Only one tab plays at a time.** When a lecture starts in one tab or window, any other tab that is playing pauses, saves its place and says why.
+
+### Boss battles (SB25-09)
+- **Items you have seen count as seen, whether or not the battle was submitted.**
+  - Reproduced on 2.5.0: an item counted as "seen" only once its battle was submitted, so items viewed in a battle that was never finished could appear again and count as fresh evidence.
+  - Now each item is recorded on the battle as soon as it is shown. Later forms draw unseen items first, and readiness counts items seen in unfinished battles as reused.
+- **New: Abandon battle.** Leaves a battle without a score. The items already seen stay recorded.
+
+### From listening to recall (SB25-11)
+- **New: Lecture check.** After listening, "Lecture check · 3–5 questions" under *After listening* gives a short, closed-book quiz on that lecture's concepts.
+  - It uses practice questions only, never held-out battle items.
+  - It skips concepts your practice already shows as mastered (unless that is all of them), puts the weakest first by baseline and evidence, and pitches difficulty from your results.
+  - It has no hints, gives corrective feedback after each answer, and counts as practice evidence. Listening still never counts toward mastery or readiness.
+- When a lecture completes, the check is highlighted and announced.
+
+### Accessibility
+- The accessibility scan now also covers the lecture check and the boss battle page (16 pages, desktop and iPhone 13 size). It found two issues that predate this release, both fixed:
+  - the readiness check icons had a label screen readers could not use (`aria-prohibited-attr`);
+  - the small option numbers (1., 2., …) in practice questions were at 4.49:1 contrast, just under 4.5:1.
+
+### Tests
+- New `tests/unit/audit-2.6.test.js` (13 tests) and `tests/e2e/audit-2.6.mjs` (19 checks), the latter run first against unchanged 2.5.0.
+- CI runs the new E2E suite in Chromium, Firefox and WebKit.
+- Results (local, Chromium): unit and content 144/144; core E2E 82/83 (the one failure is the archived D361 page loading Google Fonts, which this sandbox blocks; it passes in CI); Lecture Mode 36/36; usability 53/53; 2.5.0 audit 15/15; 2.6.0 audit 19/19; accessibility 16/16. Firefox and WebKit run in CI.
+
+### Not in this release
+- **SB25-10 (question bank depth and answer validation)** moves to 2.7.0, as agreed: about 330 practice and 120 held-out questions, generators for the six concepts without one, and up to 12 labs, each answer checked by execution where possible.
+- **SB25-12 (narration quality and course portability).** No change. Pronunciation of R functions, SQL and spreadsheet terms was checked against Kokoro's phonemes in 2.5.0; a listen-through by a person is still outstanding. The platform remains course-agnostic (D465 content lives under `courses/d465`).
+- **Not verified here:** a real iPhone (locked-screen playback, Bluetooth, interruptions, VoiceOver). Background throttling was simulated in the browser, not tested on a device.
+
 ## [2.5.0] — 2026-12-09 — Audit fixes: reliable listening credit and resume, and a new narrator (Lily)
 
 A reliability release in response to an independent audit of v2.4.0 (findings SB24-01 to SB24-12). The audit document itself was not available in this session, so each finding was validated from its title against the code of `main` at `f6e0b5c`. Where practical, the defect was reproduced on the live 2.4.0 site before it was fixed, using the new `tests/e2e/audit.mjs`. The voice change was requested at the same time. Nothing was redesigned or removed.

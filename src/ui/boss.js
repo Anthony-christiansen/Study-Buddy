@@ -19,14 +19,15 @@ function intro(app, id, mod) {
   const d = app.derive(id, mod); const cfg = app.config;
   const past = d.data.sessions.filter(s => s.kind === "boss" && s.completedAt).sort((a, b) => b.completedAt - a.completedAt);
   const seen = new Set(d.data.attempts.filter(a => a.mode === "boss").map(a => a.itemId));
+  for (const s of d.data.sessions) if (s.kind === "boss" && Array.isArray(s.shown)) for (const i of s.shown) seen.add(i);
   const fresh = mod.assessment.filter(i => !seen.has(i.id)).length;
   const evals = new Map((d.ready.bossEvaluations || []).map(e => [e.id, e]));
   const start = () => {
     const data = app.data(id);
     const sid = uid();
     const bank = mod.assessment.map(r => normalizeItem(r, mod.course, null));
-    const form = buildBossForm(bank, data.attempts, Math.min(cfg.boss.items, bank.length), sid);
-    data.activeBoss = { id: sid, items: form.items.map(i => i.id), responses: {}, flags: {}, index: 0, startedAt: app.now(), reused: form.reused };
+    const form = buildBossForm(bank, data.attempts, Math.min(cfg.boss.items, bank.length), sid, data.sessions);
+    data.activeBoss = { id: sid, items: form.items.map(i => i.id), responses: {}, flags: {}, index: 0, startedAt: app.now(), reused: form.reused, shown: [] };
     data.sessions.push({ id: sid, courseId: id, kind: "boss", startedAt: app.now(), day: app.today(), planned: form.items.length, answered: 0, correct: 0, rulesVersion: RULES_VERSION, contentVersion: mod.course.contentVersion || null });
     app.save(id, data);
     app.refresh();
@@ -39,7 +40,7 @@ function intro(app, id, mod) {
       h("p", { class: "small muted" }, `Target: ${pct(cfg.readiness.targetScore)}. Readiness needs ${cfg.readiness.requiredPasses} independent passes on separate days: a pass counts only if at most ${pct(cfg.readiness.maxReusedShare)} of its items were seen in earlier battles and at most ${pct(cfg.readiness.maxOverlapShare)} of its problem families overlap a counted pass. This is original practice material, not the official objective assessment, and scores here do not predict your official result.`),
       fresh < Math.min(cfg.boss.items, mod.assessment.length) ? h("div", { class: "banner", role: "note" }, `Only ${fresh} of ${mod.assessment.length} held-out items are still unseen. A new form will reuse some items you've already met, which makes the score less trustworthy as independent evidence.`) : null,
       h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: start }, "Begin boss battle"), h("a", { class: "btn ghost", href: `#/c/${id}` }, "Not yet"))),
-    h("section", { class: "card" }, h("h2", {}, "Readiness checks"), h("ul", { class: "checklist" }, ...d.ready.checks.map(c => h("li", {}, h("span", { class: c.ok ? "ok" : "no", "aria-label": c.ok ? "met" : "not met" }), h("span", {}, h("strong", {}, c.label), ` · ${c.detail}`)))),
+    h("section", { class: "card" }, h("h2", {}, "Readiness checks"), h("ul", { class: "checklist" }, ...d.ready.checks.map(c => h("li", {}, h("span", { class: c.ok ? "ok" : "no", role: "img", "aria-label": c.ok ? "met" : "not met" }), h("span", {}, h("strong", {}, c.label), ` · ${c.detail}`)))),
       h("ul", { class: "small muted", style: { marginTop: "10px" } }, ...d.ready.limitations.map(l => h("li", {}, l)))),
     h("section", { class: "card" }, h("h2", {}, "Previous battles"), past.length ? h("div", { class: "tablewrap" }, h("table", {},
       h("thead", {}, h("tr", {}, ...["Date", "Score", "Result", "Reused items", "Counts toward readiness"].map(t => h("th", { scope: "col" }, t)))),
@@ -61,7 +62,10 @@ function runBoss(app, id, mod) {
   const timer = h("span", { class: "small muted", "aria-live": "off" });
   let view = null;
   const tick = setInterval(() => { if (!document.body.contains(wrap)) return clearInterval(tick); const s = Math.floor((app.now() - ab.startedAt) / 1000); timer.textContent = `Elapsed ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
-  const save = () => { const d = app.data(id); d.activeBoss = ab; app.save(id, d); };
+  ab.shown = Array.isArray(ab.shown) ? ab.shown : [];
+  // Every item shown is recorded on the session as seen, submitted or not, so an abandoned battle's
+  // items count as exposure for later forms and readiness (SB25-09).
+  const save = () => { const d = app.data(id); d.activeBoss = ab; const s = d.sessions.find(x => x.id === ab.id); if (s) s.shown = ab.shown.slice(); app.save(id, d); };
   const capture = () => { if (!view) return; const r = view.response(); if (r === undefined) delete ab.responses[items[ab.index].id]; else ab.responses[items[ab.index].id] = r; save(); };
 
   function renderNav() {
@@ -69,14 +73,27 @@ function runBoss(app, id, mod) {
   }
   function show() {
     const it = items[ab.index];
+    if (!ab.shown.includes(it.id)) ab.shown.push(it.id);
     view = renderItem(it, { seed: ab.id, number: ab.index + 1, total: items.length, mode: "boss", onChange: capture });
     view.setResponse(ab.responses[it.id]);
     const flag = h("label", { class: "row small" }, h("input", { type: "checkbox", checked: !!ab.flags[it.id], onchange: e => { ab.flags[it.id] = e.target.checked; save(); renderNav(); } }), "Flag for review");
     area.replaceChildren(view.el, flag, h("div", { class: "actions" },
       h("button", { class: "btn", type: "button", disabled: ab.index === 0, onclick: () => { capture(); ab.index--; show(); } }, "Previous"),
       ab.index < items.length - 1 ? h("button", { class: "btn primary", type: "button", onclick: () => { capture(); ab.index++; show(); } }, "Next") : h("button", { class: "btn primary", type: "button", onclick: submit }, "Submit battle"),
-      ab.index < items.length - 1 ? h("button", { class: "btn ghost", type: "button", onclick: submit }, "Submit now") : null));
+      ab.index < items.length - 1 ? h("button", { class: "btn ghost", type: "button", onclick: submit }, "Submit now") : null,
+      h("button", { class: "btn ghost", type: "button", onclick: abandon }, "Abandon battle")));
     renderNav(); save(); view.focus();
+  }
+  // Leave without a score. The items already shown stay recorded as seen, so a later battle draws
+  // fresh items first and readiness discounts any repeats.
+  function abandon() {
+    capture();
+    if (!confirm(`Abandon this battle? It won't be scored. The ${ab.shown.length} item(s) you've seen will count as seen, so later battles use fresh items first.`)) return;
+    clearInterval(tick);
+    const d = app.data(id); const s = d.sessions.find(x => x.id === ab.id);
+    if (s) Object.assign(s, { abandonedAt: app.now(), shown: ab.shown.slice() });
+    d.activeBoss = null; app.save(id, d);
+    app.refresh();
   }
   function submit() {
     capture();

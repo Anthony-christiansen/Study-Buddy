@@ -11,7 +11,7 @@
 //    calibrated from a measured words-per-minute estimate per voice; browsers do not guarantee
 //    an exact WPM, so the measured value is shown separately from the target.
 import { listenChapters, chapterSegments, compileLexicon, speakable, speedFor, wordsIn, secondsFor, BASE_WPM, SPEEDS } from "./text.js";
-import { completesNow, audioChapter, chapterDurations, covNew, covDecode, covEncode, covMark, covHeard, covShare, heardSinceComplete } from "./model.js";
+import { completesNow, audioChapter, chapterDurations, covNew, covDecode, covEncode, covMark, covHeard, covShare, heardSinceComplete, incompleteEndPlace } from "./model.js";
 import { narratorOf } from "./text.js";
 import { dayKey } from "../engine/dates.js";
 
@@ -37,6 +37,20 @@ export function createPlayer(app) {
   };
   const subs = new Set();
   let timer = null;
+
+  // ---------- one player across tabs (SB25-08) ----------
+  // Two tabs playing at once would each save their own place every few seconds. When one tab starts
+  // playing, the others pause (and save) instead, and say why.
+  const tabId = Math.random().toString(36).slice(2);
+  let bc = null;
+  try { bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("study-buddy-player") : null; } catch { bc = null; }
+  const announcePlaying = () => { try { bc && bc.postMessage({ type: "playing", tab: tabId }); } catch { /* ignore */ } };
+  if (bc) bc.onmessage = e => {
+    if (e?.data?.type !== "playing" || e.data.tab === tabId || !st.lec || !(st.playing || st.thinking)) return;
+    api.pause();
+    st.notice = "Paused because Study Buddy started playing in another tab or window. Your place here was saved.";
+    emit();
+  };
 
   // ---------- settings ----------
   const settings = () => ({ ...defaultListenSettings(), ...(app.platform.settings?.listen || {}) });
@@ -128,8 +142,11 @@ export function createPlayer(app) {
   function checkHeard() {
     const lec = st.lec, ch = st.ch;
     if (!lec || !st.cov || !covHeard(st.cov, app.config)) return;
+    const key = `${lec.id}#${ch}`;
+    if (st.heardKey === key) return; // already recorded for this chapter in this pass: no need to re-read storage
     const d = app.data(st.courseId);
-    if (heardSinceComplete(lec.id, d.listening).has(ch)) return;
+    if (heardSinceComplete(lec.id, d.listening).has(ch)) { st.heardKey = key; return; }
+    st.heardKey = key;
     record("chapter", { ch, sec: Math.round(covShare(st.cov) * chapterSeconds(ch)), rate: rate(), engine: st.engine, share: Math.round(covShare(st.cov) * 100) / 100 });
     savePos(true);
     emit("chapter");
@@ -144,22 +161,47 @@ export function createPlayer(app) {
       // a new pass must be heard again in full: clear the coverage of every chapter
       const d2 = app.data(st.courseId); const per = d2.listening.perLecture[lec.id];
       if (per) { delete per.cov; app.save(st.courseId, d2); }
-      st.cov = covNew();
+      st.cov = covNew(); st.heardKey = null;
+      st.creditSrc = null; // what was played belongs to the finished pass; a replay loads the file afresh
       emit("complete");
+      return true;
     }
+    return false;
   }
 
   // ---------- chapter end / completion ----------
+  // Recorded audio: credit exactly the ranges the browser reports as played (audio.played). That
+  // record is kept by the media element itself, so it is complete even when timeupdate events are
+  // throttled or paused in the background, and it never includes time skipped by a seek (SB25-03).
+  // Ranges are re-credited each time; coverage is a set, so that adds nothing twice.
+  function creditPlayed() {
+    if (st.engine !== "audio" || !audio || !st.lec || !st.cov || st.creditSrc !== audio.getAttribute("src")) return;
+    const r = audio.played, dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : chapterSeconds(st.ch);
+    if (!r || !dur) return;
+    for (let i = 0; i < r.length; i++) { const a = r.start(i), b = r.end(i); if (b - a > 0.05) covMark(st.cov, a / dur, Math.min(1, b / dur)); }
+    checkHeard();
+  }
   function finishChapter() {
     const lec = st.lec, ch = st.ch;
-    if (st.engine === "audio" && st.lastT != null) credit(st.lastT / chapterSeconds(st.ch), 1);
+    if (st.engine === "audio") creditPlayed();
     st.played = 0;
     if (ch + 1 < chapters().length) { openChapter(ch + 1, 0, true); return; } // a skip notice stays up into the next chapter
-    maybeComplete();
-    // Lecture finished: forget its resume point (replaying starts from the top, as audiobook apps do)
-    // and point "Continue listening" at the next lecture in the queue.
-    clearLecturePos(lec.id);
-    st.ended = true; // stops savePos() from writing the cleared position back
+    const completed = maybeComplete();
+    if (completed) {
+      // Lecture completed: forget its resume point (replaying starts from the top, as audiobook apps
+      // do) and point "Continue listening" at the next lecture in the queue.
+      clearLecturePos(lec.id);
+    } else {
+      // Reached the end without hearing every chapter (chapters were skipped). Keep the coverage
+      // earned in every chapter and resume at the first chapter still to hear (SB25-01).
+      const d = app.data(st.courseId);
+      const place = incompleteEndPlace(lec, d.listening, d.listening.perLecture[lec.id], Date.now(), voiceKey());
+      d.listening.perLecture[lec.id] = place;
+      app.save(st.courseId, d);
+      const left = chapters().length - heardSinceComplete(lec.id, d.listening).size;
+      st.notice = `“${lec.title}” isn't complete yet: ${left} chapter${left === 1 ? " was" : "s were"} skipped. What you heard is kept, and it will resume at chapter ${place.ch + 1}.`;
+    }
+    st.ended = true; // stops savePos() from writing over the place just set
     if (settings().autoAdvance && st.qi + 1 < st.queue.length) { openLecture(st.qi + 1, "resume", true); return; }
     st.playing = false; st.ended = true;
     const nextId = st.queue[st.qi + 1];
@@ -180,7 +222,8 @@ export function createPlayer(app) {
       // still in flight) as the listening position, or a restored place would be lost.
       if (pendingSeek != null || audio.seeking) return;
       const t = audio.currentTime;
-      if (st.lastT != null && !audio.paused) { const d = t - st.lastT; if (d > 0 && d < Math.max(3, 1.5 * audio.playbackRate)) { st.played += d; const dur = chapterSeconds(st.ch); credit(st.lastT / dur, t / dur); } } // larger jumps are seeks, not listening
+      if (st.lastT != null && !audio.paused) { const d = t - st.lastT; if (d > 0 && d < Math.max(3, 1.5 * audio.playbackRate)) st.played += d; }
+      creditPlayed();
       st.lastT = t; st.t = t;
       const m = audioFor(st.lec, st.ch);
       if (m) {
@@ -204,9 +247,9 @@ export function createPlayer(app) {
     audio.addEventListener("pause", () => {
       if (st.engine !== "audio" || audio.ended || st.thinking) return;
       if (pendingSeek != null && st.playing) return; // the source was just changed by navigation; play() follows
-      st.playing = false; st.lastT = null; savePos(true); updateMediaSession(); emit();
+      creditPlayed(); st.playing = false; st.lastT = null; savePos(true); updateMediaSession(); emit();
     });
-    audio.addEventListener("play", () => { if (st.engine === "audio") { st.playing = true; st.ended = false; st.lastT = audio.currentTime; updateMediaSession(); emit(); } });
+    audio.addEventListener("play", () => { if (st.engine === "audio") { st.playing = true; st.ended = false; st.lastT = audio.currentTime; announcePlaying(); updateMediaSession(); emit(); } });
     audio.addEventListener("error", () => { if (st.engine === "audio" && audio.getAttribute("src")) { st.error = "The audio file could not be loaded. Switching to the device voice."; st.errorDetail = audio.error ? `MediaError ${audio.error.code}${audio.error.message ? ": " + audio.error.message : ""}` : null; fallbackToSpeech(); } });
   }
   // Start the audio element. Only the latest request may change state: a play() that a later
@@ -237,6 +280,24 @@ export function createPlayer(app) {
     const i = m.segments.findIndex(s => t < s.end);
     return i < 0 ? 0 : i;
   }
+  // ---------- one position for both engines (SB25-04) ----------
+  // A place is kept on the recording's timeline: chapter, time in recording seconds at 1×, and the
+  // segment (paragraph, prompt or title) that time falls in. The recorded segments and the device
+  // voice's segments are the same list, so a place converts exactly between engines: the device voice
+  // starts at the segment; recorded audio starts at that segment's start time, or at the saved time
+  // when it falls inside that segment. Without a current recording, times are 150 WPM estimates.
+  function segStart(lec, ch, i) {
+    const m = audioFor(lec, ch);
+    if (m && m.segments[i]) return m.segments[i].start;
+    return chapterSegments(lec, ch).slice(0, i).reduce((a, s) => a + secondsFor(wordsIn(s.text), 1), 0);
+  }
+  function segAt(lec, ch, t) {
+    const m = audioFor(lec, ch);
+    if (m) { const i = m.segments.findIndex(s => t < s.end); return i < 0 ? Math.max(0, m.segments.length - 1) : i; }
+    let acc = 0; const segs = chapterSegments(lec, ch);
+    const i = segs.findIndex(s => (acc += secondsFor(wordsIn(s.text), 1)) > t);
+    return i < 0 ? Math.max(0, segs.length - 1) : i;
+  }
 
   // ---------- speech engine ----------
   let voiceCache = null;
@@ -258,8 +319,8 @@ export function createPlayer(app) {
     const segs = chapterSegments(st.lec, st.ch);
     st.speech = { segs, i: Math.min(segIdx, Math.max(0, segs.length - 1)), sentences: null, si: 0, idle: 0, gen: (st.speech?.gen || 0) + 1, waiting: false, spoken: 0, retried: -1, skipped: 0, stalled: false };
     st.segIdx = st.speech.i; st.para = segs[st.speech.i]?.para ?? -1;
-    st.t = segs.slice(0, st.speech.i).reduce((a, s) => a + secondsFor(wordsIn(s.text), 1), 0);
-    if (play) { st.playing = true; st.ended = false; speakNext(); startWatchdog(); }
+    st.t = segStart(st.lec, st.ch, st.speech.i);
+    if (play) { st.playing = true; st.ended = false; announcePlaying(); speakNext(); startWatchdog(); }
     updateMediaSession(); emit();
   }
   function stopSpeech() {
@@ -279,8 +340,8 @@ export function createPlayer(app) {
     if (sp.si >= sp.sentences.length) {
       const seg = sp.segs[sp.i];
       st.played += secondsFor(wordsIn(seg.text), 1) * (sp.spoken / Math.max(1, sp.sentences.length));
-      st.t += secondsFor(wordsIn(seg.text), 1);
       sp.i++; sp.sentences = null;
+      st.t = segStart(st.lec, st.ch, Math.min(sp.i, sp.segs.length)); // next segment's start on the recording timeline
       const gap = seg.kind === "prompt" ? (PROMPT_GAP + (settings().thinkPause || 0)) * 1000 : seg.kind === "title" ? 600 : 350;
       const gen = sp.gen; sp.waiting = true;
       if (seg.kind === "prompt") { st.thinking = true; emit(); }
@@ -347,7 +408,8 @@ export function createPlayer(app) {
 
   // ---------- opening lectures and chapters ----------
   function openLecture(qi, from, autoplay) {
-    if (st.lec && !st.ended) savePos(true); // keep the lecture being left exactly where it was
+    if (st.lec && !st.ended) { creditPlayed(); savePos(true); } // keep the lecture being left exactly where it was, with what was heard of it
+    st.creditSrc = null; // played ranges from here on belong to the lecture being opened
     st.qi = qi;
     st.lec = st.cat.byId.get(st.queue[qi]);
     st.completedNow = null; st.error = null; st.ended = false;
@@ -358,17 +420,24 @@ export function createPlayer(app) {
     openChapter(ok ? resume.ch : 0, ok ? (resume.t || 0) : 0, autoplay, ok ? resume.seg : 0);
   }
   function openChapter(ch, t, autoplay, seg = 0) {
+    creditPlayed(); // the chapter being left: its played ranges are lost when the source changes
     stopSpeech();
-    st.ch = ch; st.played = 0; st.lastT = null; st.thinking = false;
+    st.ch = ch; st.played = 0; st.lastT = null; st.thinking = false; st.heardKey = null;
     st.t = Math.max(0, Math.min(Number(t) || 0, Math.max(0, chapterSeconds(ch) - 1))); // never resume past the end of the chapter
     st.cov = loadCov(st.lec.id, ch);
     st.engine = pickEngine(ch);
     if (!st.engine) { st.playing = false; st.error = "No audio is available for this chapter and this browser has no speech synthesis."; emit(); return; }
     if (st.engine === "audio") {
       const m = audioFor(st.lec, ch);
+      // A place whose time is not inside its segment (a device-voice place from before 2.6.0, whose
+      // clock was a word-count estimate) starts at that segment. A time in the pause after the segment
+      // still belongs to it.
+      const sg = m.segments[seg], nx = m.segments[seg + 1];
+      if (seg > 0 && sg && (st.t < sg.start - 0.5 || st.t > (nx ? nx.start : sg.end) + 0.5)) st.t = Math.min(sg.start, Math.max(0, m.duration - 1));
       st.segIdx = segIndexAtTime(st.t); st.para = m.segments[st.segIdx]?.para ?? -1;
-      if (audio.getAttribute("src") !== m.url) { pendingSeek = st.t; audio.src = m.url; }
+      if (audio.getAttribute("src") !== m.url || st.creditSrc !== m.url) { pendingSeek = st.t; audio.src = m.url; }
       else { try { audio.currentTime = st.t; } catch { pendingSeek = st.t; } }
+      st.creditSrc = m.url; // audio.played now describes this chapter (it resets when the source changes)
       audio.playbackRate = rate(); audio.defaultPlaybackRate = rate();
       if (autoplay) {
         st.playing = true;
@@ -378,11 +447,7 @@ export function createPlayer(app) {
       updateMediaSession(); emit();
     } else {
       if (audio) audio.pause();
-      let segIdx = seg || 0;
-      if (!seg && t) { // approximate a time offset as a segment
-        let acc = 0; const segs = chapterSegments(st.lec, ch);
-        segIdx = segs.findIndex(s => (acc += secondsFor(wordsIn(s.text), 1)) > t); if (segIdx < 0) segIdx = 0;
-      }
+      const segIdx = t ? segAt(st.lec, ch, Number(t) || 0) : (seg || 0); // a time maps to its segment on the recording
       startSpeech(segIdx, autoplay);
     }
     savePos(true);
@@ -431,8 +496,8 @@ export function createPlayer(app) {
     // Start a queue of lecture ids. `from`: "resume", {ch, t, seg}, or null for the beginning.
     // Call from a click handler: on iOS the first play() must happen inside a user gesture.
     start({ courseId, cat, ids, index = 0, playlist = null, from = "resume", autoplay = true }) {
-      if (st.courseId && st.lec) savePos(true);
-      st.lec = null; // already saved; openLecture must not save it again under the new queue or course
+      if (st.courseId && st.lec && !st.ended) { creditPlayed(); savePos(true); }
+      st.lec = null; st.creditSrc = null; // already saved; openLecture must not save it again under the new queue or course
       if (st.courseId !== courseId) st.lexicon = null;
       Object.assign(st, { courseId, cat, queue: ids.slice(), playlist });
       openLecture(Math.max(0, Math.min(index, ids.length - 1)), from, autoplay);
@@ -473,9 +538,7 @@ export function createPlayer(app) {
       t = Math.max(0, Math.min(Number(t) || 0, Math.max(0, dur - 0.25)));
       if (st.engine === "audio") { st.lastT = null; st.t = t; try { audio.currentTime = t; } catch { pendingSeek = t; } st.segIdx = segIndexAtTime(t); st.para = audioFor(st.lec, st.ch)?.segments[st.segIdx]?.para ?? st.para; savePos(true); emit("time"); }
       else if (st.engine === "speech") {
-        let acc = 0; const segs = chapterSegments(st.lec, st.ch);
-        let i = segs.findIndex(sg => (acc += secondsFor(wordsIn(sg.text), 1)) > t); if (i < 0) i = segs.length - 1;
-        startSpeech(Math.max(0, i), st.playing); savePos(true);
+        startSpeech(segAt(st.lec, st.ch, t), st.playing); savePos(true);
       }
     },
     // Jump to a lecture in the current queue (or start a new queue elsewhere with start()).
@@ -506,7 +569,13 @@ export function createPlayer(app) {
     },
     setEngine(e) {
       setSettings({ engine: e === "speech" ? "speech" : "auto" });
-      if (st.lec) { const playing = st.playing; const t = st.t; openChapter(st.ch, st.engine === "audio" ? t : 0, playing, st.engine === "speech" ? st.segIdx : 0); }
+      if (st.lec) {
+        if (st.engine === "audio") creditPlayed();
+        const playing = st.playing, seg = st.engine === "speech" && st.speech ? st.speech.i : st.segIdx;
+        // from recorded audio: the exact time; from the device voice: the start of the current segment
+        const t = st.engine === "audio" ? st.t : segStart(st.lec, st.ch, seg);
+        openChapter(st.ch, t, playing, seg);
+      }
       else emit();
     },
     setVoice(uri) { setSettings({ voiceURI: uri || null }); if (st.engine === "speech" && st.playing && st.speech) startSpeech(st.speech.i, true); emit(); },
@@ -514,6 +583,9 @@ export function createPlayer(app) {
     setAutoAdvance(b) { setSettings({ autoAdvance: !!b }); emit(); },
     // Saved resume point for any lecture ({ch, t, seg, ts} or null).
     positionOf(courseId, lecId) { return app.data(courseId).listening.perLecture[lecId] || null; },
+    // After an import or restore: a paused lecture re-reads its saved place, so the stale in-memory
+    // place cannot be written back over newer imported data when the page is hidden.
+    reloadPlace() { if (st.lec && !st.playing && !st.thinking && !st.ended) { st.ended = true; openLecture(st.qi, "resume", false); } },
     chapterSeconds: (lec, ch, cat = st.cat) => chapterDurations(cat, lec)[ch] ?? secondsFor(lec.chapterWords[ch], 1),
     settings, SPEEDS,
     _audio: audio // exposed for tests

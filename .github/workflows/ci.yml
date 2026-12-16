@@ -44,4 +44,5 @@ jobs:
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/lectures.mjs http://localhost:8765/
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/lectures-ux.mjs http://localhost:8765/
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/audit.mjs http://localhost:8765/
+          NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/audit-2.6.mjs http://localhost:8765/
           NODE_PATH="$(npm root -g)" BROWSER=${{ matrix.browser }} node tests/e2e/a11y.mjs http://localhost:8765/

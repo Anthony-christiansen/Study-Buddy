@@ -2,6 +2,28 @@
   "schema": 1,
   "releases": [
     {
+      "version": "2.6.0",
+      "title": "Audit fixes and a lecture check",
+      "date": "2026-12-15",
+      "status": "released",
+      "courseVersions": {
+        "D465": "0.4.0",
+        "D361": "legacy-1.0"
+      },
+      "changes": [
+        "Reaching the end of a lecture with chapters skipped no longer erases what you heard. It resumes at the first chapter you haven't heard yet.",
+        "Importing an older backup no longer brings back listening for a lecture you have since completed.",
+        "Listening is credited from what was actually played, so it counts correctly when the phone is in your pocket and never counts time you skipped.",
+        "Switching between the recorded narrator and your device's voice keeps your place, in both directions.",
+        "Places in an imported older backup are moved to Lily's recordings straight away, without a reload.",
+        "Playlist lengths and lecture lengths now use the real recording lengths, like the course totals, and playlists show time left.",
+        "Only one tab plays at a time, and a setting changed in one tab is no longer undone by another.",
+        "Boss battle questions you have seen count as seen even if you leave the battle. New: Abandon battle.",
+        "New: Lecture check, a short closed-book quiz on a lecture's concepts, right after listening.",
+        "Accessibility: clearer readiness icons for screen readers and higher-contrast option numbers."
+      ]
+    },
+    {
       "version": "2.5.0",
       "title": "Audit fixes and a new narrator",
       "date": "2026-12-09",

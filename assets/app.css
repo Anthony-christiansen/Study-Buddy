@@ -123,7 +123,7 @@ pre.code { background: #0a0e13; border: 1px solid var(--line); border-radius: 8p
 .opt { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; background: var(--raised); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; cursor: pointer; font-weight: 450; }
 .opt:hover { border-color: var(--muted); }
 .opt input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--gold); }
-.opt .key { font-family: var(--mono); color: var(--faint); font-size: .8rem; }
+.opt .key { font-family: var(--mono); color: var(--muted); font-size: .8rem; } /* 2.6.0: was --faint, 4.49:1 on raised cards (WCAG 1.4.3) */
 .opt.correct { border-color: var(--teal); background: rgba(79,209,181,.08); }
 .opt.incorrect { border-color: var(--red); background: rgba(255,138,128,.07); }
 .opt .why { grid-column: 2; font-size: .9rem; color: var(--muted); margin-top: 4px; }
@@ -312,3 +312,6 @@ body.has-mini { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 .lec-ctl.big { white-space: nowrap; }
 .lec-speedrow { align-items: center; }
 @media (max-width: 640px) { .lec-ctl.big { font-size: .98rem; } }
+/* 2.6.0: the lecture check is highlighted once when a lecture completes (motion only if allowed) */
+.pulse-once a { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { body:not(.no-fx) .pulse-once a { animation: pop .6s ease-out 2; } }

@@ -70,6 +70,8 @@ No derived number is ever stored, so a rule change in `config.js` applies to pas
 
 Because of that, rule changes are versioned (2.2.0): `RULES_VERSION` and `RULES_HISTORY` in `config.js` say what changed and when; boss sessions store the `rulesVersion` and `contentVersion` they were taken under; the dashboard explains a change once to a learner whose results it affects; and the Method page lists the history.
 
+External changes (2.6.0): an import or a restore calls `app.afterExternalChange()`, which re-reads the platform record, drops cached course content and lecture catalogs, maps any old-narrator places the imported data brought, and has a paused player re-read its place. Another tab's settings are adopted on the `storage` event, and only one tab plays lectures at a time (`BroadcastChannel`).
+
 User settings are validated on every read (`mergeConfig` with `CONFIG_RULES`): unknown keys, wrong types, out-of-range numbers and impossible combinations (due + weak shares above 1, an accuracy window smaller than the variants required, non-increasing review intervals) fall back to the defaults, and the Settings form refuses them.
 
 ## Security

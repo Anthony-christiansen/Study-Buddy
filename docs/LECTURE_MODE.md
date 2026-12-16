@@ -1,4 +1,4 @@
-# Lecture Mode specification (v2.5.0)
+# Lecture Mode specification (v2.6.0)
 
 Lecture Mode is a platform feature, not a D465 feature. Any engine course gets it as soon as its
 manifest names a lecture collection. This document is the contract for content authors and for
@@ -182,14 +182,19 @@ Word count, chapter markers, retrieval prompts and durations are derived from th
   - `pos`;
   - `perLecture`.
 
-  It is validated on load, merged on import (union of events; the newer position wins; coverage from both records is combined) and included in exports. Each place also records the narrator voice its time refers to (`v`); places without it date from before 2.5.0.
-- **When a chapter counts as heard (2.5.0).** When at least `lecture.minHeardShare` (default 0.6) of it has actually been played, measured as **coverage**: the chapter is divided into 100 equal slices, and a slice is marked when playback passes through it in small forward steps at the current rate.
+  It is validated on load, merged on import (union of events; the newer position wins; coverage from both records is combined; since 2.6.0, places and coverage saved at or before a lecture's latest completion are dropped, so an older backup cannot bring back a finished pass) and included in exports. Each place also records the narrator voice its time refers to (`v`); places without it date from before 2.5.0.
+- **When a chapter counts as heard (2.5.0, 2.6.0).** When at least `lecture.minHeardShare` (default 0.6) of it has actually been played, measured as **coverage**: the chapter is divided into 100 equal slices, and a slice is marked when it has been played.
+  - Recorded audio (since 2.6.0): coverage comes from the audio element's own record of played time (`audio.played`). It is complete however rarely the page receives updates (phones throttle them in the background) and never includes time skipped by a seek. 2.5.0 counted small forward steps between updates, so a chapter played with updates more than 3 seconds apart earned nothing (SB25-03).
   - Coverage is saved with the lecture's place (`perLecture[id].cov`, one 25-digit hex string per chapter), so listening before and after a pause, a reload or closing the app adds up.
   - Replaying a part marks nothing new, so repeating the same section can never earn the chapter. Seeks, skips and chapter jumps mark nothing.
   - The chapter is recorded as heard as soon as its coverage reaches the share, even if you stop before its end. It counts once per pass.
   - With the device voice, each sentence actually spoken marks its share of the chapter, by word position. A sentence the voice could not speak is not counted.
   - Before 2.5.0, credit was the seconds played since the chapter was opened. It was held in memory only, lost on reload, and counted replays again (audit findings SB24-01 and SB24-02).
 - **When a lecture is complete.** When every chapter, including the summary, has been heard since the lecture's last completion. On completion the lecture's coverage is cleared, so a re-listen must cover all chapters again.
+- **Reaching the end without completing (2.6.0).** If the last chapter ends while some chapter has not been heard in this pass (chapters were skipped), the coverage of every chapter is kept, the lecture's place moves to the start of the first chapter still to hear, and a notice says so. 2.5.0 deleted the place and all coverage here (SB25-01).
+- **One position for both engines (2.6.0).** A place is a chapter, a time on the recording's timeline (seconds at 1×) and the segment that time falls in. Recorded segments and device-voice segments are the same list, so switching engine keeps the paragraph: the device voice starts at the segment the recording was playing, and the recording starts at the start of the segment the device voice was reading. The device voice's clock follows the recording's segment start times when a recording exists (SB25-04).
+- **Several tabs (2.6.0).** When a lecture starts playing in one tab, any other tab that is playing pauses, saves its place and shows a notice (`BroadcastChannel` "study-buddy-player"). A tab adopts settings saved by another tab as soon as they change.
+- **Import and restore (2.6.0).** Places brought in by an import or a restore are mapped to the current narrator at once, each earlier narrator with its own timings; a paused lecture re-reads its place. If an earlier narrator's timings cannot be loaded, its places wait for a later load (SB25-05).
 - **XP** (`config.lecture`, range-checked):
   - 10 for the first completion;
   - 3 for a re-listen at least 3 days after the last award, at most 2 times per lecture;

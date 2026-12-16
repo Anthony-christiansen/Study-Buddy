@@ -2,8 +2,8 @@
 // chapters, transcript with the spoken paragraph highlighted) and the persistent mini-player.
 // Views only render and subscribe; playback lives in src/lecture/player.js.
 import { h, $, meter, toast, announce, pct, fmtDate } from "./dom.js";
-import { SPEEDS, speedFor, secondsFor, fmtDuration, fmtClock, listenChapters, retrievalPrompts } from "../lecture/text.js";
-import { progress, courseStats, exposure, playlist, playlistSeconds, PLAYLISTS, remainingSeconds, lectureStatus } from "../lecture/model.js";
+import { SPEEDS, speedFor, fmtDuration, fmtClock, listenChapters, retrievalPrompts } from "../lecture/text.js";
+import { progress, courseStats, exposure, playlist, playlistSeconds, playlistRemaining, PLAYLISTS, remainingSeconds, lectureStatus, lectureSeconds } from "../lecture/model.js";
 import { misconceptionJournal } from "../engine/plan.js";
 
 const KIND = { orientation: "Orientation", concept: "Lecture", review: "Exam review" };
@@ -351,7 +351,7 @@ export async function lectureHub(app, id) {
       return picked.length ? playlist(cat, "module", { concepts: picked }) : playlist(cat, "module", { module: moduleSel.value });
     };
     const info = h("p", { class: "small muted" });
-    const refreshInfo = () => { const ids = idsFor(); info.textContent = ids.length ? `${ids.length} lecture(s) · ${fmtDuration(playlistSeconds(cat, ids, rate))} at ${sp.rate}× (${sp.wpm} WPM)` : (pl.mode === "misconceptions" ? "No open misconceptions yet. Answer some practice questions first." : "Nothing to play yet."); };
+    const refreshInfo = () => { const ids = idsFor(); info.textContent = ids.length ? `${ids.length} lecture(s) · ${fmtDuration(playlistSeconds(cat, ids, rate))} at ${sp.rate}× (${sp.wpm} WPM) · ${fmtDuration(playlistRemaining(cat, ids, prog, rate))} left` : (pl.mode === "misconceptions" ? "No open misconceptions yet. Answer some practice questions first." : "Nothing to play yet."); };
     refreshInfo();
     if (pl.mode === "module") { moduleSel.addEventListener("change", refreshInfo); conceptBoxes.forEach(l => l.querySelector("input").addEventListener("change", refreshInfo)); }
     return h("div", { class: "card lec-pl", "data-mode": pl.mode },
@@ -390,7 +390,7 @@ export async function lectureHub(app, id) {
       h("div", { class: "card stat" }, h("div", { class: "k" }, "Heard"), h("div", { class: "v" }, pct(stats.heardShare)), meter(stats.heardShare, "gold"), h("div", { class: "s" }, "exposure, not mastery"))),
     h("p", { class: "small muted" }, "Listening is tracked as exposure. It earns a little XP but never counts toward mastery or readiness; only practice answers do. ", h("a", { href: "#/method" }, "Why")),
     recs.length ? h("section", { class: "card", "aria-labelledby": "rec-h" }, h("h2", { id: "rec-h" }, "Recommended for you"),
-      h("ol", { class: "list" }, ...recs.map(l => h("li", { class: "spread" }, h("div", {}, h("a", { href: `${base}/lecture/${l.id}` }, l.title), h("div", { class: "small muted" }, `${fmtDuration(secondsFor(l.words, rate))} · ${l.concepts.map(cid => d.states[cid]?.status || "").filter(Boolean).join(", ")}`)),
+      h("ol", { class: "list" }, ...recs.map(l => h("li", { class: "spread" }, h("div", {}, h("a", { href: `${base}/lecture/${l.id}` }, l.title), h("div", { class: "small muted" }, `${fmtDuration(lectureSeconds(cat, l, rate))} · ${l.concepts.map(cid => d.states[cid]?.status || "").filter(Boolean).join(", ")}`)),
         h("button", { class: "btn small", type: "button", "aria-label": `Play ${l.title}`, onclick: () => { const ids = playlist(cat, "personal", ctx); startQueue(app, id, cat, ids, Math.max(0, ids.indexOf(l.id)), { mode: "personal", key: "" }, "resume"); } }, "▶"))))) : null,
     h("section", { "aria-labelledby": "pl-h" }, h("h2", { id: "pl-h" }, "Playlists"), h("div", { class: "grid cols-3 lec-pls" }, ...PLAYLISTS.map(plCard))),
     h("section", { class: "card", "aria-labelledby": "hist-h", id: "lecHistory" }, h("h2", { id: "hist-h" }, "Listening history"),
@@ -509,10 +509,13 @@ export async function lecturePage(app, id, lecId) {
 
   let lastMark = null;
   const m = moduleOf(cat, lec);
+  // SB25-11: the step from listening to recall. A few closed-book questions on this lecture's concepts,
+  // weakest first, skipping what practice already shows you know.
+  const checkCta = h("div", { class: "actions" }, h("a", { class: "btn primary", href: `${base}/session/lecture/${lec.id}` }, "Lecture check · 3–5 questions"));
   const page = h("div", { class: "stack" },
     h("p", { class: "small" }, h("a", { href: `${base}/lectures` }, "← All lectures")),
     h("div", {}, h("div", { class: "eyebrow" }, `${entry.code} · ${lec.module} ${m ? `· ${m.title}` : ""} · ${KIND[lec.kind]}`), h("h1", {}, lec.title)),
-    h("p", { class: "small muted" }, `${lec.words.toLocaleString()} words · ${SPEEDS.map(s => `${fmtDuration(secondsFor(lec.words, s.rate))} at ${s.rate}×`).join(" · ")} · difficulty ${lec.difficulty}/3 · `, h("span", { class: `lec-mark ${st}` }, `${ICON[st]} ${stLabel}`),
+    h("p", { class: "small muted" }, `${lec.words.toLocaleString()} words · ${SPEEDS.map(s => `${fmtDuration(lectureSeconds(cat, lec, s.rate))} at ${s.rate}×`).join(" · ")} · difficulty ${lec.difficulty}/3 · `, h("span", { class: `lec-mark ${st}` }, `${ICON[st]} ${stLabel}`),
       am ? ` · recorded audio, measured ${Math.round(am.chapters.reduce((a, c) => a + c.words, 0) / am.chapters.reduce((a, c) => a + c.duration, 0) * 600) / 10} WPM at 1×` : " · device voice only"),
     controls,
     drawer,
@@ -522,7 +525,8 @@ export async function lecturePage(app, id, lecId) {
         h("p", { class: "small muted" }, "Sources: ", lec.sources.map(s => mod.course.sources[s]?.title || s).join(" · "))),
       h("section", { class: "card" }, h("h2", {}, "After listening"),
         h("p", {}, "A short quiz right after listening, and again in a few days, does more than replaying the lecture."),
-        lec.concepts.length ? h("div", { class: "actions" }, ...lec.concepts.map(cid => h("a", { class: "btn", href: `${base}/session/focus/${cid}` }, `Quiz: ${conceptTitle(cid)}`))) : h("a", { class: "btn", href: `${base}/session/quick` }, "Quick mission · 5 questions"),
+        lec.concepts.length ? checkCta : null,
+        lec.concepts.length ? h("p", { class: "small muted" }, "Or practice one concept: ", ...lec.concepts.flatMap((cid, i) => [i ? " · " : "", h("a", { href: `${base}/session/focus/${cid}` }, conceptTitle(cid))])) : h("a", { class: "btn", href: `${base}/session/quick` }, "Quick mission · 5 questions"),
         h("p", { class: "small muted" }, `${retrievalPrompts(lec).length} quick-check question(s) inside this lecture. Listening counts as exposure only; quizzes produce the evidence that counts toward mastery.`))),
     h("section", { class: "card" }, h("div", { class: "spread" }, h("h2", {}, "Transcript"), h("label", { class: "small" }, follow, " Follow along")), transcript));
 
@@ -542,7 +546,10 @@ export async function lecturePage(app, id, lecId) {
     wpm.textContent = `${sp.rate}× · target ${sp.wpm} WPM${mine && s.measuredWpm ? ` · measured ${Math.round(s.measuredWpm)} WPM (${s.engine === "audio" ? "recording" : "device voice"})` : ""}`;
     status.textContent = mine ? (s.error || s.notice || (s.thinking ? "Thinking pause… answer in your head." : s.ended ? "Lecture finished." : "")) : (s.loaded && !s.ended ? `Now playing elsewhere: ${s.lecture.title}. Press play to switch to this lecture.` : pl.elapsed > 0 ? `Saved place: chapter ${pl.ch + 1}, ${fmtClock(pl.t / r)}.` : "");
     prg.update(lec, type);
-    if (type === "complete" && mine) toast(`Lecture completed · +XP (engagement only)`);
+    if (type === "complete" && mine) {
+      toast(`Lecture completed · +XP (engagement only)`);
+      if (lec.concepts.length) { checkCta.classList.add("pulse-once"); checkCta.querySelector("a").textContent = "Lecture check now · 3–5 questions"; announce("Lecture completed. A short lecture check is ready under After listening."); }
+    }
     // highlight the spoken paragraph
     const key = mine ? `${s.ch}|${s.para}` : null;
     if (key !== lastMark) {
@@ -640,5 +647,5 @@ export async function conceptListenLine(app, id, cid) {
   const l = cat.lectures.find(x => x.kind === "concept" && x.concepts.includes(cid));
   if (!l) return null;
   const ex = exposure(cat, progress(cat, app.data(id).listening))[cid];
-  return h("p", { class: "small" }, ex?.conceptLecture ? "✓ Lecture heard (exposure only). " : "○ Lecture not yet heard. ", h("a", { href: `#/c/${id}/lecture/${l.id}` }, `Listen: ${l.title}`), ` · ${fmtDuration(secondsFor(l.words, app.player.settings().rate))}`);
+  return h("p", { class: "small" }, ex?.conceptLecture ? "✓ Lecture heard (exposure only). " : "○ Lecture not yet heard. ", h("a", { href: `#/c/${id}/lecture/${l.id}` }, `Listen: ${l.title}`), ` · ${fmtDuration(lectureSeconds(cat, l, app.player.settings().rate))}`);
 }

@@ -18,7 +18,7 @@ const ROUTES = [
   [/^\/c\/([a-z0-9-]+)\/baseline$/, (m) => views.baseline(app, m[1])],
   [/^\/c\/([a-z0-9-]+)\/tree$/, (m) => views.tree(app, m[1])],
   [/^\/c\/([a-z0-9-]+)\/concept\/([a-z0-9-]+)$/, (m) => views.concept(app, m[1], m[2])],
-  [/^\/c\/([a-z0-9-]+)\/session\/([a-z]+)(?:\/([a-z0-9-]+))?$/, (m) => runSession(app, m[1], m[2], m[3])],
+  [/^\/c\/([a-z0-9-]+)\/session\/([a-z]+)(?:\/([a-z0-9.-]+))?$/, (m) => runSession(app, m[1], m[2], m[3])],
   [/^\/c\/([a-z0-9-]+)\/boss$/, (m) => bossView(app, m[1])],
   [/^\/c\/([a-z0-9-]+)\/lab(?:\/([a-z0-9.-]+))?$/, (m) => labView(app, m[1], m[2])],
   [/^\/c\/([a-z0-9-]+)\/lectures$/, (m) => lectureHub(app, m[1])],
@@ -95,6 +95,9 @@ async function route() {
 // Storage problems (e.g. a full quota while listening) are announced as they happen.
 app.store.onNotice = n => announce(n.text);
 window.addEventListener("hashchange", route);
+// Another tab saved settings: adopt them, so this tab's next save (for example the listening place,
+// every few seconds) cannot write its older copy of the settings back over them (SB25-08).
+window.addEventListener("storage", e => { if (e.key === "studybuddy.platform.v2") { try { app.platform = app.store.loadPlatform(); } catch { /* ignore */ } } });
 app.refresh = route;
 
 (async () => {

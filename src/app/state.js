@@ -10,7 +10,7 @@ import { rankConcepts } from "../engine/selector.js";
 import { dayKey } from "../engine/dates.js";
 import { catalog, needsPlaceMigration, migratePlaces } from "../lecture/model.js";
 
-export const APP_VERSION = "2.5.0";
+export const APP_VERSION = "2.6.0";
 
 export function createApp({ storage, baseUrl, now = () => Date.now() }) {
   const store = createStore(storage);
@@ -57,6 +57,7 @@ export function createApp({ storage, baseUrl, now = () => Date.now() }) {
       const col = (await import(url.href)).default;
       const cat = catalog(col, mod.course);
       cat.collection = col;
+      cat.indexUrl = url.href;
       cat.audio = null;
       if (col.audio) {
         const aurl = new URL(col.audio, url);
@@ -64,21 +65,38 @@ export function createApp({ storage, baseUrl, now = () => Date.now() }) {
       }
       // Saved places recorded against an earlier narrator are mapped once onto the current recordings
       // (same words, same point), so a voice change never loses anyone's place.
-      if (cat.audio) {
-        const d = store.loadCourse(id);
-        if (needsPlaceMigration(d.listening, cat)) {
-          const legacyFiles = col.audioPrevious || {};
-          const voices = new Set(Object.values(d.listening.perLecture).map(p => p.v || "af_heart"));
-          if (d.listening.pos) voices.add(d.listening.pos.v || "af_heart");
-          let legacy = null;
-          for (const v of voices) if (legacyFiles[v]) { try { legacy = await fetchJson(new URL(legacyFiles[v], url)); break; } catch { legacy = null; } }
-          if (migratePlaces(d.listening, cat, legacy) > 0) store.saveCourse(id, d);
-        }
-      }
+      if (cat.audio) await app.migrateListening(id, cat);
       app.lectureCache.set(id, cat);
       return cat;
     },
     lectureCache: new Map(),
+    // Saved places recorded against earlier narrators are mapped onto the current recordings, each
+    // with its own narrator's timings. Runs when lectures load and again after an import or restore,
+    // so an old backup's places are mapped before they are played (SB25-05).
+    async migrateListening(id, cat) {
+      const d = store.loadCourse(id);
+      if (!needsPlaceMigration(d.listening, cat)) return 0;
+      const col = cat.collection;
+      const base = new URL(cat.indexUrl);
+      const legacyFiles = col.audioPrevious || {};
+      const voices = new Set(Object.values(d.listening.perLecture).map(p => p.v || "af_heart"));
+      if (d.listening.pos) voices.add(d.listening.pos.v || "af_heart");
+      const legacy = {};
+      for (const v of voices) if (legacyFiles[v]) { try { legacy[v] = await fetchJson(new URL(legacyFiles[v], base)); } catch { /* retried on a later load */ } }
+      const n = migratePlaces(d.listening, cat, legacy, { declared: Object.keys(legacyFiles) });
+      if (n > 0) store.saveCourse(id, d);
+      return n;
+    },
+    // After an import or a restore: drop cached course content and derived lecture state, re-read the
+    // platform record, and map any old-narrator places the imported data brought in.
+    async afterExternalChange() {
+      app.platform = store.loadPlatform();
+      app.modules.clear();
+      const ids = [...app.lectureCache.keys()];
+      app.lectureCache.clear();
+      for (const id of ids) { try { await app.lectures(id); } catch { /* reloaded on demand */ } }
+      try { app.player?.reloadPlace(); } catch { /* ignore */ }
+    },
     data(id) { return store.loadCourse(id); },
     save(id, data) { return store.saveCourse(id, data); },
     // ---- item lookup (authored or generated) ----

@@ -466,7 +466,7 @@ export async function settings(app) {
     let payload; try { payload = JSON.parse(await f.text()); } catch { toast("That file is not valid JSON."); return; }
     const rep = app.store.importAll(payload, { mode: "merge" });
     if (!rep.ok) { toast(rep.error); return; }
-    app.platform = app.store.loadPlatform(); app.modules.clear();
+    await app.afterExternalChange();
     toast(`Imported. ${rep.merged.length + rep.added.length} record(s) merged, ${rep.conflicts.length} conflict(s) kept as-is. A backup was made first.`, 6000);
     app.refresh();
   } });
@@ -480,7 +480,7 @@ export async function settings(app) {
         h("label", { class: "btn", for: "importFile" }, "Import (merge)"), fileInput,
         h("button", { class: "btn ghost", type: "button", onclick: () => { app.store.backup("manual"); toast("Backup saved in this browser."); app.refresh(); } }, "Make in-browser backup")),
       backups.length ? h("div", {}, h("h3", {}, "In-browser backups (newest 5)"), h("ul", { class: "list" }, ...backups.map(b => h("li", { class: "spread" }, h("span", {}, `${fmtDate(b.createdAt)} ${new Date(b.createdAt).toLocaleTimeString()} · ${b.reason} · ${b.count} key(s)`),
-        h("button", { class: "btn small", type: "button", onclick: () => { if (confirm("Restore this backup? Your current data is backed up first.")) { const r = app.store.restoreBackup(b.key); app.platform = app.store.loadPlatform(); toast(r.ok ? "Restored." : r.error); app.refresh(); } } }, "Restore"))))) : null),
+        h("button", { class: "btn small", type: "button", onclick: async () => { if (confirm("Restore this backup? Your current data is backed up first.")) { const r = app.store.restoreBackup(b.key); await app.afterExternalChange(); toast(r.ok ? "Restored." : r.error); app.refresh(); } } }, "Restore"))))) : null),
     h("section", { class: "card stack" }, h("h2", {}, "Study session"),
       h("div", { class: "grid cols-3" },
         num("quest.minutes", "Daily quest length (minutes, about 1 item per minute)", cfg.quest.minutes),
